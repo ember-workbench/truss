@@ -23,6 +23,8 @@ export default tseslint.config(
       'docs-app/app/components/workbench-footer.gts',
       'docs-app/config/**',
       'docs-app/tmp/**',
+      // The registry of the CLI: build output, a copy of the source of the other packages.
+      'packages/cli/registry/**',
       '**/*.cjs',
     ],
   },
@@ -68,8 +70,13 @@ export default tseslint.config(
     },
   },
   {
-    // The scripts are plain Node modules. No TypeScript project has them.
-    files: ['scripts/**/*.mjs', ...emberFiles.map(glob => `${glob}/*.mjs`)],
+    // The scripts and the CLI (packages/cli) are plain Node modules. No TypeScript project has
+    // them.
+    files: [
+      'scripts/**/*.mjs',
+      'packages/cli/**/*.mjs',
+      ...emberFiles.map(glob => `${glob}/*.mjs`),
+    ],
     languageOptions: {
       parserOptions: { projectService: false, project: null },
       globals: globals.node,

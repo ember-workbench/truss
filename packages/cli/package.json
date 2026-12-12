@@ -1,0 +1,47 @@
+{
+  "name": "@truss-ts/cli",
+  "version": "0.1.0",
+  "description": "Copy the source of Truss into your Ember app, and update it: shadcn's `add`, for Truss. Now it copies only the spec.",
+  "license": "MIT",
+  "author": "Joe Gaudet <joe@joegaudet.com>",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/joegaudet/truss.git",
+    "directory": "packages/cli"
+  },
+  "homepage": "https://joegaudet.com/truss/guide/getting-started/copy.md",
+  "bugs": "https://github.com/joegaudet/truss/issues",
+  "keywords": [
+    "constraints",
+    "rules",
+    "or-tools",
+    "cp-sat",
+    "shadcn",
+    "cli"
+  ],
+  "type": "module",
+  "bin": {
+    "truss": "./bin/truss.mjs"
+  },
+  "exports": {
+    ".": "./lib/copy.mjs"
+  },
+  "files": [
+    "bin",
+    "lib",
+    "registry",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "node lib/build-registry.mjs",
+    "prepack": "node ../../scripts/legal-files.mjs . && node lib/build-registry.mjs",
+    "test": "node --test tests/*.test.mjs"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  }
+}

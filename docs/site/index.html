@@ -428,6 +428,58 @@
           </li>
         </ul>
       </section>
+
+      <section class="container" id="copy" aria-labelledby="copy-title">
+        <div class="section-head">
+          <p class="eyebrow">The CLI</p>
+          <h2 id="copy-title">
+            Copy the source into your app<a
+              class="section-link"
+              href="#copy"
+              aria-label="Link to “Copy the source into your app”"
+              >#</a
+            >
+          </h2>
+          <p>
+            As with shadcn/ui, you can own the code. <code>npx @truss-ts/cli add spec</code> copies
+            the source of <code>@truss-ts/spec</code> into your app, so that you can change it. Now
+            the CLI copies only the spec, because Truss has no product code yet. The model builder
+            and the rules packages join the CLI when they land. The CLI publishes with the next
+            release of Truss.
+          </p>
+        </div>
+        <div class="pair">
+          <div>
+            <p class="label-above">Copy it in</p>
+            <pre><code>$ npx @truss-ts/cli add spec
+Created app/truss/spec/index.ts</code></pre>
+          </div>
+          <div>
+            <p class="label-above">Your copy, in your app</p>
+            <pre><code>import { SPEC_VERSION } from 'my-app/truss/spec/index.ts'</code></pre>
+          </div>
+        </div>
+        <p>
+          The CLI also copies each file that a copy imports, and installs the npm packages that the
+          copies import. The spec imports no package. To update a copy, run <code>add</code> again.
+          It shows what changed, and updates the copies that you did not change. It never overwrites
+          your edits without a question.
+        </p>
+        <div class="pair">
+          <pre><code>npx @truss-ts/cli add spec              # copy it in
+npx @truss-ts/cli add spec --diff       # later: what changed
+npx @truss-ts/cli add spec --overwrite  # take the new version</code></pre>
+          <pre><code>// truss.json: where the copies are, and what was written
+{
+  "path": "app/truss",
+  "files": { "spec/index.ts": "e876…" }
+}</code></pre>
+        </div>
+        <p>
+          The guide page <a href="guide/getting-started/copy.md">Copy the source</a> has the options
+          and the update steps.
+        </p>
+      </section>
     </main>
     <!-- workbench-footer: written by scripts/workbench-footer/footer.mjs; do not edit -->
     <!-- prettier-ignore -->

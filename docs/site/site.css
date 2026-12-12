@@ -686,6 +686,48 @@ main > section:last-child {
   color: var(--site-muted);
 }
 
+/* Two code blocks side by side, once each is wide enough to read (the CLI section). */
+.pair {
+  display: grid;
+  gap: 1.25rem;
+  align-items: start;
+}
+
+.pair > * {
+  min-width: 0;
+  margin: 0;
+}
+
+@media (min-width: 900px) {
+  .pair {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.pair + * {
+  margin-top: 1.25rem;
+}
+
+.label-above {
+  margin: 0 0 0.5rem;
+  color: var(--site-muted);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+/* A code block follows the theme (the --code-* tokens). A long line scrolls in its own box. */
+.pair pre {
+  margin: 0;
+  padding: 1rem 1.25rem;
+  overflow-x: auto;
+  border: 1px solid var(--code-line);
+  border-radius: 0.75rem;
+  background: var(--code-bg);
+  color: var(--code-fg);
+  font-size: 0.875rem;
+  line-height: 1.65;
+}
+
 /* ---- footer ------------------------------------------------------------------------------- */
 
 .wb-footer {

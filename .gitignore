@@ -16,3 +16,6 @@ docs/site/guide/
 docs/site/404.html
 # Copied in by `pnpm site:css`.
 docs/site/joinery/
+
+# Built by packages/cli/lib/build-registry.mjs (the build and prepack scripts of @truss-ts/cli).
+packages/cli/registry/

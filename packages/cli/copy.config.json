@@ -1,0 +1,7 @@
+{
+  "command": "truss",
+  "config": "truss.json",
+  "path": "app/truss",
+  "noun": "package",
+  "sources": [{ "package": "packages/spec", "as": "spec", "items": { "spec": "index.ts" } }]
+}
