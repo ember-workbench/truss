@@ -9,7 +9,7 @@
     "url": "git+https://github.com/joegaudet/truss.git",
     "directory": "packages/spec"
   },
-  "homepage": "https://joegaudet.com/truss/",
+  "homepage": "https://ember-workbench.dev/truss/",
   "bugs": "https://github.com/joegaudet/truss/issues",
   "keywords": [
     "constraints",

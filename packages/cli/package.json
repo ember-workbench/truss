@@ -9,7 +9,7 @@
     "url": "git+https://github.com/joegaudet/truss.git",
     "directory": "packages/cli"
   },
-  "homepage": "https://joegaudet.com/truss/guide/getting-started/copy.md",
+  "homepage": "https://ember-workbench.dev/truss/guide/getting-started/copy.md",
   "bugs": "https://github.com/joegaudet/truss/issues",
   "keywords": [
     "constraints",
