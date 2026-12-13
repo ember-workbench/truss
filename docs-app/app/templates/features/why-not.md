@@ -9,4 +9,4 @@ A Joinery dialog shows the conflict set as plain sentences.
 The conflict set is not always minimal. Explain solves run on one thread with no objective, so
 CP-SAT makes the set smaller.
 
-The plan has the details: [the Truss one-pager](https://github.com/joegaudet/truss/tree/main/docs/one-pagers/2026-12-07-truss-control-plane).
+The plan has the details: [the Truss one-pager](https://github.com/ember-workbench/truss/tree/main/docs/one-pagers/2026-12-07-truss-control-plane).

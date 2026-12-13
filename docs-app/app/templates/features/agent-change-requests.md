@@ -10,4 +10,4 @@ the DSL. It cannot publish.
 - A person approves the request.
 - An approved request becomes the next spec version. The audit log keeps who approved it.
 
-The plan has the details: [the Truss one-pager](https://github.com/joegaudet/truss/tree/main/docs/one-pagers/2026-12-07-truss-control-plane).
+The plan has the details: [the Truss one-pager](https://github.com/ember-workbench/truss/tree/main/docs/one-pagers/2026-12-07-truss-control-plane).

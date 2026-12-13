@@ -8,4 +8,4 @@ Each stage locks the score of the stage before it. Each stage also uses the last
 For example, stage 1 makes a run short, and stage 2 makes it cheap with the length of stage 1
 locked.
 
-The plan has the details: [the Truss one-pager](https://github.com/joegaudet/truss/tree/main/docs/one-pagers/2026-12-07-truss-control-plane).
+The plan has the details: [the Truss one-pager](https://github.com/ember-workbench/truss/tree/main/docs/one-pagers/2026-12-07-truss-control-plane).

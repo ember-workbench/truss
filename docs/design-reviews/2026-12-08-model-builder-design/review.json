@@ -101,7 +101,7 @@
     },
     {
       "question": "Which URL opens the repo files for a reviewer?",
-      "answer": "https://github.com/joegaudet/truss/blob/docs/joe/truss-prd/",
+      "answer": "https://github.com/ember-workbench/truss/blob/docs/joe/truss-prd/",
       "source": "Code (git remote and branch)"
     },
     {
@@ -143,5 +143,5 @@
     }
   ],
   "context": "Truss is a control plane for constraints, rules and step pipelines on OR-Tools CP-SAT. The model builder is the first screen of release step 3. People see a model, change its rules and solve it in one place.",
-  "repoUrl": "https://github.com/joegaudet/truss/blob/docs/joe/truss-prd/"
+  "repoUrl": "https://github.com/ember-workbench/truss/blob/docs/joe/truss-prd/"
 }
