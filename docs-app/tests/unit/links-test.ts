@@ -25,7 +25,10 @@ module('Unit | routablePath', function () {
     assert.strictEqual(routablePath('/truss/', HERE, ROOT), undefined, 'the project site')
     assert.strictEqual(routablePath('/truss/demo/', HERE, ROOT), undefined, 'the demo')
     assert.strictEqual(routablePath('/real-enums/', HERE, ROOT), undefined)
-    assert.strictEqual(routablePath('https://github.com/ember-workbench/truss', HERE, ROOT), undefined)
+    assert.strictEqual(
+      routablePath('https://github.com/ember-workbench/truss', HERE, ROOT),
+      undefined,
+    )
   })
 
   test('a jump to a heading on this page is left to the browser', function (assert) {
