@@ -4,7 +4,7 @@
 
 The one-pager has the purpose of Truss, the UI mock-ups in delivery order, the parts of the
 codebase, the release steps and the risks. Read it on GitHub:
-[the Truss one-pager](https://github.com/joegaudet/truss/tree/main/docs/one-pagers/2026-12-07-truss-control-plane).
+[the Truss one-pager](https://github.com/ember-workbench/truss/tree/main/docs/one-pagers/2026-12-07-truss-control-plane).
 
 ## The release steps
 

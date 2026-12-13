@@ -4,7 +4,7 @@
   "logo": "logo.svg",
   "links": [
     ["Guide", "guide/"],
-    ["GitHub", "https://github.com/joegaudet/truss"]
+    ["GitHub", "https://github.com/ember-workbench/truss"]
   ],
   "targets": [
     {

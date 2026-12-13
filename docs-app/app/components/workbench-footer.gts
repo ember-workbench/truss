@@ -7,7 +7,7 @@ const WorkbenchFooter = <template>
 <ul class="wb-links">
 <li><a href="https://joegaudet.com/truss/">Home</a></li>
 <li><a href="https://joegaudet.com/truss/guide/">Guide</a></li>
-<li><a href="https://github.com/joegaudet/truss">GitHub</a></li>
+<li><a href="https://github.com/ember-workbench/truss">GitHub</a></li>
 </ul>
 </div>
 <div class="wb-family">

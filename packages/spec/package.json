@@ -6,11 +6,11 @@
   "author": "Joe Gaudet <joe@joegaudet.com>",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/joegaudet/truss.git",
+    "url": "git+https://github.com/ember-workbench/truss.git",
     "directory": "packages/spec"
   },
   "homepage": "https://joegaudet.com/truss/",
-  "bugs": "https://github.com/joegaudet/truss/issues",
+  "bugs": "https://github.com/ember-workbench/truss/issues",
   "keywords": [
     "constraints",
     "rules",

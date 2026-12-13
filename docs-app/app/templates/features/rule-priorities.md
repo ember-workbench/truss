@@ -12,4 +12,4 @@ Each rule group has a priority. A group that is not hard gets an enforcement lit
 The solve panel shows the solve states: idle, solving, improving, then optimal, infeasible or
 timeout. Each better solution streams to the page.
 
-The plan has the details: [the Truss one-pager](https://github.com/joegaudet/truss/tree/main/docs/one-pagers/2026-12-07-truss-control-plane).
+The plan has the details: [the Truss one-pager](https://github.com/ember-workbench/truss/tree/main/docs/one-pagers/2026-12-07-truss-control-plane).
