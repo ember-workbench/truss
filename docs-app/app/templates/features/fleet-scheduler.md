@@ -15,4 +15,4 @@ variant.
 Foreman starts the agents. Estimates and pass rates come from the traces of earlier runs in
 Benchdog.
 
-The plan has the details: [the Truss one-pager](https://github.com/joegaudet/truss/tree/main/docs/one-pagers/2026-12-07-truss-control-plane).
+The plan has the details: [the Truss one-pager](https://github.com/ember-workbench/truss/tree/main/docs/one-pagers/2026-12-07-truss-control-plane).

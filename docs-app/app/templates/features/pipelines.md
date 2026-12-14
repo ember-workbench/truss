@@ -11,4 +11,4 @@ a cost, a quality and needs. The solver picks one variant for each step.
 
 A render pipeline is the demo. The pipeline model is generic.
 
-The plan has the details: [the Truss one-pager](https://github.com/joegaudet/truss/tree/main/docs/one-pagers/2026-12-07-truss-control-plane).
+The plan has the details: [the Truss one-pager](https://github.com/ember-workbench/truss/tree/main/docs/one-pagers/2026-12-07-truss-control-plane).

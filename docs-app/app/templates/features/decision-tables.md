@@ -12,4 +12,4 @@ or JDM syntax. A table has inputs, outputs and a hit policy, as in DMN.
 
 The rows show in a Lattice grid in the spreadsheet mode, with the clash rows marked.
 
-The plan has the details: [the Truss one-pager](https://github.com/joegaudet/truss/tree/main/docs/one-pagers/2026-12-07-truss-control-plane).
+The plan has the details: [the Truss one-pager](https://github.com/ember-workbench/truss/tree/main/docs/one-pagers/2026-12-07-truss-control-plane).
