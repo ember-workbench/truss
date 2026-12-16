@@ -5,6 +5,10 @@ pipelines. It uses Google OR-Tools CP-SAT in the browser (WASM), on Node, and in
 `or-tools` gem). A control plane lets people build a model visibly, and each solve explains
 its result.
 
+## Skillsaw
+
+When working in this repository, use the Skillsaw skills that apply to your task.
+
 ## Status
 
 - The plan is the feature one-pager `docs/one-pagers/2026-12-07-truss-control-plane/index.html`.
