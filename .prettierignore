@@ -8,7 +8,7 @@ docs-app/dist/
 docs/site/guide/
 docs/site/joinery/
 docs/site/404.html
-# The plan, the mock-ups and the design files. Their own tools write them (CLAUDE.md).
+# The plan, the mock-ups and the design files. Their own tools write them (AGENTS.md).
 docs/one-pagers/
 docs/prd/
 docs/design-reviews/
