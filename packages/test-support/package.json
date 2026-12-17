@@ -1,6 +1,6 @@
 {
   "name": "@truss-ts/test-support",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Harnessed harnesses for Truss tests. Planned; not ready to use.",
   "license": "MIT",
   "author": "Joe Gaudet <joe@joegaudet.com>",
