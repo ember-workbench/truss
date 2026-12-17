@@ -1,6 +1,6 @@
 {
   "name": "@truss-ts/cli",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Copy the source of Truss into your Ember app, and update it: shadcn's `add`, for Truss. Now it copies only the spec.",
   "license": "MIT",
   "author": "Joe Gaudet <joe@joegaudet.com>",
