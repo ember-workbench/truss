@@ -63,4 +63,25 @@ module('Unit | goTo', function (hooks) {
     other.remove()
     assert.deepEqual(scrolled, ['go-to-late'])
   })
+  test('an anchor of a link is percent-encoded, and the id of its heading is not', async function (assert) {
+    const heading = await render('go-to-é')
+    await goTo(router, '/a.md#go-to-%C3%A9')
+    heading.remove()
+    assert.deepEqual(scrolled, ['go-to-é'])
+  })
+
+  test('a navigation that a newer one replaces changes no URL and gives no error', async function (assert) {
+    const before = location.href
+    const aborted = Object.assign(new Error('TransitionAborted'), { name: 'TransitionAborted' })
+    const replaced = { transitionTo: () => Promise.reject(aborted) } as unknown as RouterService
+    await goTo(replaced, '/a.md#go-to-here')
+    assert.strictEqual(location.href, before)
+  })
+
+  test('a different error of the router goes to the caller', async function (assert) {
+    const broken = {
+      transitionTo: () => Promise.reject(new Error('no page')),
+    } as unknown as RouterService
+    await assert.rejects(goTo(broken, '/a.md'), /no page/)
+  })
 })
