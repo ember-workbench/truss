@@ -19,17 +19,31 @@ export function routablePath(href: string, here: string, rootURL: string): strin
   return `/${url.pathname.slice(root.length)}${url.search}${url.hash}`
 }
 
+/** Whether the browser handles the click: other code took it, or it opens a new tab or a menu. */
+function isForBrowser(event: MouseEvent): boolean {
+  if (event.defaultPrevented || event.button !== 0) return true
+  return event.metaKey || event.ctrlKey || event.shiftKey || event.altKey
+}
+
+/** The link of the click, if it opens in this tab. */
+function linkOf(event: MouseEvent): HTMLAnchorElement | undefined {
+  const anchor = (event.target as Element | null)?.closest?.('a[href]')
+  if (!(anchor instanceof HTMLAnchorElement)) return undefined
+  if ((anchor.target && anchor.target !== '_self') || anchor.hasAttribute('download')) {
+    return undefined
+  }
+  return anchor
+}
+
 /**
  * Plain `<a href>` links (the ones in markdown and in Kolay's sidebar) become router transitions
  * instead of full page loads, until `owner` is destroyed.
  */
 export function routeLinks(owner: object, router: RouterService): void {
   const handler = (event: MouseEvent) => {
-    if (event.defaultPrevented || event.button !== 0) return
-    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
-    const anchor = (event.target as Element | null)?.closest?.('a[href]')
-    if (!(anchor instanceof HTMLAnchorElement)) return
-    if ((anchor.target && anchor.target !== '_self') || anchor.hasAttribute('download')) return
+    if (isForBrowser(event)) return
+    const anchor = linkOf(event)
+    if (!anchor) return
     const path = routablePath(anchor.href, window.location.href, router.rootURL)
     if (path === undefined) return
     event.preventDefault()
