@@ -40,38 +40,51 @@ const slug = (heading: string) =>
     .replace(/^-|-$/g, '')
     .toLowerCase()
 
+/** A heading of a page, and the lines of prose below it. */
+interface Section {
+  /** `#`, `##` or `###`. */
+  level: string
+  heading: string
+  body: string[]
+}
+
+/** The sections of a page. The code blocks, and the text before the first heading, stay out. */
+function sectionsOf(markdown: string): Section[] {
+  const sections: Section[] = []
+  let fenced = false
+  for (const line of markdown.split('\n')) {
+    const fence = line.startsWith('```')
+    if (fence) fenced = !fenced
+    if (fence || fenced) continue
+    const match = /^(#{1,3}) (.+)$/.exec(line)
+    if (match) sections.push({ level: match[1]!, heading: match[2]!, body: [] })
+    else sections.at(-1)?.body.push(line)
+  }
+  return sections
+}
+
+/** A page can repeat a heading: MiniSearch needs unique ids, so the next ones get -1, -2. */
+function uniqueAnchors(): (anchor: string) => string {
+  const seen = new Map<string, number>()
+  return anchor => {
+    const count = seen.get(anchor) ?? 0
+    seen.set(anchor, count + 1)
+    return count ? `${anchor}-${count}` : anchor
+  }
+}
+
 /** The entries of one page: `path` is relative to app/templates (`features/why-not.md`). */
 export function entriesOf(path: string, markdown: string): GuideEntry[] {
   const url = `/${path}`
-  const entries: GuideEntry[] = []
-  let fenced = false
-  let body: string[] = []
-  const seen = new Map<string, number>()
-  const flush = () => {
-    const last = entries.at(-1)
-    if (last) last.text = plain(body.join(' ')).slice(0, 300)
-    body = []
-  }
-  for (const line of markdown.split('\n')) {
-    if (line.startsWith('```')) fenced = !fenced
-    const heading = fenced ? null : /^(#{1,3}) (.+)$/.exec(line)
-    if (!heading) {
-      if (!fenced && !line.startsWith('```')) body.push(line)
-      continue
-    }
-    flush()
-    const title = plain(heading[2]!)
-    const page = entries[0]?.page ?? title
-    const h1 = heading[1] === '#'
-    // A page can repeat a heading: MiniSearch needs unique ids, so the next ones get -1, -2.
-    const base = slug(title)
-    const count = seen.get(base) ?? 0
-    seen.set(base, count + 1)
-    const anchor = count ? `${base}-${count}` : base
-    entries.push({ id: h1 ? url : `${url}#${anchor}`, title, page, text: '' })
-  }
-  flush()
-  return entries
+  const unique = uniqueAnchors()
+  const sections = sectionsOf(markdown)
+  const page = plain(sections[0]?.heading ?? '')
+  return sections.map(({ level, heading, body }) => {
+    const title = plain(heading)
+    const anchor = unique(slug(title))
+    const id = level === '#' ? url : `${url}#${anchor}`
+    return { id, title, page, text: plain(body.join(' ')).slice(0, 300) }
+  })
 }
 
 async function loadGuide(): Promise<SearchProvider> {
