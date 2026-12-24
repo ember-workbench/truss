@@ -1,3 +1,4 @@
+/// <reference types="vite/client" />
 // The FW-2 bench in the browser. Both ports run on the main thread, on one worker.
 import { createCpsatJsPort } from '../../src/adapters/cpsat-js.ts'
 import { createOrToolsWasmPort } from '../../src/adapters/or-tools-wasm.ts'

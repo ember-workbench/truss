@@ -53,6 +53,7 @@ export default tseslint.config(
       // The spikes (PRD WI-2 to WI-4) are not publishable either.
       'spikes/*/src/**/*.ts',
       'spikes/*/tests/**/*.ts',
+      'spikes/*/bench/**/*.ts',
     ],
     languageOptions: {
       parserOptions: {

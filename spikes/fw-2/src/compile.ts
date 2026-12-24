@@ -9,6 +9,17 @@ import type { Fixture, Term } from './fixture.ts'
 
 const big = (value: number) => BigInt(value)
 
+/** The constraint forms that the compiler writes, as protobuf init objects. */
+interface ConstraintInit {
+  enforcementLiteral: number[]
+  constraint:
+    | { case: 'linear'; value: { vars: number[]; coeffs: bigint[]; domain: bigint[] } }
+    | {
+        case: 'allDiff'
+        value: { exprs: { vars: number[]; coeffs: bigint[]; offset: bigint }[] }
+      }
+}
+
 /** The number of solves that the fixture needs: one for each stage, or one with no objective. */
 export const stageCount = (fixture: Fixture) => Math.max(1, fixture.objectives.length)
 
@@ -65,7 +76,7 @@ export function compileStage(
   })
   const MIN = -(2n ** 62n)
   const MAX = 2n ** 62n
-  const constraints = fixture.constraints.flatMap(item => {
+  const constraints = fixture.constraints.flatMap((item): ConstraintInit[] => {
     const enforcementLiteral = item.group === undefined ? [] : [groupLiteral.get(item.group)!]
     if ('linear' in item) {
       const { terms, op, rhs } = item.linear

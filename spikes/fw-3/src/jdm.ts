@@ -134,7 +134,7 @@ function parse(source: string): Expr {
     (ops: string[], next: () => Expr): (() => Expr) =>
     () => {
       let left = next()
-      while (peek()?.type === 'op' && ops.includes(peek()!.value)) {
+      while (peek()?.type === 'op' && ops.includes(String(peek()!.value))) {
         const op = tokens[at++]!.value as ArithOp
         left = { kind: 'arith', op, left, right: next() }
       }

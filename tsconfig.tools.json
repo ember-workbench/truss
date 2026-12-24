@@ -12,6 +12,7 @@
     "packages/*/tsup.config.ts",
     "packages/*/tests/**/*.ts",
     "spikes/*/src/**/*.ts",
-    "spikes/*/tests/**/*.ts"
+    "spikes/*/tests/**/*.ts",
+    "spikes/*/bench/**/*.ts"
   ]
 }

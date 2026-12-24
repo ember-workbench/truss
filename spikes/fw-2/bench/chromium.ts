@@ -6,7 +6,18 @@ import { createRequire } from 'node:module'
 import { join } from 'node:path'
 import { createServer } from 'vite'
 
-const { chromium } = createRequire(import.meta.url)('playwright') as typeof import('playwright')
+// The part of the Playwright API that the bench uses.
+interface Chromium {
+  launch(): Promise<{
+    newPage(): Promise<{
+      on(event: 'pageerror', listener: (error: Error) => void): void
+      goto(url: string): Promise<unknown>
+      evaluate<T>(fn: () => T): Promise<Awaited<T>>
+    }>
+    close(): Promise<void>
+  }>
+}
+const { chromium } = createRequire(import.meta.url)('playwright') as { chromium: Chromium }
 const root = join(import.meta.dirname, 'page')
 const server = await createServer({
   root,
@@ -22,7 +33,7 @@ try {
   const page = await browser.newPage()
   page.on('pageerror', error => console.error('page error:', error))
   await page.goto(url)
-  const result = await page.evaluate(() => window.fw2, undefined)
+  const result = await page.evaluate(() => (window as unknown as { fw2: Promise<unknown> }).fw2)
   const out = join(import.meta.dirname, '..', 'results')
   mkdirSync(out, { recursive: true })
   writeFileSync(join(out, 'chromium.json'), JSON.stringify(result, null, 2) + '\n')
