@@ -41,7 +41,7 @@ module('Unit | guide palette', function () {
     ])
   })
 
-  test('a heading that a page repeats gets a new anchor, as GitHub gives it', function (assert) {
+  test('a heading that a page repeats gets a new anchor', function (assert) {
     const ids = entriesOf('concepts/flags.md', '# Flags\n## Setup\n## Setup\n## Setup').map(
       entry => entry.id,
     )
@@ -55,5 +55,19 @@ module('Unit | guide palette', function () {
   test('a name keeps its underscores, and emphasis loses them', function (assert) {
     const [page] = entriesOf('a.md', '# A\nOnly `SPEC_VERSION`, _not_ __this__ or *that*.')
     assert.strictEqual(page!.text, 'Only SPEC_VERSION, not this or that.')
+  })
+
+  test('an anchor is the id that Kolay gives the heading', function (assert) {
+    const headings = ["What's new", '`SPEC_VERSION`', 'CI/CD', 'The JSONSpec of v2Beta', 'Étape 2']
+    const ids = entriesOf('a.md', headings.map(heading => `## ${heading}`).join('\n')).map(
+      entry => entry.id,
+    )
+    assert.deepEqual(ids, [
+      '/a.md#what-s-new',
+      '/a.md#spec-version',
+      '/a.md#ci-cd',
+      '/a.md#the-json-spec-of-v2-beta',
+      '/a.md#étape-2',
+    ])
   })
 })
