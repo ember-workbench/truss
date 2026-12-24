@@ -41,7 +41,7 @@ module('Unit | guide palette', function () {
     ])
   })
 
-  test('a heading that a page repeats gets a new anchor', function (assert) {
+  test('a heading that a page repeats gets a new anchor, as GitHub gives it', function (assert) {
     const ids = entriesOf('concepts/flags.md', '# Flags\n## Setup\n## Setup\n## Setup').map(
       entry => entry.id,
     )
@@ -63,10 +63,10 @@ module('Unit | guide palette', function () {
       entry => entry.id,
     )
     assert.deepEqual(ids, [
-      '/a.md#what-s-new',
-      '/a.md#spec-version',
-      '/a.md#ci-cd',
-      '/a.md#the-json-spec-of-v2-beta',
+      '/a.md#whats-new',
+      '/a.md#spec_version',
+      '/a.md#cicd',
+      '/a.md#the-jsonspec-of-v2beta',
       '/a.md#étape-2',
     ])
   })

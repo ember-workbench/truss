@@ -31,14 +31,12 @@ const plain = (md: string) =>
     .replace(/\s+/g, ' ')
     .trim()
 
-/** The id that Kolay gives a heading: its words in kebab case (`kebabCase` of change-case). */
+/** The anchor that the guide gives a heading (as GitHub does). */
 const slug = (heading: string) =>
   heading
-    .replace(/([\p{Ll}\d])(\p{Lu})/gu, '$1-$2')
-    .replace(/(\p{Lu})(\p{Lu}\p{Ll})/gu, '$1-$2')
-    .replace(/[^\p{L}\d]+/gu, '-')
-    .replace(/^-|-$/g, '')
     .toLowerCase()
+    .replace(/[^\p{L}\p{N} _-]/gu, '')
+    .replace(/ /g, '-')
 
 /** A heading of a page, and the lines of prose below it. */
 interface Section {
@@ -63,7 +61,7 @@ function sectionsOf(markdown: string): Section[] {
   return sections
 }
 
-/** A page can repeat a heading: MiniSearch needs unique ids, so the next ones get -1, -2. */
+/** A page can repeat a heading: MiniSearch needs unique ids, and GitHub adds -1, -2. */
 function uniqueAnchors(): (anchor: string) => string {
   const seen = new Map<string, number>()
   return anchor => {
