@@ -1,7 +1,7 @@
 import { module, test } from 'qunit'
 import { settled } from '@ember/test-helpers'
 import type RouterService from '@ember/routing/router-service'
-import { goTo } from 'docs-app/go-to'
+import { goTo, stopWaiting } from 'docs-app/go-to'
 
 module('Unit | goTo', function (hooks) {
   let visited: string[]
@@ -63,6 +63,22 @@ module('Unit | goTo', function (hooks) {
     other.remove()
     assert.deepEqual(scrolled, ['go-to-late'])
   })
+  test('a newer navigation stops the wait for a heading', async function (assert) {
+    await goTo(router, '/a.md#go-to-late')
+    await goTo(router, '/b.md')
+    const heading = await render('go-to-late')
+    heading.remove()
+    assert.deepEqual(scrolled, [])
+  })
+
+  test('the wait stops when its owner goes', async function (assert) {
+    await goTo(router, '/a.md#go-to-late')
+    stopWaiting()
+    const heading = await render('go-to-late')
+    heading.remove()
+    assert.deepEqual(scrolled, [])
+  })
+
   test('an anchor of a link is percent-encoded, and the id of its heading is not', async function (assert) {
     const heading = await render('go-to-é')
     await goTo(router, '/a.md#go-to-%C3%A9')
