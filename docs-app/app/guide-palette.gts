@@ -25,7 +25,9 @@ const PAGES = import.meta.glob<string>('./templates/**/*.md', { query: '?raw', i
 const plain = (md: string) =>
   md
     .replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1')
-    .replace(/[`*_]/g, '')
+    .replace(/[`*]/g, '')
+    // An underscore in a word is a part of a name (SPEC_VERSION).
+    .replace(/(?<![\p{L}\p{N}])_+|_+(?![\p{L}\p{N}])/gu, '')
     .replace(/\s+/g, ' ')
     .trim()
 

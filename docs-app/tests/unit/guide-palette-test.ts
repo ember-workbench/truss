@@ -52,4 +52,8 @@ module('Unit | guide palette', function () {
       '/concepts/flags.md#setup-2',
     ])
   })
+  test('a name keeps its underscores, and emphasis loses them', function (assert) {
+    const [page] = entriesOf('a.md', '# A\nOnly `SPEC_VERSION`, _not_ __this__ or *that*.')
+    assert.strictEqual(page!.text, 'Only SPEC_VERSION, not this or that.')
+  })
 })
