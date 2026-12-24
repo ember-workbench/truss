@@ -1,0 +1,51 @@
+{
+  "name": "infeasible-budget",
+  "description": "A fake event: the guest minimum and the budget cannot both hold. The van rule is not part of the conflict.",
+  "vars": [
+    {
+      "name": "guests",
+      "min": 0,
+      "max": 200
+    },
+    {
+      "name": "vans",
+      "min": 0,
+      "max": 5
+    }
+  ],
+  "groups": ["min-guests", "budget", "van-per-50"],
+  "constraints": [
+    {
+      "group": "min-guests",
+      "linear": {
+        "terms": [["guests", 1]],
+        "op": ">=",
+        "rhs": 120
+      }
+    },
+    {
+      "group": "budget",
+      "linear": {
+        "terms": [["guests", 25]],
+        "op": "<=",
+        "rhs": 2500
+      }
+    },
+    {
+      "group": "van-per-50",
+      "linear": {
+        "terms": [
+          ["vans", 50],
+          ["guests", -1]
+        ],
+        "op": ">=",
+        "rhs": 0
+      }
+    }
+  ],
+  "objectives": [],
+  "expect": {
+    "status": "INFEASIBLE",
+    "conflicts": [["budget", "min-guests"]]
+  }
+}

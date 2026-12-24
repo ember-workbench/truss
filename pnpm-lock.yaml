@@ -255,6 +255,36 @@ importers:
         specifier: ^8.5.1
         version: 8.5.1(postcss@8.5.34)(supports-color@7.2.0)(typescript@6.0.3)(yaml@2.9.1)
 
+  spikes/fw-2:
+    dependencies:
+      '@bufbuild/protobuf':
+        specifier: ^2.17.0
+        version: 2.17.0
+      cpsat-js:
+        specifier: 1.6.0
+        version: 1.6.0
+      or-tools-wasm:
+        specifier: 2.2.1
+        version: 2.2.1
+
+  spikes/fw-3:
+    dependencies:
+      '@benchdog-ts/core':
+        specifier: 0.9.0
+        version: 0.9.0
+      '@gorules/zen-engine':
+        specifier: 2.1.12
+        version: 2.1.12
+      '@marcbachmann/cel-js':
+        specifier: 8.0.0
+        version: 8.0.0
+
+  spikes/fw-4:
+    dependencies:
+      or-tools-wasm:
+        specifier: 2.2.1
+        version: 2.2.1
+
 packages:
 
   '@asamuzakjp/css-color@3.2.0':
@@ -796,6 +826,13 @@ packages:
     resolution: {integrity: sha512-kzo3lZUbI0gARA4QvhmOTH/aws2SrZ880ECQRIjPPSrdfBM0bZCkj1U7UN2fB0GNeXayqCiLVXa2+1jAhn377Q==}
     engines: {node: '>=6.9.0'}
 
+  '@benchdog-ts/core@0.9.0':
+    resolution: {integrity: sha512-PYE/lfPpClWB1tkTL61l+2vtc+S/FYsRxye7OSwaW0ar7QvBvHlt5YCwloCcO0HDl4cnSv3UmMj88YmK9wXmtg==}
+    engines: {node: '>=22.12.0'}
+
+  '@bufbuild/protobuf@2.17.0':
+    resolution: {integrity: sha512-hcPkSz6D7MiTU/5VBBhK+kxaYDoOdQ6yJRFJ3kS8Nydp+VZXfg1vrpABKPNod8bXMufsVCmiUJVIKFzCzta4uw==}
+
   '@cacheable/memory@2.2.0':
     resolution: {integrity: sha512-CTLKqLItRCEixEAewD3/j9DB3/o96gpTPD4eJ1v+DGOlxZRZncRQkGYqqnAGCscYd6RNeXfGeiuCphsPtqyIfQ==}
 
@@ -1111,11 +1148,20 @@ packages:
   '@emnapi/core@1.10.0':
     resolution: {integrity: sha512-yq6OkJ4p82CAfPl0u9mQebQHKPJkY7WrIuk205cTYnYe+k2Z8YBh11FrbRG/H6ihirqcacOgl2BIO8oyMQLeXw==}
 
+  '@emnapi/core@2.0.0-alpha.6':
+    resolution: {integrity: sha512-MNVvMV7WtEJMgqaWJMvCyupK7Oi8sZctUIgPRZTsiS3cVvefk8DXPflOU3MSBddtj/rrYHygpYgpHDgwXnI3+w==}
+
   '@emnapi/runtime@1.10.0':
     resolution: {integrity: sha512-ewvYlk86xUoGI0zQRNq/mC+16R1QeDlKQy21Ki3oSYXNgLb45GV1P6A0M+/s6nyCuNDqe5VpaY84BzXGwVbwFA==}
 
+  '@emnapi/runtime@2.0.0-alpha.6':
+    resolution: {integrity: sha512-5ZR49ZsZ3cLvu5lkrVj6CMpHRgZjYz7XSlqK23GYYpyEqp749RVuIH0bEUKaGNghMh2pXRhIC3cnVrH28Y1j1Q==}
+
   '@emnapi/wasi-threads@1.2.1':
     resolution: {integrity: sha512-uTII7OYF+/Mes/MrcIOYp5yOtSMLBWSIoLPpcgwipoiKbli6k322tcoFsxoIIxPDqW01SQGAgko4EzZi2BNv2w==}
+
+  '@emnapi/wasi-threads@2.2.0':
+    resolution: {integrity: sha512-JP7OYH38Q7+pyTAe14raZHLQIK7BDKbdwji+Xi3pcd/6QkJYQH3SX4wu6EplGrGJWRepoNzedfm0G3B9Z4e9Rw==}
 
   '@esbuild/aix-ppc64@0.27.7':
     resolution: {integrity: sha512-EKX3Qwmhz1eMdEJokhALr0YiD0lhQNwDqkPYyPhiSwKrh7/4KRjQc04sZ8db+5DVVnZ1LmbNDI1uAMPEUBnQPg==}
@@ -1364,6 +1410,60 @@ packages:
 
   '@glint/template@1.11.2':
     resolution: {integrity: sha512-G4d4ohD3amAXobAwYMha64zf07Vay/EmF2m3VQT9S1bCjewFuS3eGO82dLvQc/F0iMD1XlnfagrXuAvvaM9cGQ==}
+
+  '@gorules/zen-engine-darwin-arm64@2.1.12':
+    resolution: {integrity: sha512-usMHdpyzP8b7tz4I162QvVoKj9EG4QLzNtHer/IeW7oTJ0W0SZ6iJUF/wcsNhlH3n9DE3vMmEW9tQOO0lyce5A==}
+    engines: {node: '>= 14'}
+    cpu: [arm64]
+    os: [darwin]
+
+  '@gorules/zen-engine-darwin-x64@2.1.12':
+    resolution: {integrity: sha512-Bx3vBXVOGQO6rk2pdvwIoUWY6Skj2jqRKub/0ZBwdkRGa+XDb8FoBwOc0LRmP6MKX01o6TIbqft5U0FKmLGUmA==}
+    engines: {node: '>= 14'}
+    cpu: [x64]
+    os: [darwin]
+
+  '@gorules/zen-engine-linux-arm64-gnu@2.1.12':
+    resolution: {integrity: sha512-XL0ebwUcSvmQlxIMouWycdTYDSOlVtXfdSI9w2ehCu+JoJpPu50t5HsOZFaLZmhXygYCx9G5orJU0MhPbE3SNg==}
+    engines: {node: '>= 14'}
+    cpu: [arm64]
+    os: [linux]
+    libc: [glibc]
+
+  '@gorules/zen-engine-linux-arm64-musl@2.1.12':
+    resolution: {integrity: sha512-O71jsebPpZlFix92vkSD6MGoQioW0XZEn7GVmozD2rAaw+GcbkVzUV1sRJp47oDKL3bOKTcfbEoGuzEZrFk0yQ==}
+    engines: {node: '>= 14'}
+    cpu: [arm64]
+    os: [linux]
+    libc: [musl]
+
+  '@gorules/zen-engine-linux-x64-gnu@2.1.12':
+    resolution: {integrity: sha512-j6XtpJHufaqimnlAw4IN4l/UCCAaA0qGaxlhNdmmw6f7GqYhOTQfZYMTllhkLaQR95Sx/utvnU6rI6ZCGNQMvw==}
+    engines: {node: '>= 14'}
+    cpu: [x64]
+    os: [linux]
+    libc: [glibc]
+
+  '@gorules/zen-engine-linux-x64-musl@2.1.12':
+    resolution: {integrity: sha512-WflO68goe5ygB9pcWKDDnVKAQBbldYP3LSp2CO0T/Ov5kpWfjyLz0nj0N+Z0dN7NmKakUFRHYFB29ORSWJ1maA==}
+    engines: {node: '>= 14'}
+    cpu: [x64]
+    os: [linux]
+    libc: [musl]
+
+  '@gorules/zen-engine-wasm32-wasip1@2.1.12':
+    resolution: {integrity: sha512-mvZBRRwXDgpt3lFubRtRiJ/fJPAncOsqWjBAYBGDVIpqdQYsIEOWBFchIRh6EatHaIVEgfAxjttTIv+9J++WNg==}
+    engines: {node: ^20.19.0 || ^22.13.0 || >=23.5.0}
+
+  '@gorules/zen-engine-win32-x64-msvc@2.1.12':
+    resolution: {integrity: sha512-dRwlpKqOcehg0gX00UQyJ5GotCxiEwb1nr3IVY1qJchTHOtLXiH3MSffyDnerkDv042BKNJxbmgJqaCR+NVcZA==}
+    engines: {node: '>= 14'}
+    cpu: [x64]
+    os: [win32]
+
+  '@gorules/zen-engine@2.1.12':
+    resolution: {integrity: sha512-cNa3uti5+rIKA/dNv0DyaPWAW3YU5UxNva+oXram3PM/iZ6MUa4+YnhD/Xfx7drcpEYO1URf74NwP0KbQjIuNg==}
+    engines: {node: '>= 14'}
 
   '@harnessed-ts/core@0.10.0':
     resolution: {integrity: sha512-wTe2i68mVcXblC1G31C5yLK0siY9TId4Xpg8Z7mkXX25mIvPg+ijbF4zt0OuLGO4+AaM7GZ+e3/HqBlIBEJpTw==}
@@ -1781,8 +1881,17 @@ packages:
     resolution: {integrity: sha512-6QEf6yqFbETdwGITKq57aYoPfX/3K8XFNwsAlx0C1M7o8cb79sv1M3w+tWuWvIcSbNqrLF7OD7YpZMVVz335hQ==}
     engines: {node: '>=20.0.0'}
 
+  '@marcbachmann/cel-js@8.0.0':
+    resolution: {integrity: sha512-oaTrAziGr3zDLFiMt/yLU3nZuRMawyWQB5X1a0I7s9eGy3JYzX9l8ZXXHyMd64nzbeVFZTewuUShwsZQdK6UCA==}
+    engines: {node: '>=20.19.0'}
+    hasBin: true
+
   '@marijn/find-cluster-break@1.0.4':
     resolution: {integrity: sha512-Wy0V7+SGUjnF9/TkiM1hKVDPj7jKXduPNboMVtHTA8dySMURWqfg/JZ9E2Sq8JgSJmkl7k7Qe9FLeMSrSraWmQ==}
+
+  '@napi-rs/async-runtime@0.2.0':
+    resolution: {integrity: sha512-b5uPvNCtpAD79XEbv/XVyetjgMP9LRNrGmDGCQdl1bK9NehemrJMwnUKbk3l1+u2EG9NCfttW2SE/2JdJoPgIw==}
+    engines: {node: ^20.19.0 || ^22.13.0 || >=23.5.0}
 
   '@napi-rs/wasm-runtime@1.2.7':
     resolution: {integrity: sha512-zJccwplOAbgfZju95IUHazLnx9RAPtPN2YGJXI6UbrgeaR9QfPjGrQL6ERkSAtnVCA4Q+83ApGyaX5zdpCaKkQ==}
@@ -3388,6 +3497,9 @@ packages:
     resolution: {integrity: sha512-tJtZBBHA6vjIAaF6EnIaq6laBBP9aq/Y3ouVJjEfoHbRBcHBAHYcMh/w8LDrk2PvIMMq8gmopa5D4V8RmbrxGw==}
     engines: {node: '>= 0.10'}
 
+  cpsat-js@1.6.0:
+    resolution: {integrity: sha512-vx0GLAEuvK2Jjr/iIglmRhC+87FMIKe55djK+spUbbsodiYE6WlvmaqUluOLYPnRrJguuiJ0uech+fd9Us5EwQ==}
+
   crelt@1.0.7:
     resolution: {integrity: sha512-aK6BbWfhf4U/wCcLHKPJl/xa6VkVstRaPywWtMKGwuOLc/wZTyQYuoxgvZnNsBvv7Kg3YTBQYYBCggcviQczuA==}
 
@@ -4803,6 +4915,9 @@ packages:
     resolution: {integrity: sha512-VeIAFslyIerEJLXHziedo2basKbMKtTw3vfn5IzG0XTjhAVEJyNHnL2p7vc+wBDSdQuUpNw3M2u6xb9QsAY5Eg==}
     engines: {node: '>=4'}
 
+  long@5.3.2:
+    resolution: {integrity: sha512-mNAgZ1GmyNhD7AuqnTG3/VQ26o760+ZYBPKjPvugO8+nLbYfX6TVpJPseBvopbdY+qpZ/lKUnmEc1LeZYS3QAA==}
+
   longest-streak@3.1.0:
     resolution: {integrity: sha512-9Ri+o0JYgehTaVBBDoMqIl8GXtbWg711O3srftcHhZ0dqnETqLaoIK0x17fUw9rFSlK/0NlsKe0Ahhyl5pXE2g==}
 
@@ -5263,6 +5378,9 @@ packages:
     resolution: {integrity: sha512-6IpQ7mKUxRcZNLIObR0hz7lxsapSSIYNZJwXPGeF0mTVqGKFIXj1DQcMoT22S3ROcLyY/rz0PWaWZ9ayWmad9g==}
     engines: {node: '>= 0.8.0'}
 
+  or-tools-wasm@2.2.1:
+    resolution: {integrity: sha512-mvTEFI/78F6CpA8ZOOosOkecWsMCAUFwKCy3kFLb8waGwZ0Vy5/G30ghkSsmFTb7HfeVOg2wdr4qU9e+SR+h7A==}
+
   ora@3.4.0:
     resolution: {integrity: sha512-eNwHudNbO1folBP3JsZ19v9azXWtQZjICdr3Q0TDPIaeBQ3mXLrh54wM+er0+hSp+dWKf+Z8KM58CYzEyIYxYg==}
     engines: {node: '>=6'}
@@ -5510,6 +5628,10 @@ packages:
 
   property-information@7.2.0:
     resolution: {integrity: sha512-IAtzIB6sUiWaJYrX9smp3V46pBGbBeLFRGdh25kg1334VcBlD8HzhPeNIWQH9zhGmo2itIe25EHt9dQP7G5hmg==}
+
+  protobufjs@8.8.1:
+    resolution: {integrity: sha512-d9e9179bjXSJdpJ3+R9fP8hzXsnKLyxTjHLG1dUzje8a27pPyXCe6PrcRtgx2rjoM3IZzHd2vAs+6J/BsO1k7Q==}
+    engines: {node: '>=12.0.0'}
 
   proxy-addr@2.0.8:
     resolution: {integrity: sha512-5nnx0yGyVUcY6t9RnWcARWtwT9F1D8O9rt08htPvnd49W1IgZtmLkhu9WfMzQj1cFxjHIO6connUNVW5k7AVyQ==}
@@ -7491,6 +7613,10 @@ snapshots:
       '@babel/helper-string-parser': 7.29.17
       '@babel/helper-validator-identifier': 7.29.17
 
+  '@benchdog-ts/core@0.9.0': {}
+
+  '@bufbuild/protobuf@2.17.0': {}
+
   '@cacheable/memory@2.2.0':
     dependencies:
       '@cacheable/utils': 2.5.0
@@ -8218,12 +8344,28 @@ snapshots:
       tslib: 2.9.1
     optional: true
 
+  '@emnapi/core@2.0.0-alpha.6':
+    dependencies:
+      '@emnapi/wasi-threads': 2.2.0
+      tslib: 2.9.1
+    optional: true
+
   '@emnapi/runtime@1.10.0':
     dependencies:
       tslib: 2.9.1
     optional: true
 
+  '@emnapi/runtime@2.0.0-alpha.6':
+    dependencies:
+      tslib: 2.9.1
+    optional: true
+
   '@emnapi/wasi-threads@1.2.1':
+    dependencies:
+      tslib: 2.9.1
+    optional: true
+
+  '@emnapi/wasi-threads@2.2.0':
     dependencies:
       tslib: 2.9.1
     optional: true
@@ -8409,6 +8551,46 @@ snapshots:
       - supports-color
 
   '@glint/template@1.11.2': {}
+
+  '@gorules/zen-engine-darwin-arm64@2.1.12':
+    optional: true
+
+  '@gorules/zen-engine-darwin-x64@2.1.12':
+    optional: true
+
+  '@gorules/zen-engine-linux-arm64-gnu@2.1.12':
+    optional: true
+
+  '@gorules/zen-engine-linux-arm64-musl@2.1.12':
+    optional: true
+
+  '@gorules/zen-engine-linux-x64-gnu@2.1.12':
+    optional: true
+
+  '@gorules/zen-engine-linux-x64-musl@2.1.12':
+    optional: true
+
+  '@gorules/zen-engine-wasm32-wasip1@2.1.12':
+    dependencies:
+      '@emnapi/core': 2.0.0-alpha.6
+      '@emnapi/runtime': 2.0.0-alpha.6
+      '@napi-rs/async-runtime': 0.2.0
+      '@napi-rs/wasm-runtime': 1.2.7(@emnapi/core@2.0.0-alpha.6)(@emnapi/runtime@2.0.0-alpha.6)
+    optional: true
+
+  '@gorules/zen-engine-win32-x64-msvc@2.1.12':
+    optional: true
+
+  '@gorules/zen-engine@2.1.12':
+    optionalDependencies:
+      '@gorules/zen-engine-darwin-arm64': 2.1.12
+      '@gorules/zen-engine-darwin-x64': 2.1.12
+      '@gorules/zen-engine-linux-arm64-gnu': 2.1.12
+      '@gorules/zen-engine-linux-arm64-musl': 2.1.12
+      '@gorules/zen-engine-linux-x64-gnu': 2.1.12
+      '@gorules/zen-engine-linux-x64-musl': 2.1.12
+      '@gorules/zen-engine-wasm32-wasip1': 2.1.12
+      '@gorules/zen-engine-win32-x64-msvc': 2.1.12
 
   '@harnessed-ts/core@0.10.0(@babel/core@7.29.17(supports-color@7.2.0))(@babel/plugin-proposal-decorators@7.29.17(@babel/core@7.29.17(supports-color@7.2.0))(supports-color@7.2.0))(@babel/plugin-transform-class-static-block@7.29.17(@babel/core@7.29.17(supports-color@7.2.0))(supports-color@7.2.0))(@babel/plugin-transform-typescript@7.29.17(@babel/core@7.29.17(supports-color@7.2.0))(supports-color@7.2.0))(esbuild@0.27.7)(typescript@6.0.3)':
     optionalDependencies:
@@ -8878,12 +9060,24 @@ snapshots:
       tinyglobby: 0.2.17
       yaml: 2.9.1
 
+  '@marcbachmann/cel-js@8.0.0': {}
+
   '@marijn/find-cluster-break@1.0.4': {}
+
+  '@napi-rs/async-runtime@0.2.0':
+    optional: true
 
   '@napi-rs/wasm-runtime@1.2.7(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)':
     dependencies:
       '@emnapi/core': 1.10.0
       '@emnapi/runtime': 1.10.0
+      '@tybys/wasm-util': 0.10.5
+    optional: true
+
+  '@napi-rs/wasm-runtime@1.2.7(@emnapi/core@2.0.0-alpha.6)(@emnapi/runtime@2.0.0-alpha.6)':
+    dependencies:
+      '@emnapi/core': 2.0.0-alpha.6
+      '@emnapi/runtime': 2.0.0-alpha.6
       '@tybys/wasm-util': 0.10.5
     optional: true
 
@@ -10438,6 +10632,10 @@ snapshots:
     dependencies:
       object-assign: 4.1.1
       vary: 1.1.2
+
+  cpsat-js@1.6.0:
+    dependencies:
+      '@bufbuild/protobuf': 2.17.0
 
   crelt@1.0.7: {}
 
@@ -12329,6 +12527,8 @@ snapshots:
     dependencies:
       chalk: 2.4.2
 
+  long@5.3.2: {}
+
   longest-streak@3.1.0: {}
 
   lower-case@2.0.2:
@@ -12944,6 +13144,12 @@ snapshots:
       type-check: 0.4.0
       word-wrap: 1.2.5
 
+  or-tools-wasm@2.2.1:
+    dependencies:
+      '@bufbuild/protobuf': 2.17.0
+      long: 5.3.2
+      protobufjs: 8.8.1
+
   ora@3.4.0:
     dependencies:
       chalk: 2.4.2
@@ -13162,6 +13368,10 @@ snapshots:
   promise.hash.helper@1.0.8: {}
 
   property-information@7.2.0: {}
+
+  protobufjs@8.8.1:
+    dependencies:
+      long: 5.3.2
 
   proxy-addr@2.0.8:
     dependencies:

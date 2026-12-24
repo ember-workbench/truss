@@ -1,0 +1,220 @@
+{
+  "name": "catering-staff",
+  "description": "Assign three staff to four shifts of a fake event. Stage 1: the lowest cost. Stage 2: the fewest shifts for the busiest person.",
+  "vars": [
+    { "name": "s1", "min": 0, "max": 2 },
+    { "name": "s2", "min": 0, "max": 2 },
+    { "name": "s3", "min": 0, "max": 2 },
+    { "name": "s4", "min": 0, "max": 2 },
+    { "name": "s1_a", "min": 0, "max": 1 },
+    { "name": "s1_b", "min": 0, "max": 1 },
+    { "name": "s1_c", "min": 0, "max": 1 },
+    { "name": "s2_a", "min": 0, "max": 1 },
+    { "name": "s2_b", "min": 0, "max": 1 },
+    { "name": "s2_c", "min": 0, "max": 1 },
+    { "name": "s3_a", "min": 0, "max": 1 },
+    { "name": "s3_b", "min": 0, "max": 1 },
+    { "name": "s3_c", "min": 0, "max": 1 },
+    { "name": "s4_a", "min": 0, "max": 1 },
+    { "name": "s4_b", "min": 0, "max": 1 },
+    { "name": "s4_c", "min": 0, "max": 1 },
+    { "name": "busiest", "min": 0, "max": 4 }
+  ],
+  "groups": ["one-person-per-shift", "link", "no-back-to-back", "busiest-bound"],
+  "constraints": [
+    {
+      "group": "one-person-per-shift",
+      "linear": {
+        "terms": [
+          ["s1_a", 1],
+          ["s1_b", 1],
+          ["s1_c", 1]
+        ],
+        "op": "==",
+        "rhs": 1
+      }
+    },
+    {
+      "group": "one-person-per-shift",
+      "linear": {
+        "terms": [
+          ["s2_a", 1],
+          ["s2_b", 1],
+          ["s2_c", 1]
+        ],
+        "op": "==",
+        "rhs": 1
+      }
+    },
+    {
+      "group": "one-person-per-shift",
+      "linear": {
+        "terms": [
+          ["s3_a", 1],
+          ["s3_b", 1],
+          ["s3_c", 1]
+        ],
+        "op": "==",
+        "rhs": 1
+      }
+    },
+    {
+      "group": "one-person-per-shift",
+      "linear": {
+        "terms": [
+          ["s4_a", 1],
+          ["s4_b", 1],
+          ["s4_c", 1]
+        ],
+        "op": "==",
+        "rhs": 1
+      }
+    },
+    {
+      "group": "link",
+      "linear": {
+        "terms": [
+          ["s1", 1],
+          ["s1_b", -1],
+          ["s1_c", -2]
+        ],
+        "op": "==",
+        "rhs": 0
+      }
+    },
+    {
+      "group": "link",
+      "linear": {
+        "terms": [
+          ["s2", 1],
+          ["s2_b", -1],
+          ["s2_c", -2]
+        ],
+        "op": "==",
+        "rhs": 0
+      }
+    },
+    {
+      "group": "link",
+      "linear": {
+        "terms": [
+          ["s3", 1],
+          ["s3_b", -1],
+          ["s3_c", -2]
+        ],
+        "op": "==",
+        "rhs": 0
+      }
+    },
+    {
+      "group": "link",
+      "linear": {
+        "terms": [
+          ["s4", 1],
+          ["s4_b", -1],
+          ["s4_c", -2]
+        ],
+        "op": "==",
+        "rhs": 0
+      }
+    },
+    {
+      "group": "no-back-to-back",
+      "linear": {
+        "terms": [
+          ["s1_a", 1],
+          ["s2_a", 1]
+        ],
+        "op": "<=",
+        "rhs": 1
+      }
+    },
+    {
+      "group": "no-back-to-back",
+      "linear": {
+        "terms": [
+          ["s2_a", 1],
+          ["s3_a", 1]
+        ],
+        "op": "<=",
+        "rhs": 1
+      }
+    },
+    {
+      "group": "no-back-to-back",
+      "linear": {
+        "terms": [
+          ["s3_a", 1],
+          ["s4_a", 1]
+        ],
+        "op": "<=",
+        "rhs": 1
+      }
+    },
+    {
+      "group": "busiest-bound",
+      "linear": {
+        "terms": [
+          ["busiest", 1],
+          ["s1_a", -1],
+          ["s2_a", -1],
+          ["s3_a", -1],
+          ["s4_a", -1]
+        ],
+        "op": ">=",
+        "rhs": 0
+      }
+    },
+    {
+      "group": "busiest-bound",
+      "linear": {
+        "terms": [
+          ["busiest", 1],
+          ["s1_b", -1],
+          ["s2_b", -1],
+          ["s3_b", -1],
+          ["s4_b", -1]
+        ],
+        "op": ">=",
+        "rhs": 0
+      }
+    },
+    {
+      "group": "busiest-bound",
+      "linear": {
+        "terms": [
+          ["busiest", 1],
+          ["s1_c", -1],
+          ["s2_c", -1],
+          ["s3_c", -1],
+          ["s4_c", -1]
+        ],
+        "op": ">=",
+        "rhs": 0
+      }
+    }
+  ],
+  "objectives": [
+    {
+      "name": "cost",
+      "sense": "minimize",
+      "terms": [
+        ["s1_a", 10],
+        ["s1_b", 14],
+        ["s1_c", 20],
+        ["s2_a", 10],
+        ["s2_b", 14],
+        ["s2_c", 20],
+        ["s3_a", 10],
+        ["s3_b", 14],
+        ["s3_c", 20],
+        ["s4_a", 10],
+        ["s4_b", 14],
+        ["s4_c", 20]
+      ]
+    },
+    { "name": "balance", "sense": "minimize", "terms": [["busiest", 1]] }
+  ],
+  "hint": { "s1": 0, "s2": 1, "s3": 0, "s4": 1 },
+  "expect": { "status": "OPTIMAL", "scores": [48, 2] }
+}

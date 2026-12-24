@@ -1,0 +1,37 @@
+{
+  "name": "distinct-tables",
+  "description": "Put four fake guest groups at four different tables. Group a is near the door (table 1 or 2). Stage 1: the lowest sum of table numbers for groups a and b, weighted.",
+  "vars": [
+    { "name": "a", "min": 1, "max": 4 },
+    { "name": "b", "min": 1, "max": 4 },
+    { "name": "c", "min": 1, "max": 4 },
+    { "name": "d", "min": 1, "max": 4 }
+  ],
+  "groups": ["one-group-per-table", "a-near-door", "c-after-b"],
+  "constraints": [
+    { "group": "one-group-per-table", "allDifferent": ["a", "b", "c", "d"] },
+    { "group": "a-near-door", "linear": { "terms": [["a", 1]], "op": "<=", "rhs": 2 } },
+    {
+      "group": "c-after-b",
+      "linear": {
+        "terms": [
+          ["c", 1],
+          ["b", -1]
+        ],
+        "op": ">=",
+        "rhs": 1
+      }
+    }
+  ],
+  "objectives": [
+    {
+      "name": "front",
+      "sense": "minimize",
+      "terms": [
+        ["a", 1],
+        ["b", 3]
+      ]
+    }
+  ],
+  "expect": { "status": "OPTIMAL", "scores": [5] }
+}

@@ -1,0 +1,70 @@
+{
+  "name": "infeasible-tables",
+  "description": "Three fake guest groups need different tables, but two rules put them all at tables 1 and 2. The menu rule is not part of the conflict.",
+  "vars": [
+    {
+      "name": "a",
+      "min": 1,
+      "max": 5
+    },
+    {
+      "name": "b",
+      "min": 1,
+      "max": 5
+    },
+    {
+      "name": "c",
+      "min": 1,
+      "max": 5
+    },
+    {
+      "name": "menu",
+      "min": 0,
+      "max": 3
+    }
+  ],
+  "groups": ["distinct", "a-b-front", "c-front", "menu-choice"],
+  "constraints": [
+    {
+      "group": "distinct",
+      "allDifferent": ["a", "b", "c"]
+    },
+    {
+      "group": "a-b-front",
+      "linear": {
+        "terms": [["a", 1]],
+        "op": "<=",
+        "rhs": 2
+      }
+    },
+    {
+      "group": "a-b-front",
+      "linear": {
+        "terms": [["b", 1]],
+        "op": "<=",
+        "rhs": 2
+      }
+    },
+    {
+      "group": "c-front",
+      "linear": {
+        "terms": [["c", 1]],
+        "op": "<=",
+        "rhs": 2
+      }
+    },
+    {
+      "group": "menu-choice",
+      "linear": {
+        "terms": [["menu", 1]],
+        "op": ">=",
+        "rhs": 1
+      }
+    }
+  ],
+  "objectives": [],
+  "expect": {
+    "status": "INFEASIBLE",
+    "conflicts": [["a-b-front", "c-front", "distinct"]]
+  }
+}
