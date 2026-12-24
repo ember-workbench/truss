@@ -7,6 +7,7 @@ import type { Doc, Hit, SearchProvider, SearchQuery } from '@scribe-ts/core'
 import { local } from '@scribe-ts/local'
 import { CommandPalette, PaletteMachine, keyLabels } from '@scribe-ts/palette'
 import { goTo } from './go-to.ts'
+import { loadOnce } from './load-once.ts'
 
 /** One search entry: a page (its h1), or one h2 or h3 section of it. */
 export interface GuideEntry extends Doc {
@@ -79,17 +80,17 @@ async function loadGuide(): Promise<SearchProvider> {
   return local({ engine: 'minisearch', indexes: { guide: { schema, docs: pages.flat() } } })
 }
 
-let guide: Promise<SearchProvider> | undefined
+const guide = loadOnce(loadGuide)
 
 /** The guide index as a search provider. It reads the pages on its first search. */
 const guideSearch: SearchProvider = {
   name: 'guide',
   supports: [],
   async search<T extends Doc = Doc>(index: string, query: SearchQuery) {
-    return (await (guide ??= loadGuide())).search<T>(index, query)
+    return (await guide()).search<T>(index, query)
   },
   async multiSearch(requests) {
-    return (await (guide ??= loadGuide())).multiSearch(requests)
+    return (await guide()).multiSearch(requests)
   },
 }
 
