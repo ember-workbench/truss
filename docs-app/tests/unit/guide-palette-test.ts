@@ -70,4 +70,40 @@ module('Unit | guide palette', function () {
       '/a.md#étape-2',
     ])
   })
+  test('the text of an entry has only the prose of its section', function (assert) {
+    const page = [
+      'Text before the first heading.',
+      '## No h1 yet',
+      'One',
+      'line.',
+      '#### A small heading',
+      '#No space',
+      '```md',
+      '## In code',
+      '```',
+      'Two.',
+      '# Late h1',
+      '```ts',
+      '## In a fence with no end',
+    ].join('\n')
+    assert.deepEqual(entriesOf('a.md', page), [
+      {
+        id: '/a.md#no-h1-yet',
+        title: 'No h1 yet',
+        page: 'No h1 yet',
+        text: 'One line. #### A small heading #No space Two.',
+      },
+      { id: '/a.md', title: 'Late h1', page: 'No h1 yet', text: '' },
+    ])
+  })
+
+  test('the text of an entry has 300 characters or less', function (assert) {
+    const [page] = entriesOf('a.md', `# A\n${'x'.repeat(400)}`)
+    assert.strictEqual(page!.text, 'x'.repeat(300))
+  })
+
+  test('a page with no heading has no entry', function (assert) {
+    assert.deepEqual(entriesOf('a.md', 'Only text.'), [])
+    assert.deepEqual(entriesOf('a.md', ''), [])
+  })
 })
