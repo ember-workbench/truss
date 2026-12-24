@@ -44,4 +44,15 @@ module('Unit | linkHeadings', function () {
     linkHeadings(element, '')
     assert.strictEqual(element.querySelectorAll('a.heading-anchor').length, 2)
   })
+  test('a hash that is not valid percent-encoding does not stop the page', function (assert) {
+    const element = prose()
+    assert.false(linkHeadings(element, '#100%'))
+    assert.strictEqual(element.querySelectorAll('a.heading-anchor').length, 2)
+  })
+
+  test('scrolls to a heading with a percent-encoded id', function (assert) {
+    const element = prose()
+    element.querySelector('#more')!.id = 'é'
+    assert.true(linkHeadings(element, '#%C3%A9'))
+  })
 })
