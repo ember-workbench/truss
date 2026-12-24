@@ -16,4 +16,8 @@ module('Unit | title', function () {
   test("a section's index page is its overview", function (assert) {
     assert.strictEqual(title('index.md'), 'Overview')
   })
+  test('a page with the name of an object property reads in title case', function (assert) {
+    assert.strictEqual(title('constructor.md'), 'Constructor')
+    assert.strictEqual(title('the-constructor.md'), 'The Constructor')
+  })
 })
