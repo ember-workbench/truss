@@ -1,0 +1,101 @@
+{
+  "runtime": "node 24.24.0",
+  "rows": [
+    {
+      "fixture": "catering-staff",
+      "port": "or-tools-wasm",
+      "status": "OPTIMAL",
+      "scores": [48, 2],
+      "runsMs": [11.26, 8.99, 8.2, 8.87, 8.65],
+      "medianMs": 8.87
+    },
+    {
+      "fixture": "catering-staff",
+      "port": "cpsat-js",
+      "status": "OPTIMAL",
+      "scores": [48, 2],
+      "runsMs": [6.76, 10.77, 15.06, 15.4, 15.88],
+      "medianMs": 15.06
+    },
+    {
+      "fixture": "distinct-tables",
+      "port": "or-tools-wasm",
+      "status": "OPTIMAL",
+      "scores": [5],
+      "runsMs": [7.82, 7.21, 2.98, 7.04, 7.19],
+      "medianMs": 7.19
+    },
+    {
+      "fixture": "distinct-tables",
+      "port": "cpsat-js",
+      "status": "OPTIMAL",
+      "scores": [5],
+      "runsMs": [2.5, 6.51, 6.29, 2.71, 6.53],
+      "medianMs": 6.29
+    },
+    {
+      "fixture": "infeasible-budget",
+      "port": "or-tools-wasm",
+      "status": "INFEASIBLE",
+      "scores": [],
+      "runsMs": [1.51, 5.48, 1.53, 1.23, 5.4],
+      "medianMs": 1.53
+    },
+    {
+      "fixture": "infeasible-budget",
+      "port": "cpsat-js",
+      "status": "INFEASIBLE",
+      "scores": [],
+      "runsMs": [1.07, 5.32, 1, 1.06, 5.06],
+      "medianMs": 1.07
+    },
+    {
+      "fixture": "infeasible-tables",
+      "port": "or-tools-wasm",
+      "status": "INFEASIBLE",
+      "scores": [],
+      "runsMs": [6.08, 1.82, 5.96, 1.77, 6.12],
+      "medianMs": 5.96
+    },
+    {
+      "fixture": "infeasible-tables",
+      "port": "cpsat-js",
+      "status": "INFEASIBLE",
+      "scores": [],
+      "runsMs": [1.78, 1.65, 1.63, 1.62, 1.77],
+      "medianMs": 1.65
+    },
+    {
+      "fixture": "infeasible-two-cores",
+      "port": "or-tools-wasm",
+      "status": "INFEASIBLE",
+      "scores": [],
+      "runsMs": [4.78, 1.12, 1.15, 1.1, 1.1],
+      "medianMs": 1.12
+    },
+    {
+      "fixture": "infeasible-two-cores",
+      "port": "cpsat-js",
+      "status": "INFEASIBLE",
+      "scores": [],
+      "runsMs": [1.09, 1.01, 1.03, 0.99, 0.96],
+      "medianMs": 1.01
+    },
+    {
+      "fixture": "knapsack",
+      "port": "or-tools-wasm",
+      "status": "OPTIMAL",
+      "scores": [51],
+      "runsMs": [2.33, 2.18, 2.13, 2.1, 2.06],
+      "medianMs": 2.13
+    },
+    {
+      "fixture": "knapsack",
+      "port": "cpsat-js",
+      "status": "OPTIMAL",
+      "scores": [51],
+      "runsMs": [2.16, 1.99, 1.99, 1.92, 1.96],
+      "medianMs": 1.99
+    }
+  ]
+}

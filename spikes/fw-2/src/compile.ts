@@ -16,7 +16,27 @@ export const stageCount = (fixture: Fixture) => Math.max(1, fixture.objectives.l
  * The model bytes of stage `stage` (from 0). `fixedScores` holds the best score of each
  * earlier stage, so it has `stage` items.
  */
-export function compileStage(fixture: Fixture, stage: number, fixedScores: number[]): Uint8Array {
+/**
+ * How the compiler writes an `allDifferent` constraint.
+ *
+ * - `native`: one `all_diff` constraint. cpsat-js 1.6.0 refuses an `all_diff` with an
+ *   enforcement literal (MODEL_INVALID); or-tools-wasm 2.2.1 accepts it.
+ * - `pairwise`: one linear constraint `x - y != 0` for each pair. Both ports accept an
+ *   enforcement literal on a linear constraint.
+ */
+export type AllDifferentForm = 'native' | 'pairwise'
+
+export interface CompileOptions {
+  allDifferent?: AllDifferentForm
+}
+
+export function compileStage(
+  fixture: Fixture,
+  stage: number,
+  fixedScores: number[],
+  options: CompileOptions = {},
+): Uint8Array {
+  const allDifferentForm = options.allDifferent ?? 'native'
   if (fixedScores.length !== stage)
     throw new Error('compileStage: one fixed score for each earlier stage')
   const index = new Map<string, number>()
@@ -40,19 +60,39 @@ export function compileStage(fixture: Fixture, stage: number, fixedScores: numbe
   })
   const MIN = -(2n ** 62n)
   const MAX = 2n ** 62n
-  const constraints = fixture.constraints.map(item => {
+  const constraints = fixture.constraints.flatMap(item => {
     const enforcementLiteral = item.group === undefined ? [] : [groupLiteral.get(item.group)!]
     if ('linear' in item) {
       const { terms, op, rhs } = item.linear
       const domain =
         op === '<=' ? [MIN, big(rhs)] : op === '>=' ? [big(rhs), MAX] : [big(rhs), big(rhs)]
-      return {
-        enforcementLiteral,
-        constraint: { case: 'linear' as const, value: { ...linear(terms), domain } },
-      }
+      return [
+        {
+          enforcementLiteral,
+          constraint: { case: 'linear' as const, value: { ...linear(terms), domain } },
+        },
+      ]
+    }
+    if (allDifferentForm === 'pairwise') {
+      const names = item.allDifferent
+      return names.flatMap((first, i) =>
+        names.slice(i + 1).map(second => ({
+          enforcementLiteral,
+          constraint: {
+            case: 'linear' as const,
+            value: {
+              ...linear([
+                [first, 1],
+                [second, -1],
+              ]),
+              domain: [MIN, -1n, 1n, MAX],
+            },
+          },
+        })),
+      )
     }
     const exprs = item.allDifferent.map(name => ({ vars: [ref(name)], coeffs: [1n], offset: 0n }))
-    return { enforcementLiteral, constraint: { case: 'allDiff' as const, value: { exprs } } }
+    return [{ enforcementLiteral, constraint: { case: 'allDiff' as const, value: { exprs } } }]
   })
   fixedScores.forEach((score, i) => {
     const { vars, coeffs } = linear(fixture.objectives[i]!.terms)

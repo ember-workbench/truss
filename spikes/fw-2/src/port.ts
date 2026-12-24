@@ -5,6 +5,8 @@ export interface PortResult {
   status: Status
   /** The objective value of the response. 0 when the model has no objective. */
   objective: number
+  /** sufficient_assumptions_for_infeasibility: variable indexes of the group literals. */
+  assumptions: number[]
 }
 
 export interface Port {

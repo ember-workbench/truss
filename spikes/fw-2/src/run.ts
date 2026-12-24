@@ -1,6 +1,6 @@
 // Solves a fixture on one port: each stage in order, with the scores of the earlier stages
 // fixed. The result is the last status and the score of each stage.
-import { compileStage, stageCount } from './compile.ts'
+import { compileStage, stageCount, type CompileOptions } from './compile.ts'
 import type { Fixture, Status } from './fixture.ts'
 import type { Port } from './port.ts'
 
@@ -11,12 +11,16 @@ export interface FixtureRun {
   models: Uint8Array[]
 }
 
-export async function solveFixture(port: Port, fixture: Fixture): Promise<FixtureRun> {
+export async function solveFixture(
+  port: Port,
+  fixture: Fixture,
+  options: CompileOptions = {},
+): Promise<FixtureRun> {
   const scores: number[] = []
   const models: Uint8Array[] = []
   let status: Status = 'UNKNOWN'
   for (let stage = 0; stage < stageCount(fixture); stage++) {
-    const bytes = compileStage(fixture, stage, scores)
+    const bytes = compileStage(fixture, stage, scores, options)
     models.push(bytes)
     const result = await port.solve(bytes)
     status = result.status
