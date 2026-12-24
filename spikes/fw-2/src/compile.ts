@@ -28,6 +28,11 @@ export type AllDifferentForm = 'native' | 'pairwise'
 
 export interface CompileOptions {
   allDifferent?: AllDifferentForm
+  /**
+   * The groups whose literals are assumptions. The default is all groups. The literal of a
+   * group that is not in the list is free, so the solve can turn that group off.
+   */
+  assumptions?: string[]
 }
 
 export function compileStage(
@@ -119,7 +124,11 @@ export function compileStage(
     variables,
     constraints,
     objective,
-    assumptions: [...groupLiteral.values()],
+    assumptions: (options.assumptions ?? fixture.groups).map(group => {
+      const literal = groupLiteral.get(group)
+      if (literal === undefined) throw new Error(`${fixture.name}: no group ${group}`)
+      return literal
+    }),
     solutionHint: hint
       ? { vars: Object.keys(hint).map(ref), values: Object.values(hint).map(big) }
       : undefined,

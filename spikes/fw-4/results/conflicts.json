@@ -1,0 +1,82 @@
+[
+  {
+    "fixture": "infeasible-budget",
+    "port": "or-tools-wasm",
+    "groups": 3,
+    "set": ["budget", "min-guests"],
+    "size": 2,
+    "expected": true,
+    "removals": {
+      "budget": "OPTIMAL",
+      "min-guests": "OPTIMAL"
+    },
+    "irreducible": true
+  },
+  {
+    "fixture": "infeasible-budget",
+    "port": "cpsat-js (pairwise)",
+    "groups": 3,
+    "set": ["budget", "min-guests"],
+    "size": 2,
+    "expected": true,
+    "removals": {
+      "budget": "OPTIMAL",
+      "min-guests": "OPTIMAL"
+    },
+    "irreducible": true
+  },
+  {
+    "fixture": "infeasible-tables",
+    "port": "or-tools-wasm",
+    "groups": 4,
+    "set": ["a-b-front", "c-front", "distinct"],
+    "size": 3,
+    "expected": true,
+    "removals": {
+      "a-b-front": "OPTIMAL",
+      "c-front": "OPTIMAL",
+      "distinct": "OPTIMAL"
+    },
+    "irreducible": true
+  },
+  {
+    "fixture": "infeasible-tables",
+    "port": "cpsat-js (pairwise)",
+    "groups": 4,
+    "set": ["a-b-front", "c-front", "distinct"],
+    "size": 3,
+    "expected": true,
+    "removals": {
+      "a-b-front": "OPTIMAL",
+      "c-front": "OPTIMAL",
+      "distinct": "OPTIMAL"
+    },
+    "irreducible": true
+  },
+  {
+    "fixture": "infeasible-two-cores",
+    "port": "or-tools-wasm",
+    "groups": 5,
+    "set": ["early", "late"],
+    "size": 2,
+    "expected": true,
+    "removals": {
+      "early": "OPTIMAL",
+      "late": "OPTIMAL"
+    },
+    "irreducible": true
+  },
+  {
+    "fixture": "infeasible-two-cores",
+    "port": "cpsat-js (pairwise)",
+    "groups": 5,
+    "set": ["early", "late"],
+    "size": 2,
+    "expected": true,
+    "removals": {
+      "early": "OPTIMAL",
+      "late": "OPTIMAL"
+    },
+    "irreducible": true
+  }
+]
