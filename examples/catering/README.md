@@ -42,12 +42,17 @@ plans and its code never go into this repo. Three checks stand in for it:
 
 ## The solve time of `week`
 
-One worker, median of 5 runs, on a cloud container (Intel Xeon, 2.1 GHz), on 2026-12-25:
+One thread, median of 5 runs, in headless Chromium on a cloud container (Intel Xeon, 2.1 GHz), on
+2026-12-25:
 
-| Port          | Node    | Headless Chromium |
-| ------------- | ------- | ----------------- |
-| or-tools-wasm | 738 ms  | 716 ms            |
-| cpsat-js      | 1079 ms | 979 ms            |
+| Port          | All 3 stages |
+| ------------- | ------------ |
+| or-tools-wasm | 1720 ms      |
+| cpsat-js      | 1383 ms      |
+
+`pnpm test:browser` of PRD WI-12 gives these times. The form of the stage lock is important here. The
+compiler writes the lock of PRD FR-10, `score <= best`. With `score == best`, or-tools-wasm took
+716 ms.
 
 The time changes much with the data. Of 7 random weeks of this size with two pay grades, 6 took
 0.5 s to 8 s with the Ruby gem, and one had no proof of the best cost after 12 s.
