@@ -19,14 +19,22 @@ The format is in `fixture.schema.json`:
 
 ## The tests
 
-`pnpm vitest run conformance` runs two tests:
+`pnpm vitest run conformance` runs these tests:
 
 - `tests/fixtures.test.ts` checks the format and the spec of each fixture. It also finds the
   expected result again with no solver: it reads each plan. Thus a fixture must be small. A fixture
   with the size `real` has no such check: `examples/catering/` has the proof of `catering-week`.
-- `tests/ports.test.ts` solves each fixture on `or-tools-wasm` with the native and the pairwise
-  form of `allDifferent`, and on `cpsat-js` with the pairwise form (PRD DEC-3). It uses
-  `@truss-ts/compile`, and the adapters of spike FW-2 until WI-12 gives the real ones.
+- `tests/ports.test.ts` solves each fixture on `or-tools-wasm` with the native and the pairwise form
+  of `allDifferent`, and on `cpsat-js` with the pairwise form (PRD DEC-3). It uses
+  `@truss-ts/compile` and `@truss-ts/solve-wasm`. It also solves each fixture with one stage or none
+  on the solve machine.
+
+## The browser run
+
+`pnpm test:browser` solves each fixture on both ports in headless Chromium, on one thread, in a page
+with no COOP and COEP headers. It fails when the median of 5 runs of a small fixture is more than
+100 ms (PRD NFR-1). It prints the time of `catering-week`, which has no target yet. It uses the
+Chrome of `CHROME_BIN`, or the installed one.
 
 ## The Ruby runner
 

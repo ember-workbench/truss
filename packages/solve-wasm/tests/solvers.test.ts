@@ -1,0 +1,96 @@
+// The two WASM solvers behind the one Solver interface, and `solve` on the default one (PRD WI-12).
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { describe, expect, it } from 'vitest'
+import type { Spec } from '@truss-ts/spec'
+import { compile, encode } from '@truss-ts/compile'
+import { orToolsWasm, solve, SolveState } from '@truss-ts/solve-wasm'
+import { cpsatJs } from '@truss-ts/solve-wasm/cpsat-js'
+
+const FIXTURES = join(import.meta.dirname, '../../../conformance/fixtures')
+const specOf = (name: string) =>
+  (JSON.parse(readFileSync(join(FIXTURES, `${name}.json`), 'utf8')) as { spec: Spec }).spec
+
+/** The last stage of the fixture of real size: the solver finds many solutions for it. */
+const week = specOf('catering-week')
+const longStage: Spec = { ...week, objectives: week.objectives.slice(2) }
+
+for (const solver of [orToolsWasm(), cpsatJs()]) {
+  describe(solver.name, () => {
+    const run = (spec: Spec, options = {}) => {
+      const { proto } = compile(spec, { allDifferent: solver.allDifferent, ...options })
+      return encode(proto)
+    }
+
+    it('gives the values of the best solution', async () => {
+      const result = await solver.solve(run(specOf('knapsack')), { threads: 1 })
+      expect(result.status).toBe('OPTIMAL')
+      expect(result.values.length).toBeGreaterThanOrEqual(specOf('knapsack').variables.length)
+      expect(result.values.every(Number.isInteger)).toBe(true)
+    }, 30_000)
+
+    it('gives the literals of the conflict set in an explain solve', async () => {
+      const spec = specOf('two-groups-conflict')
+      const { groupLiterals } = compile(spec)
+      const result = await solver.solve(run(spec, { explain: true }), { threads: 1 })
+      expect(result.status).toBe('INFEASIBLE')
+      expect(result.assumptions.sort()).toEqual(
+        ['min-servers', 'staff-limit'].map(key => groupLiterals.get(key)).sort(),
+      )
+    }, 30_000)
+
+    it('streams each better solution, and the last one is the result', async () => {
+      const seen: number[][] = []
+      const onSolution = (values: number[]) => seen.push(values)
+      const result = await solver.solve(run(longStage), { threads: 1, onSolution })
+      expect(result.status).toBe('OPTIMAL')
+      expect(seen.length).toBeGreaterThan(1)
+      expect(seen.at(-1)).toEqual(result.values)
+    }, 30_000)
+
+    it('stops at the time limit', async () => {
+      const result = await solver.solve(run(longStage), { threads: 1, timeLimitMs: 20 })
+      expect(['UNKNOWN', 'FEASIBLE']).toContain(result.status)
+    }, 30_000)
+  })
+}
+
+describe('or-tools-wasm', () => {
+  it('does not block the thread of the page, so a solution shows during the solve (FR-7)', async () => {
+    let ticks = 0
+    const timer = setInterval(() => ticks++, 5)
+    const machine = solve(longStage)
+    const states: string[] = []
+    machine.subscribe(({ state }) => states.push(`${state.value}@${ticks}`))
+    await machine.done
+    clearInterval(timer)
+    const first = states.find(state => state.startsWith('improving'))!
+    expect(Number(first.split('@')[1])).toBeLessThan(ticks)
+    expect(ticks).toBeGreaterThan(10)
+  }, 30_000)
+
+  it('stops when the machine stops', async () => {
+    const machine = solve(longStage)
+    await expect.poll(() => machine.state, { timeout: 20_000 }).toBe(SolveState.Improving)
+    const count = machine.solutions.length
+    machine.stop()
+    await new Promise(resolve => setTimeout(resolve, 200))
+    expect(machine.solutions.length).toBe(count)
+  }, 30_000)
+})
+
+describe('solve', () => {
+  it('starts a solve on or-tools-wasm', async () => {
+    const machine = solve(specOf('knapsack'))
+    expect(machine.state).toBe(SolveState.Solving)
+    await machine.done
+    expect(machine.state).toBe(SolveState.Optimal)
+    expect(machine.solution!.scores).toEqual([51])
+  }, 30_000)
+
+  it('uses the solver of the options, with its form of allDifferent', async () => {
+    const machine = solve(specOf('infeasible-tables'), { solver: cpsatJs() })
+    await machine.done
+    expect(machine.state).toBe(SolveState.Infeasible)
+  }, 30_000)
+})

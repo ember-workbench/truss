@@ -6,6 +6,8 @@
   "type": "module",
   "devDependencies": {
     "@truss-ts/compile": "workspace:*",
-    "@truss-ts/spec": "workspace:*"
+    "@truss-ts/solve-wasm": "workspace:*",
+    "@truss-ts/spec": "workspace:*",
+    "cpsat-js": "1.6.0"
   }
 }

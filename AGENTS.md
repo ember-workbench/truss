@@ -20,7 +20,8 @@ When working in this repository, use the Skillsaw skills that apply to your task
   is closed with this result.
 - The conformance suite pins the or-tools gem 0.18.2: PRD DEC-6. FW-1 tests it.
 - The packages `@truss-ts/spec`, `@truss-ts/model` (the TypeScript DSL),
-  `@truss-ts/compile` (the compiler to a `CpModelProto`) and `@truss-ts/test-support` exist. The spec has the JSON
+  `@truss-ts/compile` (the compiler to a `CpModelProto`), `@truss-ts/solve-wasm` (the solve machine)
+  and `@truss-ts/test-support` exist. The spec has the JSON
   Schema of spec v1 and its validator (PRD WI-5). See "The gate".
 - Published copies (private artifacts):
   - One-pager: https://claude.ai/artifact/97XK9rDNrUpttGTvdBSVjg
@@ -36,7 +37,8 @@ volta run --node 24.11.1 pnpm gate
 ```
 
 `pnpm gate` runs each check that CI runs, in the same order: privacy, format, build, lint, typecheck,
-unit tests (Vitest and `node --test scripts/*.test.mjs`), Ruby (RSpec and the conformance runner),
+unit tests (Vitest and `node --test scripts/*.test.mjs`), browser (the conformance fixtures in headless
+Chrome, with the time target of NFR-1), Ruby (RSpec and the conformance runner),
 guide tests (`docs-app`, headless Chrome) and the site build (`pnpm site:gate`, as `pages.yml`
 builds it). CI runs `pnpm gate` and nothing else. To start at one step, use
 `pnpm gate --from <step>`.

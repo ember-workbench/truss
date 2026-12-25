@@ -56,6 +56,7 @@ export default tseslint.config(
       'spikes/*/bench/**/*.ts',
       // The conformance suite (PRD WI-6).
       'conformance/tests/**/*.ts',
+      'conformance/browser/**/*.ts',
       // The examples (PRD WI-10).
       'examples/*/src/**/*.ts',
       'examples/*/tests/**/*.ts',

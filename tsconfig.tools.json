@@ -15,6 +15,7 @@
     "spikes/*/tests/**/*.ts",
     "spikes/*/bench/**/*.ts",
     "conformance/tests/**/*.ts",
+    "conformance/browser/**/*.ts",
     "examples/*/src/**/*.ts",
     "examples/*/tests/**/*.ts"
   ]
