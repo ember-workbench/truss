@@ -12,7 +12,7 @@ export const LANG_ALIAS = { django: 'jinja' }
 
 let instance: Promise<HighlighterCore> | undefined
 
-/** One Shiki instance for the pages and the example frames. */
+/** One Shiki instance for all the pages. */
 export function highlighter(): Promise<HighlighterCore> {
   return (instance ??= createHighlighterCore({
     themes: [
@@ -39,12 +39,4 @@ export function highlighter(): Promise<HighlighterCore> {
     ],
     engine: createOnigurumaEngine(() => import('shiki/wasm')),
   }))
-}
-
-export async function highlight(code: string, lang = 'glimmer-ts'): Promise<string> {
-  return (await highlighter()).codeToHtml(code.trimEnd(), {
-    lang,
-    themes: THEMES,
-    defaultColor: 'light-dark()',
-  })
 }

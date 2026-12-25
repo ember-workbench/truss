@@ -6,6 +6,8 @@ import { Button, Kbd } from '@ember-joinery/ember'
 import type { Doc, Hit, SearchProvider, SearchQuery } from '@scribe-ts/core'
 import { local } from '@scribe-ts/local'
 import { CommandPalette, PaletteMachine, keyLabels } from '@scribe-ts/palette'
+import { goTo } from './go-to.ts'
+import { loadOnce } from './load-once.ts'
 
 /** One search entry: a page (its h1), or one h2 or h3 section of it. */
 export interface GuideEntry extends Doc {
@@ -23,7 +25,9 @@ const PAGES = import.meta.glob<string>('./templates/**/*.md', { query: '?raw', i
 const plain = (md: string) =>
   md
     .replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1')
-    .replace(/[`*_]/g, '')
+    .replace(/[`*]/g, '')
+    // An underscore in a word is a part of a name (SPEC_VERSION).
+    .replace(/(?<![\p{L}\p{N}])_+|_+(?![\p{L}\p{N}])/gu, '')
     .replace(/\s+/g, ' ')
     .trim()
 
@@ -34,38 +38,51 @@ const slug = (heading: string) =>
     .replace(/[^\p{L}\p{N} _-]/gu, '')
     .replace(/ /g, '-')
 
+/** A heading of a page, and the lines of prose below it. */
+interface Section {
+  /** `#`, `##` or `###`. */
+  level: string
+  heading: string
+  body: string[]
+}
+
+/** The sections of a page. The code blocks, and the text before the first heading, stay out. */
+function sectionsOf(markdown: string): Section[] {
+  const sections: Section[] = []
+  let fenced = false
+  for (const line of markdown.split('\n')) {
+    const fence = line.startsWith('```')
+    if (fence) fenced = !fenced
+    if (fence || fenced) continue
+    const match = /^(#{1,3}) (.+)$/.exec(line)
+    if (match) sections.push({ level: match[1]!, heading: match[2]!, body: [] })
+    else sections.at(-1)?.body.push(line)
+  }
+  return sections
+}
+
+/** A page can repeat a heading: MiniSearch needs unique ids, and GitHub adds -1, -2. */
+function uniqueAnchors(): (anchor: string) => string {
+  const seen = new Map<string, number>()
+  return anchor => {
+    const count = seen.get(anchor) ?? 0
+    seen.set(anchor, count + 1)
+    return count ? `${anchor}-${count}` : anchor
+  }
+}
+
 /** The entries of one page: `path` is relative to app/templates (`features/why-not.md`). */
 export function entriesOf(path: string, markdown: string): GuideEntry[] {
   const url = `/${path}`
-  const entries: GuideEntry[] = []
-  let fenced = false
-  let body: string[] = []
-  const seen = new Map<string, number>()
-  const flush = () => {
-    const last = entries.at(-1)
-    if (last) last.text = plain(body.join(' ')).slice(0, 300)
-    body = []
-  }
-  for (const line of markdown.split('\n')) {
-    if (line.startsWith('```')) fenced = !fenced
-    const heading = fenced ? null : /^(#{1,3}) (.+)$/.exec(line)
-    if (!heading) {
-      if (!fenced && !line.startsWith('```')) body.push(line)
-      continue
-    }
-    flush()
-    const title = plain(heading[2]!)
-    const page = entries[0]?.page ?? title
-    const h1 = heading[1] === '#'
-    // A page can repeat a heading: MiniSearch needs unique ids, and GitHub adds -1, -2.
-    const base = slug(title)
-    const count = seen.get(base) ?? 0
-    seen.set(base, count + 1)
-    const anchor = count ? `${base}-${count}` : base
-    entries.push({ id: h1 ? url : `${url}#${anchor}`, title, page, text: '' })
-  }
-  flush()
-  return entries
+  const unique = uniqueAnchors()
+  const sections = sectionsOf(markdown)
+  const page = plain(sections[0]?.heading ?? '')
+  return sections.map(({ level, heading, body }) => {
+    const title = plain(heading)
+    const anchor = unique(slug(title))
+    const id = level === '#' ? url : `${url}#${anchor}`
+    return { id, title, page, text: plain(body.join(' ')).slice(0, 300) }
+  })
 }
 
 async function loadGuide(): Promise<SearchProvider> {
@@ -78,36 +95,23 @@ async function loadGuide(): Promise<SearchProvider> {
   return local({ engine: 'minisearch', indexes: { guide: { schema, docs: pages.flat() } } })
 }
 
-let guide: Promise<SearchProvider> | undefined
+const guide = loadOnce(loadGuide)
 
 /** The guide index as a search provider. It reads the pages on its first search. */
 const guideSearch: SearchProvider = {
   name: 'guide',
   supports: [],
   async search<T extends Doc = Doc>(index: string, query: SearchQuery) {
-    return (await (guide ??= loadGuide())).search<T>(index, query)
+    return (await guide()).search<T>(index, query)
   },
   async multiSearch(requests) {
-    return (await (guide ??= loadGuide())).multiSearch(requests)
+    return (await guide()).multiSearch(requests)
   },
 }
 
 const label = (hit: Hit) => {
   const { title, page } = hit.document as GuideEntry
   return title === page ? title : `${page} › ${title}`
-}
-
-/** Scrolls to the heading `id`. The prose of a page renders after its route, so it can wait. */
-function scrollWhenThere(id: string) {
-  const scroll = () => {
-    const heading = document.getElementById(id)
-    heading?.scrollIntoView()
-    return Boolean(heading)
-  }
-  if (scroll()) return
-  const observer = new MutationObserver(() => scroll() && observer.disconnect())
-  observer.observe(document.body, { childList: true, subtree: true })
-  setTimeout(() => observer.disconnect(), 10_000)
 }
 
 /** The Scribe palette over the guide: ⌘K / Ctrl+K, or the search button, opens it. */
@@ -118,18 +122,15 @@ export default class GuidePalette extends Component {
 
   palette = new PaletteMachine({
     commands: [],
-    search: { provider: guideSearch, index: 'guide', label, onSelect: hit => this.go(hit.id) },
+    search: {
+      provider: guideSearch,
+      index: 'guide',
+      label,
+      onSelect: hit => goTo(this.router, hit.id),
+    },
   })
 
   open = () => this.palette.open()
-
-  async go(id: string) {
-    const [path, anchor] = id.split('#')
-    await this.router.transitionTo(path!)
-    if (!anchor) return
-    history.replaceState(history.state, '', `${location.pathname}#${anchor}`)
-    scrollWhenThere(anchor)
-  }
 
   <template>
     <Button @variant='outline' @size='sm' class='guide-search' {{on 'click' this.open}}>

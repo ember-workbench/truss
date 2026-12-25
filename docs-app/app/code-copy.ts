@@ -1,5 +1,16 @@
 import { modifier } from 'ember-modifier'
 
+/** Copies `text`, and tells if the clipboard took it. */
+async function copy(text: string): Promise<boolean> {
+  try {
+    // A page that is not served over HTTPS has no clipboard.
+    await navigator.clipboard.writeText(text)
+    return true
+  } catch {
+    return false
+  }
+}
+
 /**
  * Gives each code block of the page a copy button (BRAND.md section 12): the code fences, and
  * the Source and Test panels of an example. The live part of an example gets none. The button
@@ -15,8 +26,8 @@ export function addCopyButtons(element: HTMLElement): void {
     button.textContent = 'Copy'
     button.setAttribute('aria-live', 'polite')
     button.addEventListener('click', async () => {
-      await navigator.clipboard?.writeText(pre.querySelector('code')?.textContent ?? '')
-      button.textContent = 'Copied'
+      const copied = await copy(pre.querySelector('code')?.textContent ?? '')
+      button.textContent = copied ? 'Copied' : 'Failed'
       setTimeout(() => (button.textContent = 'Copy'), 1500)
     })
     pre.prepend(button)

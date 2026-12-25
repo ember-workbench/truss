@@ -1,5 +1,15 @@
 import { modifier } from 'ember-modifier'
 
+/** The heading id that `hash` names. A hash that is not valid percent-encoding is its own id. */
+export function idOf(hash: string): string {
+  const id = hash.replace(/^#/, '')
+  try {
+    return decodeURIComponent(id)
+  } catch {
+    return id
+  }
+}
+
 /**
  * Gives each section heading (h2, h3 with an id) a link to itself, so a section can be shared,
  * then scrolls to the heading `hash` names. Pages render after the browser has already tried
@@ -17,7 +27,7 @@ export function linkHeadings(element: HTMLElement, hash: string): boolean {
     link.textContent = '#'
     heading.append(link)
   }
-  const id = decodeURIComponent(hash.slice(1))
+  const id = idOf(hash)
   const target = id ? element.querySelector(`[id="${CSS.escape(id)}"]`) : null
   target?.scrollIntoView()
   return Boolean(target)
