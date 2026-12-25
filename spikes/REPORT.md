@@ -7,12 +7,24 @@ gives the result, the verdict and the open decisions of the owner. All fixtures 
 Date: 2026-12-24. Machine: a Linux cloud container, Node 24.24.0, Ruby 3.3.6, headless
 Chromium 159.
 
-| Spike | Verdict                         | Waits for the owner                                     |
-| ----- | ------------------------------- | ------------------------------------------------------- |
-| FW-1  | Pass                            | Nothing. DEC-6 (gem 0.18.2) stays.                      |
-| FW-2  | Not passed: one port difference | A decision on the difference, and the NFR-1 time target |
-| FW-3  | Pass, with 3 recorded losses    | A decision on each loss: one-language-only or out of v1 |
-| FW-4  | Pass                            | Nothing.                                                |
+| Spike | Verdict                      | Waits for the owner                    |
+| ----- | ---------------------------- | -------------------------------------- |
+| FW-1  | Pass                         | Nothing. DEC-6 (gem 0.18.2) stays.     |
+| FW-2  | Pass, with two decisions     | Nothing. See "Decisions of the owner". |
+| FW-3  | Pass, with 3 recorded losses | Nothing. The 3 losses are out of v1.   |
+| FW-4  | Pass                         | Nothing.                               |
+
+## Decisions of the owner (2026-12-25)
+
+1. `all_diff`: the compiler writes the native form for or-tools-wasm and the Ruby gem, and the
+   pairwise form for cpsat-js only. DEC-3 stays. The conformance suite tests both forms.
+2. NFR-1: each small fixture solves in 100 ms or less on one thread in headless Chromium, as the
+   median of 5 runs. The slowest median in the table below is 13 ms. The catering example (WI-9)
+   adds a fixture of real size, and the owner sets its target then.
+3. The 3 losses of FW-3 are out of v1 in all three languages. The spec check refuses them with a
+   clear message.
+
+With decisions 1 and 2, FW-2 passes. The sections below are the report before the decisions.
 
 ## FW-1: the or-tools gem 0.18.2 (WI-1)
 
