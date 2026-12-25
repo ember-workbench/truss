@@ -1,0 +1,48 @@
+# frozen_string_literal: true
+
+RSpec.describe "Truss.validate" do
+  Shared.valid.each do |example|
+    it "accepts: #{example['name']}" do
+      expect(Truss.validate(example["spec"])).to eq([])
+    end
+  end
+
+  # The same pointers and messages, in the same order, as the TypeScript validator (PRD FR-1).
+  Shared.invalid.each do |example|
+    it "refuses: #{example['name']}" do
+      errors = Truss.validate(example["spec"]).map { |error| error.to_h.transform_keys(&:to_s) }
+      expect(errors).to eq(example["errors"])
+    end
+  end
+
+  it "has the schema of @truss-ts/spec" do
+    source = File.read(File.join(Shared::ROOT, "packages/spec/src/spec-v1.schema.json"))
+    expect(File.read(Truss::SCHEMA_FILE)).to eq(source)
+  end
+
+  it "writes the JSON that TypeScript writes, key for key" do
+    written = File.read(File.join(Shared::EXAMPLES, "written-by-ts.txt")).chomp
+    expect(JSON.generate(JSON.parse(written))).to eq(written)
+  end
+
+  it "refuses numbers that JSON cannot hold" do
+    spec = Shared.valid.last["spec"]
+    spec["variables"][0]["max"] = Float::INFINITY
+    expect(Truss.validate(spec).map(&:to_s)).to eq(["/variables/0/max must be an integer"])
+  end
+end
+
+RSpec.describe "Truss.validate!" do
+  it "raises all the errors, with their pointers in the message" do
+    example = Shared.invalid.first
+    expect { Truss.validate!(example["spec"]) }.to raise_error(Truss::InvalidSpec) do |error|
+      expect(error.errors.map(&:pointer)).to eq(["/groups/0"])
+      expect(error.message).to include('/groups/0 has no "priority"')
+    end
+  end
+
+  it "gives the spec back when it is valid" do
+    spec = Shared.valid.last["spec"]
+    expect(Truss.validate!(spec)).to be(spec)
+  end
+end

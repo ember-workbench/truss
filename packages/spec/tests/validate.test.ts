@@ -1,4 +1,6 @@
 import { Ajv2020 } from 'ajv/dist/2020.js'
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { assertSpec, InvalidSpecError, schema, validateSpec } from '@truss-ts/spec'
 import { invalid, valid } from './examples.ts'
@@ -73,4 +75,19 @@ describe('the JSON Schema', () => {
       expect(accepts(spec)).toBe(ok)
     })
   }
+})
+
+// CI does not run RSpec before WI-8, so these two tests keep the files of the Ruby gem correct.
+describe('the files that the Ruby gem reads', () => {
+  const read = (...path: string[]) => readFileSync(join(import.meta.dirname, '..', ...path), 'utf8')
+
+  it('ruby/truss has a copy of the schema', () => {
+    expect(read('../../ruby/truss/lib/truss/spec-v1.schema.json')).toBe(
+      read('src/spec-v1.schema.json'),
+    )
+  })
+
+  it('written-by-ts.txt is the text that JSON.stringify gives for the valid examples', () => {
+    expect(read('tests/examples/written-by-ts.txt')).toBe(`${JSON.stringify(valid)}\n`)
+  })
 })

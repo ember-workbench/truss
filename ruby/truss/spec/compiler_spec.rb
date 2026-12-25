@@ -1,0 +1,76 @@
+# frozen_string_literal: true
+
+RSpec.describe "Truss.compile" do
+  it "runs on the pinned or-tools gem 0.18.2 (PRD DEC-6)" do
+    expect(ORTools::VERSION).to eq("0.18.2")
+  end
+
+  Shared.fixtures.each do |fixture|
+    describe fixture["name"] do
+      let(:spec) { fixture["spec"] }
+      let(:soft) { spec["groups"].reject { |group| group["hard"] } }
+
+      it "has one literal for each soft group, and none for a hard group" do
+        expect(Truss.compile(spec).group_literals.keys).to eq(soft.map { |group| group["key"] })
+      end
+
+      it "enforces each constraint of a soft group with the literal of its group" do
+        compiled = Truss.compile(spec)
+        expected = soft.flat_map do |group|
+          [compiled.group_literals.fetch(group["key"]).index] * group["constraints"].size
+        end
+        text = compiled.model.to_s
+        expect(text.scan(/enforcement_literal: (\d+)/).flatten.map(&:to_i)).to match_array(expected)
+      end
+    end
+  end
+
+  it "writes the native all_diff form (PRD DEC-3)" do
+    %w[distinct-tables distinct-shelves].each do |name|
+      expect(Truss.compile(Shared.fixture(name)["spec"]).model.to_s.scan("all_diff").size).to eq(1)
+    end
+  end
+
+  it "refuses a spec that is not valid, before it builds a model" do
+    expect { Truss.compile(Shared.invalid.first["spec"]) }.to raise_error(Truss::InvalidSpec)
+  end
+
+  it "locks the score of each earlier stage, and gives the last plan as a hint (PRD FR-10)" do
+    spec = Shared.fixture("distinct-shelves")["spec"]
+    first = Truss.compile(spec).model.to_s
+    second = Truss.compile(spec, scores: [-3], hint: { "a" => 0, "b" => -2, "c" => -1 }).model.to_s
+    expect(first).not_to include("solution_hint")
+    expect(second).to include("solution_hint")
+    expect(second.scan("linear {").size).to eq(first.scan("linear {").size + 1)
+  end
+
+  it "accepts a whole number that has the form 6.0" do
+    spec = Shared.fixture("two-groups-conflict")["spec"]
+    spec["groups"][0]["constraints"][0]["linear"]["rhs"] = 9.0
+    expect(Truss.solve(spec).scores).to eq([8 * 120 + 150])
+  end
+end
+
+RSpec.describe "Truss.solve" do
+  Shared.fixtures.each do |fixture|
+    it "gives the expected result: #{fixture['name']}" do
+      expected = fixture["expect"]
+      result = Truss.solve(fixture["spec"])
+      expect(result.status).to eq(expected["status"].downcase.to_sym)
+      if expected["status"] == "OPTIMAL"
+        expect(result.scores).to eq(expected["scores"])
+        expect(result.values.keys).to eq(fixture["spec"]["variables"].map { |v| v["name"] })
+        expect(result.conflict).to be_nil
+      else
+        expect(expected["conflicts"]).to include(result.conflict)
+        expect(result.values).to be_nil
+      end
+    end
+  end
+
+  it "names the two groups of two-groups-conflict (PRD FR-3)" do
+    result = Truss.solve(Shared.fixture("two-groups-conflict")["spec"])
+    expect(result.status).to eq(:infeasible)
+    expect(result.conflict).to eq(%w[min-servers staff-limit])
+  end
+end

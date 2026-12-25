@@ -39,6 +39,14 @@ unit tests (Vitest and `node --test scripts/*.test.mjs`), guide tests (`docs-app
 Chrome) and the site build (`pnpm site:gate`, as `pages.yml` builds it). CI runs `pnpm gate` and
 nothing else. To start at one step, use `pnpm gate --from <step>`.
 
+`ruby/truss/` is the Ruby runtime: the validator, the compiler and the solver on the `or-tools` gem
+(PRD WI-7). The gate does not run its tests until WI-8. Run them after a change to the spec, to
+`conformance/` or to `ruby/truss/`:
+
+```bash
+cd ruby/truss && bundle install && bundle exec rspec
+```
+
 Do not run `pnpm format` on the whole repo. `.prettierignore` keeps `docs/` (the one-pager, the
 mock-ups and the design files) out of Prettier.
 

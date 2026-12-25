@@ -1,0 +1,722 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://joegaudet.com/truss/spec-v1.schema.json",
+  "title": "Truss spec v1",
+  "description": "The JSON spec of a Truss model. TypeScript and Ruby each validate a spec against this schema before they compile it.",
+  "type": "object",
+  "required": ["version", "variables", "groups", "objectives"],
+  "additionalProperties": false,
+  "properties": {
+    "version": {
+      "const": 1
+    },
+    "variables": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/variable"
+      }
+    },
+    "groups": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/group"
+      }
+    },
+    "objectives": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/objective"
+      }
+    },
+    "rules": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/rule"
+      }
+    },
+    "pipelines": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/pipeline"
+      }
+    }
+  },
+  "$defs": {
+    "integer": {
+      "description": "An integer that a JavaScript number holds with no loss.",
+      "type": "integer",
+      "minimum": -9007199254740991,
+      "maximum": 9007199254740991
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "inputName": {
+      "description": "The name of an input, with a dot for a field of a record: client.tier.",
+      "type": "string",
+      "pattern": "^[A-Za-z_][A-Za-z0-9_]*([.][A-Za-z_][A-Za-z0-9_]*)*$"
+    },
+    "variable": {
+      "description": "An integer variable. A boolean is a variable from 0 to 1.",
+      "type": "object",
+      "required": ["name", "min", "max"],
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "$ref": "#/$defs/name"
+        },
+        "min": {
+          "$ref": "#/$defs/integer"
+        },
+        "max": {
+          "$ref": "#/$defs/integer"
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "terms": {
+      "description": "A sum: each variable times its coefficient.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["var", "coeff"],
+        "additionalProperties": false,
+        "properties": {
+          "var": {
+            "$ref": "#/$defs/name"
+          },
+          "coeff": {
+            "$ref": "#/$defs/integer"
+          }
+        }
+      },
+      "minItems": 1
+    },
+    "group": {
+      "description": "A rule group. Truss relaxes the group with the lowest priority first, and never a hard group.",
+      "type": "object",
+      "required": ["key", "priority", "hard", "constraints"],
+      "additionalProperties": false,
+      "properties": {
+        "key": {
+          "$ref": "#/$defs/name"
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1
+        },
+        "priority": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "hard": {
+          "type": "boolean"
+        },
+        "language": {
+          "$ref": "#/$defs/language"
+        },
+        "constraints": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/constraint"
+          }
+        }
+      }
+    },
+    "constraint": {
+      "description": "A constraint has one property: its kind.",
+      "type": "object",
+      "minProperties": 1,
+      "maxProperties": 1,
+      "additionalProperties": false,
+      "properties": {
+        "linear": {
+          "type": "object",
+          "required": ["terms", "op", "rhs"],
+          "additionalProperties": false,
+          "properties": {
+            "terms": {
+              "$ref": "#/$defs/terms"
+            },
+            "op": {
+              "type": "string",
+              "enum": ["<=", ">=", "=="]
+            },
+            "rhs": {
+              "$ref": "#/$defs/integer"
+            }
+          }
+        },
+        "allDifferent": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/name"
+          },
+          "minItems": 2,
+          "uniqueItems": true
+        }
+      }
+    },
+    "objective": {
+      "description": "One stage. The stages run in the order of the list, and each one locks the score of the stage before it.",
+      "type": "object",
+      "required": ["name", "sense", "terms"],
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "$ref": "#/$defs/name"
+        },
+        "sense": {
+          "$ref": "#/$defs/sense"
+        },
+        "terms": {
+          "$ref": "#/$defs/terms"
+        }
+      }
+    },
+    "sense": {
+      "type": "string",
+      "enum": ["minimize", "maximize"]
+    },
+    "language": {
+      "description": "The syntax in which the editor shows the expressions.",
+      "type": "string",
+      "enum": ["benchdog", "cel", "jdm"]
+    },
+    "rule": {
+      "description": "A reactive rule: an event or a schedule, a condition and the actions.",
+      "type": "object",
+      "required": [
+        "key",
+        "events",
+        "recordType",
+        "scopes",
+        "inputs",
+        "predicate",
+        "actions",
+        "oncePerRecord"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "key": {
+          "$ref": "#/$defs/name"
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1
+        },
+        "events": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/name"
+          },
+          "uniqueItems": true
+        },
+        "cron": {
+          "type": "string",
+          "pattern": "^[0-9A-Za-z*,/?#-]+( [0-9A-Za-z*,/?#-]+){4}$"
+        },
+        "recordType": {
+          "$ref": "#/$defs/name"
+        },
+        "scopes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/name"
+          },
+          "uniqueItems": true
+        },
+        "inputs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/input"
+          }
+        },
+        "predicate": {
+          "type": "object",
+          "required": ["ast"],
+          "additionalProperties": false,
+          "properties": {
+            "language": {
+              "$ref": "#/$defs/language"
+            },
+            "ast": {
+              "$ref": "#/$defs/expression"
+            }
+          }
+        },
+        "actions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/action"
+          },
+          "minItems": 1
+        },
+        "oncePerRecord": {
+          "type": "boolean"
+        }
+      }
+    },
+    "input": {
+      "description": "An input of a predicate. Each run must give a value for each input.",
+      "type": "object",
+      "required": ["name", "type"],
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "$ref": "#/$defs/inputName"
+        },
+        "type": {
+          "type": "string",
+          "enum": ["number", "string", "boolean"],
+          "x-refused": {
+            "integer": "asks for whole-number arithmetic, which is out of spec v1. Use \"number\"",
+            "int": "asks for whole-number arithmetic, which is out of spec v1. Use \"number\""
+          }
+        }
+      }
+    },
+    "action": {
+      "type": "object",
+      "required": ["name"],
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "$ref": "#/$defs/name"
+        },
+        "params": {
+          "type": "object"
+        }
+      }
+    },
+    "expression": {
+      "description": "The one AST of the Benchdog, CEL and JDM expressions. Each number is a decimal number, never a whole-number type.",
+      "type": "object",
+      "required": ["kind"],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": ["lit", "var", "cmp", "and", "or", "not", "arith", "in", "cond"]
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "type": "object",
+            "required": ["kind"],
+            "properties": {
+              "kind": {
+                "const": "lit"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/lit"
+          }
+        },
+        {
+          "if": {
+            "type": "object",
+            "required": ["kind"],
+            "properties": {
+              "kind": {
+                "const": "var"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/var"
+          }
+        },
+        {
+          "if": {
+            "type": "object",
+            "required": ["kind"],
+            "properties": {
+              "kind": {
+                "const": "cmp"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/cmp"
+          }
+        },
+        {
+          "if": {
+            "type": "object",
+            "required": ["kind"],
+            "properties": {
+              "kind": {
+                "const": "and"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/and"
+          }
+        },
+        {
+          "if": {
+            "type": "object",
+            "required": ["kind"],
+            "properties": {
+              "kind": {
+                "const": "or"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/or"
+          }
+        },
+        {
+          "if": {
+            "type": "object",
+            "required": ["kind"],
+            "properties": {
+              "kind": {
+                "const": "not"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/not"
+          }
+        },
+        {
+          "if": {
+            "type": "object",
+            "required": ["kind"],
+            "properties": {
+              "kind": {
+                "const": "arith"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/arith"
+          }
+        },
+        {
+          "if": {
+            "type": "object",
+            "required": ["kind"],
+            "properties": {
+              "kind": {
+                "const": "in"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/in"
+          }
+        },
+        {
+          "if": {
+            "type": "object",
+            "required": ["kind"],
+            "properties": {
+              "kind": {
+                "const": "cond"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/cond"
+          }
+        }
+      ]
+    },
+    "lit": {
+      "type": "object",
+      "required": ["kind", "value"],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "type": "string"
+        },
+        "value": {
+          "type": ["number", "string", "boolean"]
+        }
+      }
+    },
+    "var": {
+      "type": "object",
+      "required": ["kind", "name"],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "type": "string"
+        },
+        "name": {
+          "$ref": "#/$defs/inputName"
+        }
+      }
+    },
+    "cmp": {
+      "type": "object",
+      "required": ["kind", "op", "left", "right"],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "type": "string"
+        },
+        "op": {
+          "type": "string",
+          "enum": ["==", "!=", "<", "<=", ">", ">="]
+        },
+        "left": {
+          "$ref": "#/$defs/expression"
+        },
+        "right": {
+          "$ref": "#/$defs/expression"
+        }
+      }
+    },
+    "and": {
+      "type": "object",
+      "required": ["kind", "items"],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "type": "string"
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/expression"
+          },
+          "minItems": 1
+        }
+      }
+    },
+    "or": {
+      "type": "object",
+      "required": ["kind", "items"],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "type": "string"
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/expression"
+          },
+          "minItems": 1
+        }
+      }
+    },
+    "not": {
+      "type": "object",
+      "required": ["kind", "item"],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "type": "string"
+        },
+        "item": {
+          "$ref": "#/$defs/expression"
+        }
+      }
+    },
+    "arith": {
+      "type": "object",
+      "required": ["kind", "op", "left", "right"],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "type": "string"
+        },
+        "op": {
+          "type": "string",
+          "enum": ["+", "-", "*", "/"],
+          "x-refused": {
+            "%": "asks for whole-number arithmetic, which is out of spec v1. Use +, -, * or / on numbers",
+            "//": "asks for whole-number arithmetic, which is out of spec v1. Use +, -, * or / on numbers",
+            "div": "asks for whole-number arithmetic, which is out of spec v1. Use +, -, * or / on numbers",
+            "mod": "asks for whole-number arithmetic, which is out of spec v1. Use +, -, * or / on numbers"
+          }
+        },
+        "left": {
+          "$ref": "#/$defs/expression"
+        },
+        "right": {
+          "$ref": "#/$defs/expression"
+        }
+      }
+    },
+    "in": {
+      "type": "object",
+      "required": ["kind", "item", "list"],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "type": "string"
+        },
+        "item": {
+          "$ref": "#/$defs/expression"
+        },
+        "list": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/expression"
+          },
+          "minItems": 1
+        }
+      }
+    },
+    "cond": {
+      "type": "object",
+      "required": ["kind", "test", "then", "else"],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "type": "string"
+        },
+        "test": {
+          "$ref": "#/$defs/expression"
+        },
+        "then": {
+          "$ref": "#/$defs/expression"
+        },
+        "else": {
+          "$ref": "#/$defs/expression"
+        }
+      }
+    },
+    "pipeline": {
+      "description": "A step graph. The solver picks one variant for each step.",
+      "type": "object",
+      "required": ["key", "steps", "edges", "budgets", "objectives"],
+      "additionalProperties": false,
+      "properties": {
+        "key": {
+          "$ref": "#/$defs/name"
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1
+        },
+        "steps": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/step"
+          },
+          "minItems": 1
+        },
+        "edges": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["from", "to"],
+            "additionalProperties": false,
+            "properties": {
+              "from": {
+                "$ref": "#/$defs/name"
+              },
+              "to": {
+                "$ref": "#/$defs/name"
+              }
+            }
+          }
+        },
+        "budgets": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/budget"
+          }
+        },
+        "objectives": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["measure", "sense"],
+            "additionalProperties": false,
+            "properties": {
+              "measure": {
+                "$ref": "#/$defs/name"
+              },
+              "sense": {
+                "$ref": "#/$defs/sense"
+              }
+            }
+          }
+        }
+      }
+    },
+    "step": {
+      "type": "object",
+      "required": ["key", "variants"],
+      "additionalProperties": false,
+      "properties": {
+        "key": {
+          "$ref": "#/$defs/name"
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1
+        },
+        "variants": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/variant"
+          },
+          "minItems": 1
+        }
+      }
+    },
+    "variant": {
+      "type": "object",
+      "required": ["key", "measures"],
+      "additionalProperties": false,
+      "properties": {
+        "key": {
+          "$ref": "#/$defs/name"
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1
+        },
+        "measures": {
+          "description": "The time, the cost, the quality and each other number of the variant.",
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/integer"
+          }
+        },
+        "needs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/name"
+          },
+          "uniqueItems": true
+        }
+      }
+    },
+    "budget": {
+      "description": "A limit on the sum of a measure along the graph. A quality floor is a \"min\".",
+      "type": "object",
+      "required": ["measure"],
+      "additionalProperties": false,
+      "properties": {
+        "measure": {
+          "$ref": "#/$defs/name"
+        },
+        "min": {
+          "$ref": "#/$defs/integer"
+        },
+        "max": {
+          "$ref": "#/$defs/integer"
+        }
+      },
+      "minProperties": 2
+    }
+  }
+}

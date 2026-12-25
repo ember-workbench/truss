@@ -28,3 +28,6 @@ docs-app/app/components/workbench-footer.gts
 docs-app/app/styles/workbench-footer.css
 # The gems that `bundle install` writes for spike FW-1 (git-ignored).
 spikes/fw-1/vendor/
+# The gems of the Ruby runtime (git-ignored), and its copy of the schema.
+ruby/truss/vendor/
+ruby/truss/lib/truss/spec-v1.schema.json
