@@ -424,7 +424,7 @@ ul.assumptions li::marker{color:var(--accent-strong)}
     <div><dt>Status</dt><dd data-meta="status" data-status="draft"><span class="tag">Draft</span></dd></div>
     <div><dt>Owner</dt><dd data-meta="owner">Joe Gaudet</dd></div>
     <div><dt>Created</dt><dd data-meta="created"><time>2026-12-08</time></dd></div>
-    <div><dt>Updated</dt><dd data-meta="updated"><time>2026-12-08</time></dd></div>
+    <div><dt>Updated</dt><dd data-meta="updated"><time>2026-12-25</time></dd></div>
     <div><dt>One-pager</dt><dd data-meta="one-pager"><a href="../../one-pagers/2026-12-07-truss-control-plane/index.html">Truss: a control plane for constraints, rules and pipelines</a></dd></div>
     <div><dt>Related</dt><dd data-meta="related">None</dd></div>
   </dl>
@@ -1094,7 +1094,7 @@ flowchart TD
 </article>
 <article class="req" id="FR-2">
 <h3><span class="req-id">FR-2</span>Shared conformance fixtures keep TS and Ruby equal</h3>
-<p><code>conformance/</code> holds pairs of a spec and its expected result: the status, the score of each stage, and the conflict set. Each runtime runs all fixtures in CI.</p>
+<p><code>conformance/</code> holds pairs of a spec and its expected result: the status, the score of each stage, and the conflict set. Each runtime runs all fixtures in CI. The suite tests both forms of <code>allDifferent</code>: the native form and the pairwise form (DEC-3).</p>
 <ul class="ac"><li><b>Given</b> a fixture with the status <code>OPTIMAL</code> and a stage score of 120<br><b>When</b> the WASM, Node and Ruby runners solve it<br><b>Then</b> each runner reports <code>OPTIMAL</code> and the score 120<br></li><li><b>Given</b> a runner that gives a different score<br><b>When</b> CI runs the suite<br><b>Then</b> the suite fails and names the fixture, the runtime and the two scores<br></li></ul>
 </article>
 <article class="req" id="FR-3">
@@ -1115,7 +1115,7 @@ flowchart TD
 <article class="req" id="FR-6">
 <h3><span class="req-id">FR-6</span>Compile a spec to a CpModelProto</h3>
 <p><code>@truss-ts/compile</code> compiles a spec into a <code>CpModelProto</code>. It adds one enforcement literal for each group that is not hard.</p>
-<ul class="ac"><li><b>Given</b> a spec with three soft groups and one hard group<br><b>When</b> the compiler runs<br><b>Then</b> the proto has three enforcement literals<br><b>And</b> each constraint of a soft group has its group literal in <code>enforcement_literal</code><br></li></ul>
+<ul class="ac"><li><b>Given</b> a spec with three soft groups and one hard group<br><b>When</b> the compiler runs<br><b>Then</b> the proto has three enforcement literals<br><b>And</b> each constraint of a soft group has its group literal in <code>enforcement_literal</code><br></li><li><b>Given</b> a spec with an <code>allDifferent</code> constraint<br><b>When</b> the compiler runs for <code>or-tools-wasm</code> or for <code>cpsat-js</code><br><b>Then</b> the proto for <code>or-tools-wasm</code> has the native <code>all_diff</code> constraint<br><b>And</b> the proto for <code>cpsat-js</code> has one linear constraint <code>x - y != 0</code> for each pair<br></li></ul>
 </article>
 <article class="req" id="FR-7">
 <h3><span class="req-id">FR-7</span>The solve state machine streams solutions</h3>
@@ -1149,8 +1149,8 @@ flowchart TD
 </article>
 <article class="req" id="FR-13">
 <h3><span class="req-id">FR-13</span>Three expression languages, one AST</h3>
-<p><code>@truss-ts/expr-benchdog</code>, <code>expr-cel</code> and <code>expr-jdm</code> parse into one AST. Each one prints the AST in its syntax.</p>
-<ul class="ac"><li><b>Given</b> the CEL cell <code>guests &gt; 50 &amp;&amp; venue == "hall"</code><br><b>When</b> the user switches the language to JDM<br><b>Then</b> the cell shows the same rule in JDM syntax<br><b>And</b> a parse of the JDM text gives an AST equal to the first AST<br></li><li><b>Given</b> a construct that one language cannot write<br><b>When</b> the user switches to that language<br><b>Then</b> the switch stops and names the construct<br></li></ul>
+<p><code>@truss-ts/expr-benchdog</code>, <code>expr-cel</code> and <code>expr-jdm</code> parse into one AST. Each one prints the AST in its syntax. Three constructs are out of v1 in all three languages: whole-number arithmetic in CEL, a missing input, and the order of strings. The languages do not agree on them (FW-3).</p>
+<ul class="ac"><li><b>Given</b> the CEL cell <code>guests &gt; 50 &amp;&amp; venue == "hall"</code><br><b>When</b> the user switches the language to JDM<br><b>Then</b> the cell shows the same rule in JDM syntax<br><b>And</b> a parse of the JDM text gives an AST equal to the first AST<br></li><li><b>Given</b> a construct that one language cannot write<br><b>When</b> the user switches to that language<br><b>Then</b> the switch stops and names the construct<br></li><li><b>Given</b> a rule with whole-number arithmetic, an input that the rule does not declare, or <code>&lt;</code> between two strings<br><b>When</b> the spec check reads it<br><b>Then</b> the check refuses the rule with a JSON pointer and a message that names the construct<br></li></ul>
 </article>
 <article class="req" id="FR-14">
 <h3><span class="req-id">FR-14</span>Decision tables with gap and overlap checks</h3>
@@ -1209,8 +1209,8 @@ flowchart TD
 </article>
 <article class="req" id="NFR-1">
 <h3><span class="req-id">NFR-1</span>Single-thread solve by default</h3>
-<p>Threads need COOP and COEP headers, so the browser solve is single-threaded by default. Threads are opt-in. FW-2 measures the single-thread time of each fixture. The target is set at the end of FW-2, and FW-2 does not pass without it.</p>
-<ul class="ac"><li><b>Given</b> a host app with no COOP and COEP headers<br><b>When</b> it solves a fixture in the browser<br><b>Then</b> the solve completes single-threaded<br><b>And</b> the host page loads its third-party embeds<br></li></ul>
+<p>Threads need COOP and COEP headers, so the browser solve is single-threaded by default. Threads are opt-in. The target: each small fixture solves in 100 ms or less on one thread in headless Chromium, as the median of 5 runs. The catering example (WI-9) adds a fixture of real size, and Joe Gaudet sets the target of that fixture then.</p>
+<ul class="ac"><li><b>Given</b> a host app with no COOP and COEP headers<br><b>When</b> it solves a fixture in the browser<br><b>Then</b> the solve completes single-threaded<br><b>And</b> the host page loads its third-party embeds<br></li><li><b>Given</b> a small conformance fixture and headless Chromium<br><b>When</b> the bench solves it 5 times on one thread<br><b>Then</b> the median time is 100 ms or less<br></li></ul>
 </article>
 <article class="req" id="NFR-2">
 <h3><span class="req-id">NFR-2</span>Versions are pinned and compared</h3>
@@ -1919,7 +1919,7 @@ flowchart LR
   </article>
   <article class="work" id="WI-5" data-depends="WI-1 WI-2" data-reqs="FR-1 FR-24" data-estimate="3" data-team="Core" data-issue="">
     <h3><span class="work-id">WI-5</span>Spec v1 JSON Schema and TS validator</h3>
-    <p><code>packages/spec/</code> has the JSON Schema of spec v1 and a TS validator that returns JSON pointers.</p>
+    <p><code>packages/spec/</code> has the JSON Schema of spec v1 and a TS validator that returns JSON pointers. The validator refuses the three constructs that are out of v1 (FR-13).</p>
     <p><b>Test first:</b> Valid and invalid spec examples in Vitest. Each invalid example expects its JSON pointer.</p>
   </article>
   <article class="work" id="WI-6" data-depends="WI-5" data-reqs="FR-2" data-estimate="2" data-team="Core" data-issue="">
@@ -1939,7 +1939,7 @@ flowchart LR
   </article>
   <article class="work" id="WI-9" data-depends="WI-8" data-reqs="FR-4 NFR-5" data-estimate="3" data-team="Core" data-issue="">
     <h3><span class="work-id">WI-9</span>Catering example with fake data and a privacy check</h3>
-    <p><code>examples/catering/</code> solves the fake data set in Ruby. A CI check reads a private name list from a CI secret.</p>
+    <p><code>examples/catering/</code> solves the fake data set in Ruby. It adds a fixture of real size, and Joe Gaudet sets its time target (NFR-1). A CI check reads a private name list from a CI secret.</p>
     <p><b>Test first:</b> The recorded plans of the reference planner are fixtures. The example test fails before the example model exists.</p>
   </article>
   <article class="work" id="WI-10" data-depends="WI-5" data-reqs="FR-5" data-estimate="3" data-team="Core" data-issue="">
@@ -1949,13 +1949,13 @@ flowchart LR
   </article>
   <article class="work" id="WI-11" data-depends="WI-5 WI-2" data-reqs="FR-6" data-estimate="5" data-team="Core" data-issue="">
     <h3><span class="work-id">WI-11</span>Compile a spec to a CpModelProto</h3>
-    <p><code>packages/compile/</code> compiles each fixture into a proto with one enforcement literal for each soft group.</p>
-    <p><b>Test first:</b> A Vitest case for each fixture that checks the literals of the proto.</p>
+    <p><code>packages/compile/</code> compiles each fixture into a proto with one enforcement literal for each soft group. It writes the native <code>all_diff</code> form for <code>or-tools-wasm</code> and the pairwise form for <code>cpsat-js</code> only (DEC-3).</p>
+    <p><b>Test first:</b> A Vitest case for each fixture that checks the literals of the proto, and one for each <code>allDifferent</code> form.</p>
   </article>
   <article class="work" id="WI-12" data-depends="WI-11" data-reqs="FR-7 NFR-1" data-estimate="5" data-team="Core" data-issue="">
     <h3><span class="work-id">WI-12</span>Solve machine and the solve-wasm adapter</h3>
     <p><code>packages/solve-wasm/</code> runs the Switchyard solve machine on <code>or-tools-wasm</code>, single-threaded by default.</p>
-    <p><b>Test first:</b> A machine test for each transition of the state diagram, and the conformance suite on WASM.</p>
+    <p><b>Test first:</b> A machine test for each transition of the state diagram, and the conformance suite on both WASM ports. The suite tests both <code>allDifferent</code> forms and the NFR-1 target.</p>
   </article>
   <article class="work" id="WI-13" data-depends="WI-12" data-reqs="FR-10" data-estimate="3" data-team="Core" data-issue="">
     <h3><span class="work-id">WI-13</span>Objectives in stages</h3>
@@ -2096,11 +2096,13 @@ flowchart LR
     <h3><span class="future-id">FW-2</span>Do or-tools-wasm and cpsat-js solve the same CpModelProto?</h3>
     <p>Compile each fixture once. Give the same proto bytes to <code>or-tools-wasm</code> 2.2.1 and <code>cpsat-js</code> 1.6.0, single-threaded, in Node and in Chromium. Record the median wall time of 5 runs for each fixture, port and runtime.</p>
     <p class="decides"><b>Decides:</b> <b>Pass:</b> both ports give the same status and the same stage scores on each fixture, and the report has the time of each run. Joe Gaudet also writes the NFR-1 time target into NFR-1 from the report. FW-2 does not pass until NFR-1 has a target. <b>Fail:</b> one fixture or more differs. Joe Gaudet then revisits the default port (DEC-3).</p>
+    <p><b>Result (2026-12-25):</b> Pass, with two decisions of Joe Gaudet. <code>cpsat-js</code> 1.6.0 refuses an <code>all_diff</code> constraint with an enforcement literal. The compiler writes the pairwise form for that port only, and both ports then agree on each fixture. NFR-1 has its target.</p>
   </article>
   <article class="future" id="FW-3" data-kind="spike" data-timebox="3d" data-reqs="FR-13">
     <h3><span class="future-id">FW-3</span>Does one expression AST round-trip Benchdog, CEL and JDM rules with no loss?</h3>
     <p>Use a corpus of generic rules in the three syntaxes, with sample inputs. For each rule and each pair of languages: parse, print in the other syntax, and parse again.</p>
     <p class="decides"><b>Decides:</b> <b>Pass:</b> each round trip gives an equal AST, and each AST gives the same result on each sample input. <b>Fail:</b> one rule or more loses meaning. On a fail, Joe Gaudet decides if the construct is one-language-only or out of v1.</p>
+    <p><b>Result (2026-12-25):</b> Pass on the corpus. Joe Gaudet put the three recorded losses out of v1 in all three languages. They are whole-number arithmetic in CEL, a missing input, and the order of strings (FR-13).</p>
   </article>
   <article class="future" id="FW-4" data-kind="spike" data-timebox="3d" data-reqs="FR-8 FR-18">
     <h3><span class="future-id">FW-4</span>Is a sufficient-assumptions conflict set small enough for a readable why-not?</h3>
@@ -2160,8 +2162,8 @@ flowchart LR
     <div class="table-wrap"><table class="options">
       <thead><tr><th>Option</th><th>Cost</th><th>Verdict</th></tr></thead>
       <tbody>
-        <tr class="chosen"><td><code>or-tools-wasm</code> 2.2.1</td><td>One maintainer</td><td>The owner chose it. <a href="#FW-2">FW-2</a> tests it.</td></tr>
-        <tr><td><code>cpsat-js</code> 1.6.0</td><td>One maintainer</td><td>Kept as the second port in the conformance suite.</td></tr>
+        <tr class="chosen"><td><code>or-tools-wasm</code> 2.2.1</td><td>One maintainer</td><td>The owner chose it, and kept it on 2026-12-25 after <a href="#FW-2">FW-2</a>. It gets the native <code>all_diff</code> form.</td></tr>
+        <tr><td><code>cpsat-js</code> 1.6.0</td><td>One maintainer</td><td>Kept as the second port in the conformance suite. It gets the pairwise form, because it refuses <code>all_diff</code> with an enforcement literal.</td></tr>
       </tbody>
     </table></div>
     <p class="revisit"><b>Revisit if:</b> FW-2 fails on <code>or-tools-wasm</code>, or its maintainer stops releases.</p>
@@ -2196,13 +2198,13 @@ flowchart LR
   <h2>Risks</h2>
   <div class="table-wrap"><table>
     <thead><tr><th>Risk</th><th>Likelihood</th><th>Impact</th><th>Mitigation</th></tr></thead>
-    <tbody><tr><td>The WASM ports have one maintainer each.</td><td>Medium</td><td>High</td><td>The spec is the boundary. The conformance suite runs on both ports and on the server, so a switch is a config change.</td></tr><tr><td>Threads need COOP and COEP headers.</td><td>High</td><td>Medium</td><td>Single-thread is the default. Threads are opt-in.</td></tr><tr><td>The conflict set is not minimal.</td><td>Medium</td><td>Medium</td><td>Explain solves run single-threaded with no objective. FW-4 tests it.</td></tr><tr><td>Three expression languages differ in edge cases.</td><td>High</td><td>Medium</td><td>One AST, with round-trip tests (FW-3).</td></tr><tr><td>Agent estimates are wrong.</td><td>High</td><td>Medium</td><td>Replan on each event from the last plan. Learn estimates from Benchdog traces. Report the error of each estimate.</td></tr><tr><td>A small fleet gains nothing.</td><td>Medium</td><td>Low</td><td>Below 3 agents with no shared files, the fleet uses a plain queue and says so.</td></tr><tr><td>The scope is very large.</td><td>High</td><td>High</td><td>The order of the steps proves the spec first, and each step ships alone.</td></tr><tr><td>The or-tools gem lags OR-Tools releases.</td><td>High</td><td>Medium</td><td>The conformance suite pins versions and compares plans and scores (FW-1, NFR-2).</td></tr></tbody>
+    <tbody><tr><td>The WASM ports have one maintainer each.</td><td>Medium</td><td>High</td><td>The spec is the boundary. The conformance suite runs on both ports and on the server, so a switch is a config change.</td></tr><tr><td>Threads need COOP and COEP headers.</td><td>High</td><td>Medium</td><td>Single-thread is the default. Threads are opt-in.</td></tr><tr><td>The conflict set is not minimal.</td><td>Medium</td><td>Medium</td><td>Explain solves run single-threaded with no objective. FW-4 tests it.</td></tr><tr><td>Three expression languages differ in edge cases.</td><td>High</td><td>Medium</td><td>One AST, with round-trip tests (FW-3). The spec check refuses the three constructs on which the languages differ (FR-13).</td></tr><tr><td>Agent estimates are wrong.</td><td>High</td><td>Medium</td><td>Replan on each event from the last plan. Learn estimates from Benchdog traces. Report the error of each estimate.</td></tr><tr><td>A small fleet gains nothing.</td><td>Medium</td><td>Low</td><td>Below 3 agents with no shared files, the fleet uses a plain queue and says so.</td></tr><tr><td>The scope is very large.</td><td>High</td><td>High</td><td>The order of the steps proves the spec first, and each step ships alone.</td></tr><tr><td>The or-tools gem lags OR-Tools releases.</td><td>High</td><td>Medium</td><td>The conformance suite pins versions and compares plans and scores (FW-1, NFR-2).</td></tr></tbody>
   </table></div>
 </section>
 
 <section id="open-questions">
   <h2>Open questions</h2>
-  <ul><li>What is the time target of a single-thread browser solve (NFR-1)? Joe Gaudet sets it from the times that FW-2 records. FW-2 does not pass until the target is set. Date: at the end of FW-2.</li><li>What are the targets of the success metrics? Joe Gaudet sets them when step 3 ships. Date: release step 3.</li></ul>
+  <ul><li>What is the time target of the catering fixture of real size (NFR-1)? Joe Gaudet sets it when WI-9 adds the fixture. Date: WI-9.</li><li>What are the targets of the success metrics? Joe Gaudet sets them when step 3 ships. Date: release step 3.</li></ul>
 </section>
 
 <section id="interview">
@@ -2210,7 +2212,7 @@ flowchart LR
   <p>Each question of the interview with its answer and its source. A fact from the code or a document, a question that the author did not ask, and an assumption are rows too.</p>
   <div class="table-wrap"><table class="interview">
     <thead><tr><th>Question</th><th>Answer</th><th>Source</th></tr></thead>
-    <tbody><tr><td>Is the one-pager approved?</td><td>No. Its status is In review. The user said to treat it as approved for planning only, so the PRD stays Draft.</td><td>User; One-pager</td></tr><tr><td>Standard or greenfield?</td><td>Greenfield: the repo has a package scaffold, but no product code yet.</td><td>Code (packages/); AGENTS.md</td></tr><tr><td>Who owns the PRD?</td><td>Joe Gaudet.</td><td>User; One-pager</td></tr><tr><td>Which customers?</td><td>Ember and Rails host apps, and Foreman.</td><td>One-pager</td></tr><tr><td>Which release steps?</td><td>The 10 release steps of the one-pager, unchanged.</td><td>One-pager</td></tr><tr><td>Which spikes come first?</td><td>FW-1 to FW-4, with a pass or fail rule each. WI-1 to WI-4 run them, so later work items can wait for them.</td><td>User</td></tr><tr><td>What is the pass rule of FW-4?</td><td>An irreducible conflict set: the removal of any one member makes the solve feasible.</td><td>Assumption, then User (2026-12-08): confirmed with no size limit.</td></tr><tr><td>Which or-tools gem version?</td><td>FW-1 tests 0.12.0, which the one-pager read, and the newest release. RubyGems lists 0.18.2 (2026-10-27) as the newest.</td><td>One-pager; RubyGems</td></tr><tr><td>Which WASM ports?</td><td>or-tools-wasm 2.2.1 and cpsat-js 1.6.0, both Apache-2.0.</td><td>One-pager; npm registry</td></tr><tr><td>Teams and estimates?</td><td>Teams Core, Ruby and Ember. Estimates in points.</td><td>User (2026-12-08)</td></tr><tr><td>Spike time boxes?</td><td>3 days each.</td><td>User (2026-12-08)</td></tr><tr><td>Is the one-pager approved? (second round)</td><td>Yes. Joe Gaudet approved it on 2026-12-08.</td><td>User (2026-12-08)</td></tr><tr><td>Which model builder design ships in step 3?</td><td>Layout A, the rule list and solve panel (Benchdog), for all users. The owner chose it on the decisions page, and the design review closed with this result.</td><td>User (2026-12-08, second answer)</td></tr><tr><td>Which or-tools gem version does the suite pin?</td><td>0.18.2. FW-1 tests it.</td><td>User (2026-12-08, second answer)</td></tr><tr><td>Is an irreducible conflict set the pass rule of FW-4?</td><td>Yes, with no size limit.</td><td>User (2026-12-08)</td></tr><tr><td>What is the time target of NFR-1?</td><td>Set it at the end of FW-2. FW-2 does not pass until NFR-1 has a target.</td><td>User (2026-12-08, second answer)</td></tr><tr><td>What are the targets of the success metrics?</td><td>Set them at release step 3.</td><td>User (2026-12-08)</td></tr><tr><td>How long do host apps keep run logs and change requests?</td><td>The host app decides. Truss gives a config option with no default limit, and the guide tells host apps to set one.</td><td>User (2026-12-08)</td></tr><tr><td>Compliance regimes?</td><td>None.</td><td>Code (.skillsaw/config.json has no prd.regimes)</td></tr><tr><td>Can the reference app be named?</td><td>No. The repo is public.</td><td>AGENTS.md</td></tr><tr><td>Design review for the model builder?</td><td>It was drafted, then closed with the choice of the owner. It did not open to reviewers.</td><td>User (2026-12-08)</td></tr><tr><td>Publish the knowledge base?</td><td>No. The user said to publish nothing in this session.</td><td>User</td></tr></tbody>
+    <tbody><tr><td>Is the one-pager approved?</td><td>No. Its status is In review. The user said to treat it as approved for planning only, so the PRD stays Draft.</td><td>User; One-pager</td></tr><tr><td>Standard or greenfield?</td><td>Greenfield: the repo has a package scaffold, but no product code yet.</td><td>Code (packages/); AGENTS.md</td></tr><tr><td>Who owns the PRD?</td><td>Joe Gaudet.</td><td>User; One-pager</td></tr><tr><td>Which customers?</td><td>Ember and Rails host apps, and Foreman.</td><td>One-pager</td></tr><tr><td>Which release steps?</td><td>The 10 release steps of the one-pager, unchanged.</td><td>One-pager</td></tr><tr><td>Which spikes come first?</td><td>FW-1 to FW-4, with a pass or fail rule each. WI-1 to WI-4 run them, so later work items can wait for them.</td><td>User</td></tr><tr><td>What is the pass rule of FW-4?</td><td>An irreducible conflict set: the removal of any one member makes the solve feasible.</td><td>Assumption, then User (2026-12-08): confirmed with no size limit.</td></tr><tr><td>Which or-tools gem version?</td><td>FW-1 tests 0.12.0, which the one-pager read, and the newest release. RubyGems lists 0.18.2 (2026-10-27) as the newest.</td><td>One-pager; RubyGems</td></tr><tr><td>Which WASM ports?</td><td>or-tools-wasm 2.2.1 and cpsat-js 1.6.0, both Apache-2.0.</td><td>One-pager; npm registry</td></tr><tr><td>Teams and estimates?</td><td>Teams Core, Ruby and Ember. Estimates in points.</td><td>User (2026-12-08)</td></tr><tr><td>Spike time boxes?</td><td>3 days each.</td><td>User (2026-12-08)</td></tr><tr><td>Is the one-pager approved? (second round)</td><td>Yes. Joe Gaudet approved it on 2026-12-08.</td><td>User (2026-12-08)</td></tr><tr><td>Which model builder design ships in step 3?</td><td>Layout A, the rule list and solve panel (Benchdog), for all users. The owner chose it on the decisions page, and the design review closed with this result.</td><td>User (2026-12-08, second answer)</td></tr><tr><td>Which or-tools gem version does the suite pin?</td><td>0.18.2. FW-1 tests it.</td><td>User (2026-12-08, second answer)</td></tr><tr><td>Is an irreducible conflict set the pass rule of FW-4?</td><td>Yes, with no size limit.</td><td>User (2026-12-08)</td></tr><tr><td>What is the time target of NFR-1?</td><td>Set it at the end of FW-2. FW-2 does not pass until NFR-1 has a target.</td><td>User (2026-12-08, second answer)</td></tr><tr><td>What are the targets of the success metrics?</td><td>Set them at release step 3.</td><td>User (2026-12-08)</td></tr><tr><td>How long do host apps keep run logs and change requests?</td><td>The host app decides. Truss gives a config option with no default limit, and the guide tells host apps to set one.</td><td>User (2026-12-08)</td></tr><tr><td>Compliance regimes?</td><td>None.</td><td>Code (.skillsaw/config.json has no prd.regimes)</td></tr><tr><td>Can the reference app be named?</td><td>No. The repo is public.</td><td>AGENTS.md</td></tr><tr><td>Design review for the model builder?</td><td>It was drafted, then closed with the choice of the owner. It did not open to reviewers.</td><td>User (2026-12-08)</td></tr><tr><td>Publish the knowledge base?</td><td>No. The user said to publish nothing in this session.</td><td>User</td></tr><tr><td>Which form of <code>all_diff</code> does the compiler write?</td><td>The native form for or-tools-wasm and the Ruby gem, and the pairwise form for cpsat-js only. DEC-3 stays. The conformance suite tests both forms.</td><td>User (2026-12-25)</td></tr><tr><td>What is the time target of NFR-1, after FW-2?</td><td>Each small fixture solves in 100 ms or less on one thread in headless Chromium, median of 5 runs. The target of the catering fixture comes with WI-9.</td><td>User (2026-12-25)</td></tr><tr><td>What happens to the three losses of FW-3?</td><td>Whole-number arithmetic in CEL, a missing input and the order of strings are out of v1 in all three languages. The spec check refuses them with a clear message.</td><td>User (2026-12-25)</td></tr></tbody>
   </table></div>
 </section>
 
@@ -2220,7 +2222,8 @@ flowchart LR
     <thead><tr><th>Date</th><th>Author</th><th>Change</th></tr></thead>
     <tbody><tr><td class="num">2026-12-08</td><td>Joe Gaudet (agent)</td><td>First draft from the one-pager: 30 requirements, 37 work items and 4 spikes.</td></tr>
     <tr><td class="num">2026-12-08</td><td>Joe Gaudet (agent)</td><td>Applied the answers of the owner: the one-pager is approved, a design review compares the model builder designs, and NFR-7 sets the retention. Four questions stay open.</td></tr>
-    <tr><td class="num">2026-12-08</td><td>Joe Gaudet (agent)</td><td>Applied the picks of the owner: layout A for all users (DEC-5) and the gem pin 0.18.2 (DEC-6). NFR-1 gets a target at the end of FW-2. The design review closed. Two questions stay open.</td></tr></tbody>
+    <tr><td class="num">2026-12-08</td><td>Joe Gaudet (agent)</td><td>Applied the picks of the owner: layout A for all users (DEC-5) and the gem pin 0.18.2 (DEC-6). NFR-1 gets a target at the end of FW-2. The design review closed. Two questions stay open.</td></tr>
+    <tr><td class="num">2026-12-25</td><td>Joe Gaudet (agent)</td><td>Applied the decisions of the owner after the spikes. The compiler has two <code>all_diff</code> forms (DEC-3, FR-6), and NFR-1 has a target of 100 ms. Three expression constructs are out of v1 (FR-13). FW-1 to FW-4 pass. Two questions stay open.</td></tr></tbody>
   </table></div>
 </section>
 
