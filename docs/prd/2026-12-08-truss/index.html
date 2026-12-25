@@ -1099,7 +1099,7 @@ flowchart TD
 </article>
 <article class="req" id="FR-3">
 <h3><span class="req-id">FR-3</span>The Ruby compiler on the or-tools gem</h3>
-<p><code>ruby/truss/</code> compiles a spec into a model of the <code>or-tools</code> gem. It gives each group that is not hard one enforcement literal, as the TS compiler does.</p>
+<p><code>ruby/truss/</code> is the gem <code>truss-solver</code>, with the Ruby module <code>Truss</code>. It compiles a spec into a model of the <code>or-tools</code> gem. It gives each group that is not hard one enforcement literal, as the TS compiler does.</p>
 <ul class="ac"><li><b>Given</b> the fixture <code>two-groups-conflict</code><br><b>When</b> the Ruby compiler builds and solves it<br><b>Then</b> the status is <code>INFEASIBLE</code><br><b>And</b> the conflict set names the same two groups as the TS result<br></li></ul>
 </article>
 <article class="req" id="FR-4">
@@ -1248,7 +1248,7 @@ flowchart TD
   <h2>Data model and API changes</h2>
   <div class="data-model">
     <h3 id="data-model">Data model</h3>
-    <p>The spec holds most of the model as JSON. The Ruby gem adds two host app tables: run logs and change requests.</p>
+    <p>The spec holds most of the model as JSON. The JSON Schema in <code>packages/spec/</code> is the source of truth for its shape. The Ruby gem adds two host app tables: run logs and change requests.</p>
     <figure class="uml" id="fig-model" data-title="Data model">
 <script type="text/x-mermaid">
 erDiagram
@@ -1270,11 +1270,11 @@ erDiagram
   STAGE { string sense string expression int lockedScore }
   SOLVE { string state int runtime json solutions json conflict json relaxed }
   DECISION_TABLE { json inputs json outputs string hitPolicy json rows string kind }
-  EXPRESSION { json ast string source string language }
+  EXPRESSION { json ast string language }
   REACTIVE_RULE { json events string cron string recordType json scopes json predicate json actions bool oncePerRecord }
   RUN_LOG { string rule string record string trigger json evaluation string outcome int duration }
   PIPELINE { json steps json edges json budgets string objective }
-  STEP { json variants json rules }
+  STEP { string key json variants }
   CHANGE_REQUEST { int specFrom int specTo json diff json impact string state string approver }
   FLEET_RUN { json agents json budget json plan string state }
   WORK_ITEM { json files json dependsOn json variants }
@@ -1332,7 +1332,7 @@ erDiagram
  "EXPRESSION": {
   "title": "Expression (new)",
   "summary": "One rule expression.",
-  "body": "Fields: ast, source, language.",
+  "body": "Fields: ast, language. The spec does not keep the source text: each language prints it from the AST.",
   "reqs": [
    "FR-13"
   ],
@@ -1369,7 +1369,7 @@ erDiagram
  "STEP": {
   "title": "Step (new)",
   "summary": "One step of a pipeline.",
-  "body": "Fields: variants (time, cost, quality, needs), rules.",
+  "body": "Fields: key, variants (measures, needs). WI-26 decides if a step gets rules.",
   "reqs": [
    "FR-17"
   ],
@@ -1415,7 +1415,7 @@ erDiagram
 }
 </script>
 </figure>
-    <p>The gem generator adds the two tables, and the migration can go back (NFR-6). There is no backfill. The spec has a version, and a change after 1.0 needs a new version and a migration (FR-24).</p>
+    <p>The gem generator adds the two tables, and the migration can go back (NFR-6). There is no backfill. The spec has a version. Spec v1 can change until 1.0. A change after 1.0 needs a new version and a migration (FR-24).</p>
   </div>
   <div class="api">
     <h3 id="api">API</h3>
@@ -2024,7 +2024,7 @@ flowchart LR
   </article>
   <article class="work" id="WI-26" data-depends="WI-13" data-reqs="FR-17" data-estimate="3" data-team="Core" data-issue="">
     <h3><span class="work-id">WI-26</span>Pipeline model</h3>
-    <p><code>packages/pipeline/</code> models steps, variants, budgets and the quality floor.</p>
+    <p><code>packages/pipeline/</code> models steps, variants, budgets and the quality floor. The schema of spec v1 has no rules in a step: this work item decides if a step gets them.</p>
     <p><b>Test first:</b> The render pipeline fixture with a budget that the plan must keep.</p>
   </article>
   <article class="work" id="WI-27" data-depends="WI-26 WI-17" data-reqs="FR-17 NFR-3" data-estimate="5" data-team="Ember" data-issue="">
@@ -2212,7 +2212,7 @@ flowchart LR
   <p>Each question of the interview with its answer and its source. A fact from the code or a document, a question that the author did not ask, and an assumption are rows too.</p>
   <div class="table-wrap"><table class="interview">
     <thead><tr><th>Question</th><th>Answer</th><th>Source</th></tr></thead>
-    <tbody><tr><td>Is the one-pager approved?</td><td>No. Its status is In review. The user said to treat it as approved for planning only, so the PRD stays Draft.</td><td>User; One-pager</td></tr><tr><td>Standard or greenfield?</td><td>Greenfield: the repo has a package scaffold, but no product code yet.</td><td>Code (packages/); AGENTS.md</td></tr><tr><td>Who owns the PRD?</td><td>Joe Gaudet.</td><td>User; One-pager</td></tr><tr><td>Which customers?</td><td>Ember and Rails host apps, and Foreman.</td><td>One-pager</td></tr><tr><td>Which release steps?</td><td>The 10 release steps of the one-pager, unchanged.</td><td>One-pager</td></tr><tr><td>Which spikes come first?</td><td>FW-1 to FW-4, with a pass or fail rule each. WI-1 to WI-4 run them, so later work items can wait for them.</td><td>User</td></tr><tr><td>What is the pass rule of FW-4?</td><td>An irreducible conflict set: the removal of any one member makes the solve feasible.</td><td>Assumption, then User (2026-12-08): confirmed with no size limit.</td></tr><tr><td>Which or-tools gem version?</td><td>FW-1 tests 0.12.0, which the one-pager read, and the newest release. RubyGems lists 0.18.2 (2026-10-27) as the newest.</td><td>One-pager; RubyGems</td></tr><tr><td>Which WASM ports?</td><td>or-tools-wasm 2.2.1 and cpsat-js 1.6.0, both Apache-2.0.</td><td>One-pager; npm registry</td></tr><tr><td>Teams and estimates?</td><td>Teams Core, Ruby and Ember. Estimates in points.</td><td>User (2026-12-08)</td></tr><tr><td>Spike time boxes?</td><td>3 days each.</td><td>User (2026-12-08)</td></tr><tr><td>Is the one-pager approved? (second round)</td><td>Yes. Joe Gaudet approved it on 2026-12-08.</td><td>User (2026-12-08)</td></tr><tr><td>Which model builder design ships in step 3?</td><td>Layout A, the rule list and solve panel (Benchdog), for all users. The owner chose it on the decisions page, and the design review closed with this result.</td><td>User (2026-12-08, second answer)</td></tr><tr><td>Which or-tools gem version does the suite pin?</td><td>0.18.2. FW-1 tests it.</td><td>User (2026-12-08, second answer)</td></tr><tr><td>Is an irreducible conflict set the pass rule of FW-4?</td><td>Yes, with no size limit.</td><td>User (2026-12-08)</td></tr><tr><td>What is the time target of NFR-1?</td><td>Set it at the end of FW-2. FW-2 does not pass until NFR-1 has a target.</td><td>User (2026-12-08, second answer)</td></tr><tr><td>What are the targets of the success metrics?</td><td>Set them at release step 3.</td><td>User (2026-12-08)</td></tr><tr><td>How long do host apps keep run logs and change requests?</td><td>The host app decides. Truss gives a config option with no default limit, and the guide tells host apps to set one.</td><td>User (2026-12-08)</td></tr><tr><td>Compliance regimes?</td><td>None.</td><td>Code (.skillsaw/config.json has no prd.regimes)</td></tr><tr><td>Can the reference app be named?</td><td>No. The repo is public.</td><td>AGENTS.md</td></tr><tr><td>Design review for the model builder?</td><td>It was drafted, then closed with the choice of the owner. It did not open to reviewers.</td><td>User (2026-12-08)</td></tr><tr><td>Publish the knowledge base?</td><td>No. The user said to publish nothing in this session.</td><td>User</td></tr><tr><td>Which form of <code>all_diff</code> does the compiler write?</td><td>The native form for or-tools-wasm and the Ruby gem, and the pairwise form for cpsat-js only. DEC-3 stays. The conformance suite tests both forms.</td><td>User (2026-12-25)</td></tr><tr><td>What is the time target of NFR-1, after FW-2?</td><td>Each small fixture solves in 100 ms or less on one thread in headless Chromium, median of 5 runs. The target of the catering fixture comes with WI-9.</td><td>User (2026-12-25)</td></tr><tr><td>What happens to the three losses of FW-3?</td><td>Whole-number arithmetic in CEL, a missing input and the order of strings are out of v1 in all three languages. The spec check refuses them with a clear message.</td><td>User (2026-12-25)</td></tr></tbody>
+    <tbody><tr><td>Is the one-pager approved?</td><td>No. Its status is In review. The user said to treat it as approved for planning only, so the PRD stays Draft.</td><td>User; One-pager</td></tr><tr><td>Standard or greenfield?</td><td>Greenfield: the repo has a package scaffold, but no product code yet.</td><td>Code (packages/); AGENTS.md</td></tr><tr><td>Who owns the PRD?</td><td>Joe Gaudet.</td><td>User; One-pager</td></tr><tr><td>Which customers?</td><td>Ember and Rails host apps, and Foreman.</td><td>One-pager</td></tr><tr><td>Which release steps?</td><td>The 10 release steps of the one-pager, unchanged.</td><td>One-pager</td></tr><tr><td>Which spikes come first?</td><td>FW-1 to FW-4, with a pass or fail rule each. WI-1 to WI-4 run them, so later work items can wait for them.</td><td>User</td></tr><tr><td>What is the pass rule of FW-4?</td><td>An irreducible conflict set: the removal of any one member makes the solve feasible.</td><td>Assumption, then User (2026-12-08): confirmed with no size limit.</td></tr><tr><td>Which or-tools gem version?</td><td>FW-1 tests 0.12.0, which the one-pager read, and the newest release. RubyGems lists 0.18.2 (2026-10-27) as the newest.</td><td>One-pager; RubyGems</td></tr><tr><td>Which WASM ports?</td><td>or-tools-wasm 2.2.1 and cpsat-js 1.6.0, both Apache-2.0.</td><td>One-pager; npm registry</td></tr><tr><td>Teams and estimates?</td><td>Teams Core, Ruby and Ember. Estimates in points.</td><td>User (2026-12-08)</td></tr><tr><td>Spike time boxes?</td><td>3 days each.</td><td>User (2026-12-08)</td></tr><tr><td>Is the one-pager approved? (second round)</td><td>Yes. Joe Gaudet approved it on 2026-12-08.</td><td>User (2026-12-08)</td></tr><tr><td>Which model builder design ships in step 3?</td><td>Layout A, the rule list and solve panel (Benchdog), for all users. The owner chose it on the decisions page, and the design review closed with this result.</td><td>User (2026-12-08, second answer)</td></tr><tr><td>Which or-tools gem version does the suite pin?</td><td>0.18.2. FW-1 tests it.</td><td>User (2026-12-08, second answer)</td></tr><tr><td>Is an irreducible conflict set the pass rule of FW-4?</td><td>Yes, with no size limit.</td><td>User (2026-12-08)</td></tr><tr><td>What is the time target of NFR-1?</td><td>Set it at the end of FW-2. FW-2 does not pass until NFR-1 has a target.</td><td>User (2026-12-08, second answer)</td></tr><tr><td>What are the targets of the success metrics?</td><td>Set them at release step 3.</td><td>User (2026-12-08)</td></tr><tr><td>How long do host apps keep run logs and change requests?</td><td>The host app decides. Truss gives a config option with no default limit, and the guide tells host apps to set one.</td><td>User (2026-12-08)</td></tr><tr><td>Compliance regimes?</td><td>None.</td><td>Code (.skillsaw/config.json has no prd.regimes)</td></tr><tr><td>Can the reference app be named?</td><td>No. The repo is public.</td><td>AGENTS.md</td></tr><tr><td>Design review for the model builder?</td><td>It was drafted, then closed with the choice of the owner. It did not open to reviewers.</td><td>User (2026-12-08)</td></tr><tr><td>Publish the knowledge base?</td><td>No. The user said to publish nothing in this session.</td><td>User</td></tr><tr><td>Which form of <code>all_diff</code> does the compiler write?</td><td>The native form for or-tools-wasm and the Ruby gem, and the pairwise form for cpsat-js only. DEC-3 stays. The conformance suite tests both forms.</td><td>User (2026-12-25)</td></tr><tr><td>What is the time target of NFR-1, after FW-2?</td><td>Each small fixture solves in 100 ms or less on one thread in headless Chromium, median of 5 runs. The target of the catering fixture comes with WI-9.</td><td>User (2026-12-25)</td></tr><tr><td>What happens to the three losses of FW-3?</td><td>Whole-number arithmetic in CEL, a missing input and the order of strings are out of v1 in all three languages. The spec check refuses them with a clear message.</td><td>User (2026-12-25)</td></tr><tr><td>What is the name of the Ruby gem?</td><td><code>truss-solver</code>, because <code>truss</code> is not free on RubyGems. The Ruby module stays <code>Truss</code>.</td><td>User (2026-12-25, second answer)</td></tr><tr><td>Which shape do an expression and a pipeline step have in spec v1?</td><td>An expression has <code>ast</code> and <code>language</code>, and no source text. A pipeline step has no rules until WI-26. Spec v1 can change until 1.0.</td><td>User (2026-12-25, second answer)</td></tr></tbody>
   </table></div>
 </section>
 
@@ -2223,7 +2223,8 @@ flowchart LR
     <tbody><tr><td class="num">2026-12-08</td><td>Joe Gaudet (agent)</td><td>First draft from the one-pager: 30 requirements, 37 work items and 4 spikes.</td></tr>
     <tr><td class="num">2026-12-08</td><td>Joe Gaudet (agent)</td><td>Applied the answers of the owner: the one-pager is approved, a design review compares the model builder designs, and NFR-7 sets the retention. Four questions stay open.</td></tr>
     <tr><td class="num">2026-12-08</td><td>Joe Gaudet (agent)</td><td>Applied the picks of the owner: layout A for all users (DEC-5) and the gem pin 0.18.2 (DEC-6). NFR-1 gets a target at the end of FW-2. The design review closed. Two questions stay open.</td></tr>
-    <tr><td class="num">2026-12-25</td><td>Joe Gaudet (agent)</td><td>Applied the decisions of the owner after the spikes. The compiler has two <code>all_diff</code> forms (DEC-3, FR-6), and NFR-1 has a target of 100 ms. Three expression constructs are out of v1 (FR-13). FW-1 to FW-4 pass. Two questions stay open.</td></tr></tbody>
+    <tr><td class="num">2026-12-25</td><td>Joe Gaudet (agent)</td><td>Applied the decisions of the owner after the spikes. The compiler has two <code>all_diff</code> forms (DEC-3, FR-6), and NFR-1 has a target of 100 ms. Three expression constructs are out of v1 (FR-13). FW-1 to FW-4 pass. Two questions stay open.</td></tr>
+    <tr><td class="num">2026-12-25</td><td>Joe Gaudet (agent)</td><td>Applied the next decisions of the owner: the Ruby gem has the name <code>truss-solver</code> (FR-3), and the data model has the shape of the JSON Schema. An expression has no source text, and a pipeline step has no rules until WI-26. Two questions stay open.</td></tr></tbody>
   </table></div>
 </section>
 

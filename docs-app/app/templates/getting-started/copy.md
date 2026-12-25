@@ -28,11 +28,11 @@ import { SPEC_VERSION } from 'my-app/truss/spec/index.ts'
 
 ## What the CLI copies
 
-Truss has no product code yet. Thus the registry of the CLI has one package now:
+The registry of the CLI has one package now:
 
-| Name   | Source           | What it is                                                |
-| ------ | ---------------- | --------------------------------------------------------- |
-| `spec` | `@truss-ts/spec` | The JSON spec of a model. Now it has only `SPEC_VERSION`. |
+| Name   | Source           | What it is                                                              |
+| ------ | ---------------- | ----------------------------------------------------------------------- |
+| `spec` | `@truss-ts/spec` | The JSON spec of a model: the JSON Schema, the validator and the types. |
 
 The registry gets the model builder and the rules packages when they land. Each new package adds
 a source to `copy.config.json` of the CLI. `@truss-ts/test-support` is not in the registry: it
