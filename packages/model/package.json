@@ -1,0 +1,51 @@
+{
+  "name": "@truss-ts/model",
+  "version": "0.1.0",
+  "description": "The TypeScript DSL of Truss: variables, rule groups and objective stages. It writes a JSON spec.",
+  "license": "MIT",
+  "author": "Joe Gaudet <joe@joegaudet.com>",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ember-workbench/truss.git",
+    "directory": "packages/model"
+  },
+  "homepage": "https://joegaudet.com/truss/",
+  "bugs": "https://github.com/ember-workbench/truss/issues",
+  "keywords": [
+    "constraints",
+    "rules",
+    "or-tools",
+    "cp-sat"
+  ],
+  "type": "module",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "sideEffects": false,
+  "scripts": {
+    "build": "tsc --build && tsup",
+    "prepack": "node ../../scripts/legal-files.mjs . && tsup"
+  },
+  "dependencies": {
+    "@truss-ts/spec": "workspace:^"
+  },
+  "devDependencies": {
+    "tsup": "^8.5.1"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  }
+}

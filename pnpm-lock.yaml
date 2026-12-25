@@ -243,7 +243,26 @@ importers:
         specifier: ^8.3.8
         version: 8.4.1(@types/node@26.6.11)(esbuild@0.27.7)(terser@5.51.4)(yaml@2.9.1)
 
+  examples/catering:
+    devDependencies:
+      '@truss-ts/model':
+        specifier: workspace:*
+        version: link:../../packages/model
+      '@truss-ts/spec':
+        specifier: workspace:*
+        version: link:../../packages/spec
+
   packages/cli: {}
+
+  packages/model:
+    dependencies:
+      '@truss-ts/spec':
+        specifier: workspace:^
+        version: link:../spec
+    devDependencies:
+      tsup:
+        specifier: ^8.5.1
+        version: 8.5.1(postcss@8.5.34)(supports-color@7.2.0)(typescript@6.0.3)(yaml@2.9.1)
 
   packages/spec:
     devDependencies:

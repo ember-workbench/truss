@@ -5,6 +5,8 @@ A catering planner. It gives staff to the events of a week. All names and number
 - `data/day.json`: 3 events and 7 staff. The conformance suite reads each possible plan of it.
 - `data/week.json`: 14 events and 30 staff, a model of real size.
 - `lib/catering.rb`: writes a Truss spec from the data, and reads the plan from the solve.
+- `src/catering.ts`: the same planner in the TypeScript DSL, `@truss-ts/model`. It writes the same
+  JSON as the Ruby planner, key for key.
 - `plans/`: the recorded plan and the stage scores of each data set.
 
 ## The rules
@@ -29,6 +31,12 @@ bundle exec rspec ../../examples/catering/spec
 ```
 
 The specs of the two data sets are also conformance fixtures: `catering-day` and `catering-week`.
+
+## Run it in TypeScript
+
+```sh
+pnpm vitest run examples
+```
 
 ## The recorded plans
 
