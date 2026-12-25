@@ -49,5 +49,5 @@ One worker, median of 5 runs, on a cloud container (Intel Xeon, 2.1 GHz), on 202
 | or-tools-wasm | 738 ms  | 716 ms            |
 | cpsat-js      | 1079 ms | 979 ms            |
 
-The time changes much with the data. Of 8 random weeks of this size with two pay grades, 7 took
+The time changes much with the data. Of 7 random weeks of this size with two pay grades, 6 took
 0.5 s to 8 s with the Ruby gem, and one had no proof of the best cost after 12 s.
