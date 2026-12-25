@@ -1,0 +1,91 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Truss conformance fixture",
+  "type": "object",
+  "required": ["name", "description", "spec", "expect"],
+  "additionalProperties": false,
+  "properties": {
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "description": {
+      "type": "string",
+      "minLength": 1
+    },
+    "spec": {
+      "type": "object"
+    },
+    "expect": {
+      "type": "object",
+      "required": ["status"],
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": ["OPTIMAL", "INFEASIBLE"]
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "type": "object",
+            "required": ["status"],
+            "properties": {
+              "status": {
+                "const": "OPTIMAL"
+              }
+            }
+          },
+          "then": {
+            "type": "object",
+            "required": ["status", "scores"],
+            "additionalProperties": false,
+            "properties": {
+              "status": {
+                "type": "string"
+              },
+              "scores": {
+                "type": "array",
+                "items": {
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "type": "object",
+            "required": ["status"],
+            "properties": {
+              "status": {
+                "const": "INFEASIBLE"
+              }
+            }
+          },
+          "then": {
+            "type": "object",
+            "required": ["status", "conflicts"],
+            "additionalProperties": false,
+            "properties": {
+              "status": {
+                "type": "string"
+              },
+              "conflicts": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "array",
+                  "uniqueItems": true,
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

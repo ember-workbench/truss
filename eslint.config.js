@@ -54,6 +54,8 @@ export default tseslint.config(
       'spikes/*/src/**/*.ts',
       'spikes/*/tests/**/*.ts',
       'spikes/*/bench/**/*.ts',
+      // The conformance suite (PRD WI-6).
+      'conformance/tests/**/*.ts',
     ],
     languageOptions: {
       parserOptions: {

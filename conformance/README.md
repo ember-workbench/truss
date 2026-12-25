@@ -1,0 +1,32 @@
+# Conformance fixtures
+
+A fixture is a spec and its expected result. Each runtime (TypeScript on WASM and Node, and Ruby)
+must give the same result for each fixture. All names and numbers are fake.
+
+The format is in `fixture.schema.json`:
+
+- `name`: the name of the file, with no extension.
+- `description`: what the fixture shows.
+- `spec`: a spec v1 (`packages/spec/src/spec-v1.schema.json`).
+- `expect`: the expected result.
+  - `status`: `OPTIMAL` or `INFEASIBLE`.
+  - `scores`: for `OPTIMAL`, the score of each stage, in order. A spec with no objective has an
+    empty list.
+  - `conflicts`: for `INFEASIBLE`, each irreducible conflict set, as group keys in alphabetical
+    order. A runtime must give one of these sets. A hard group has no literal, so it is not in a
+    set. The set `[]` says that only hard groups conflict.
+
+## The tests
+
+`pnpm vitest run conformance` runs two tests:
+
+- `tests/fixtures.test.ts` checks the format and the spec of each fixture. It also finds the
+  expected result again with no solver: it reads each plan. Thus a fixture must be small.
+- `tests/ports.test.ts` solves each fixture on `or-tools-wasm` with the native and the pairwise
+  form of `allDifferent`, and on `cpsat-js` with the pairwise form (PRD DEC-3). It uses the
+  compiler of spike FW-2 until `packages/compile` (WI-11) exists.
+
+## Add a fixture
+
+1. Write `fixtures/<name>.json`. Use fake data only.
+2. Run the tests. If your expected result is wrong, the test shows the correct one.

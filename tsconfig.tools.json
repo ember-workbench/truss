@@ -13,6 +13,7 @@
     "packages/*/tests/**/*.ts",
     "spikes/*/src/**/*.ts",
     "spikes/*/tests/**/*.ts",
-    "spikes/*/bench/**/*.ts"
+    "spikes/*/bench/**/*.ts",
+    "conformance/tests/**/*.ts"
   ]
 }

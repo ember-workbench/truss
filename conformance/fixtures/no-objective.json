@@ -1,0 +1,68 @@
+{
+  "name": "no-objective",
+  "description": "A fake event with no objective. A solve gives the status OPTIMAL and no score.",
+  "spec": {
+    "version": 1,
+    "variables": [
+      {
+        "name": "guests",
+        "min": 0,
+        "max": 60
+      },
+      {
+        "name": "tables",
+        "min": 0,
+        "max": 8
+      }
+    ],
+    "groups": [
+      {
+        "key": "seats",
+        "priority": 5,
+        "hard": true,
+        "constraints": [
+          {
+            "linear": {
+              "terms": [
+                {
+                  "var": "tables",
+                  "coeff": 8
+                },
+                {
+                  "var": "guests",
+                  "coeff": -1
+                }
+              ],
+              "op": ">=",
+              "rhs": 0
+            }
+          }
+        ]
+      },
+      {
+        "key": "min-guests",
+        "priority": 1,
+        "hard": false,
+        "constraints": [
+          {
+            "linear": {
+              "terms": [
+                {
+                  "var": "guests",
+                  "coeff": 1
+                }
+              ],
+              "op": ">=",
+              "rhs": 40
+            }
+          }
+        ]
+      }
+    ],
+    "objectives": []
+  },
+  "expect": {
+    "status": "OPTIMAL",
+    "scores": []
+  }
+}

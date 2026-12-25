@@ -3,6 +3,8 @@ packages:
   - 'docs-app'
   # The feasibility spikes FW-2 to FW-4 (PRD WI-2 to WI-4). They are private and not published.
   - 'spikes/*'
+  # The conformance fixtures and their tests (PRD WI-6). Private and not published.
+  - 'conformance'
 
 allowBuilds:
   core-js: false
