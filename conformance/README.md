@@ -25,8 +25,8 @@ The format is in `fixture.schema.json`:
   expected result again with no solver: it reads each plan. Thus a fixture must be small. A fixture
   with the size `real` has no such check: `examples/catering/` has the proof of `catering-week`.
 - `tests/ports.test.ts` solves each fixture on `or-tools-wasm` with the native and the pairwise
-  form of `allDifferent`, and on `cpsat-js` with the pairwise form (PRD DEC-3). It uses the
-  compiler of spike FW-2 until `packages/compile` (WI-11) exists.
+  form of `allDifferent`, and on `cpsat-js` with the pairwise form (PRD DEC-3). It uses
+  `@truss-ts/compile`, and the adapters of spike FW-2 until WI-12 gives the real ones.
 
 ## The Ruby runner
 

@@ -3,6 +3,7 @@
   "references": [
     { "path": "./packages/spec" },
     { "path": "./packages/model" },
+    { "path": "./packages/compile" },
     { "path": "./packages/test-support" }
   ]
 }

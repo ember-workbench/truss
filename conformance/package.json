@@ -5,6 +5,7 @@
   "license": "MIT",
   "type": "module",
   "devDependencies": {
+    "@truss-ts/compile": "workspace:*",
     "@truss-ts/spec": "workspace:*"
   }
 }
