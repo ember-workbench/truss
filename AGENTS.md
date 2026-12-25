@@ -19,8 +19,8 @@ When working in this repository, use the Skillsaw skills that apply to your task
   chosen on 2026-12-08. The design review `docs/design-reviews/2026-12-08-model-builder-design/`
   is closed with this result.
 - The conformance suite pins the or-tools gem 0.18.2: PRD DEC-6. FW-1 tests it.
-- The packages `@truss-ts/spec` and `@truss-ts/test-support` exist, but they have no product
-  code yet. See "The gate".
+- The packages `@truss-ts/spec` and `@truss-ts/test-support` exist. The spec has the JSON
+  Schema of spec v1 and its validator (PRD WI-5). See "The gate".
 - Published copies (private artifacts):
   - One-pager: https://claude.ai/artifact/97XK9rDNrUpttGTvdBSVjg
   - Knowledge base: https://claude.ai/artifact/MSb6FGR4Jjbz1wxnCsRy46
@@ -42,7 +42,7 @@ nothing else. To start at one step, use `pnpm gate --from <step>`.
 Do not run `pnpm format` on the whole repo. `.prettierignore` keeps `docs/` (the one-pager, the
 mock-ups and the design files) out of Prettier.
 
-The packages are `@truss-ts/spec` and `@truss-ts/test-support`. They have no product code. The
+The packages are `@truss-ts/spec` and `@truss-ts/test-support`. `@truss-ts/cli` copies the spec. The
 release kit (`scripts/release-kit/`, `release-kit.json`) and the footer kit
 (`scripts/workbench-footer/`, `workbench-footer.json`) are copies. Do not edit a copy: change
 the source in joegaudet.github.io, then copy the kit again.

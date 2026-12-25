@@ -13,11 +13,11 @@ Change it as necessary. The copy is TypeScript. Your app needs TypeScript and
 
 ## What the CLI copies
 
-Truss has no product code yet. Thus the registry of the CLI has one package now:
+The registry of the CLI has one package now:
 
-| Name   | Source           | What it is                                                      |
-| ------ | ---------------- | --------------------------------------------------------------- |
-| `spec` | `@truss-ts/spec` | The JSON spec of a Truss model. Now it has only `SPEC_VERSION`. |
+| Name   | Source           | What it is                                                     |
+| ------ | ---------------- | -------------------------------------------------------------- |
+| `spec` | `@truss-ts/spec` | The JSON spec of a Truss model: its JSON Schema and validator. |
 
 The registry gets the model builder and the rules packages when they land. Each new package
 adds a source to `copy.config.json`. `truss list` shows the packages of your version.

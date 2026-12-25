@@ -1,0 +1,424 @@
+[
+  {
+    "name": "a group with no priority",
+    "from": "full",
+    "change": [{ "remove": "/groups/0/priority" }],
+    "errors": [{ "pointer": "/groups/0", "message": "has no \"priority\"" }]
+  },
+  {
+    "name": "a spec that is not an object",
+    "from": "minimal",
+    "change": [{ "set": "", "value": [] }],
+    "errors": [{ "pointer": "", "message": "must be an object" }]
+  },
+  {
+    "name": "a spec with no version",
+    "from": "minimal",
+    "change": [{ "remove": "/version" }],
+    "errors": [{ "pointer": "", "message": "has no \"version\"" }]
+  },
+  {
+    "name": "an unknown version hides the other errors",
+    "from": "minimal",
+    "change": [{ "set": "/version", "value": 2 }, { "remove": "/groups" }],
+    "errors": [
+      { "pointer": "/version", "message": "is not a known spec version. The known versions are: 1" }
+    ]
+  },
+  {
+    "name": "more than one error, in the order of the schema",
+    "from": "full",
+    "change": [
+      { "set": "/zebra", "value": 1 },
+      { "set": "/variables/0/min", "value": 0.5 },
+      { "set": "/groups/0/hard", "value": "no" },
+      { "set": "/groups/1/priority", "value": -1 }
+    ],
+    "errors": [
+      { "pointer": "/variables/0/min", "message": "must be an integer" },
+      { "pointer": "/groups/0/hard", "message": "must be a boolean" },
+      { "pointer": "/groups/1/priority", "message": "must be 0 or more" },
+      { "pointer": "/zebra", "message": "is not a known property" }
+    ]
+  },
+  {
+    "name": "an integer that a JavaScript number cannot hold",
+    "from": "full",
+    "change": [{ "set": "/variables/0/max", "value": 9007199254740992 }],
+    "errors": [{ "pointer": "/variables/0/max", "message": "must be 9007199254740991 or less" }]
+  },
+  {
+    "name": "a constraint with no kind",
+    "from": "full",
+    "change": [{ "set": "/groups/0/constraints/0", "value": {} }],
+    "errors": [
+      { "pointer": "/groups/0/constraints/0", "message": "must have 1 or more properties" }
+    ]
+  },
+  {
+    "name": "a constraint with two kinds",
+    "from": "full",
+    "change": [{ "set": "/groups/0/constraints/0/allDifferent", "value": ["table_a", "table_b"] }],
+    "errors": [
+      { "pointer": "/groups/0/constraints/0", "message": "must have 1 or fewer properties" }
+    ]
+  },
+  {
+    "name": "an unknown operator",
+    "from": "full",
+    "change": [{ "set": "/groups/0/constraints/0/linear/op", "value": "<" }],
+    "errors": [
+      {
+        "pointer": "/groups/0/constraints/0/linear/op",
+        "message": "must be one of: \"<=\", \">=\", \"==\""
+      }
+    ]
+  },
+  {
+    "name": "the same variable two times in allDifferent",
+    "from": "full",
+    "change": [{ "set": "/groups/1/constraints/0/allDifferent/1", "value": "table_a" }],
+    "errors": [
+      { "pointer": "/groups/1/constraints/0/allDifferent/1", "message": "is in the list two times" }
+    ]
+  },
+  {
+    "name": "allDifferent with one variable",
+    "from": "full",
+    "change": [{ "set": "/groups/1/constraints/0/allDifferent", "value": ["table_a"] }],
+    "errors": [
+      { "pointer": "/groups/1/constraints/0/allDifferent", "message": "must have 2 or more items" }
+    ]
+  },
+  {
+    "name": "an empty name",
+    "from": "full",
+    "change": [{ "set": "/variables/1/name", "value": "" }],
+    "errors": [{ "pointer": "/variables/1/name", "message": "must not be empty" }]
+  },
+  {
+    "name": "a variable with min above max",
+    "from": "full",
+    "change": [{ "set": "/variables/0/min", "value": 201 }],
+    "errors": [
+      { "pointer": "/variables/0", "message": "has a \"min\" that is more than its \"max\"" }
+    ]
+  },
+  {
+    "name": "names and keys that are not unique",
+    "from": "full",
+    "change": [
+      { "set": "/variables/3/name", "value": "table_a" },
+      { "set": "/groups/1/key", "value": "staff-limit" },
+      { "set": "/groups/1/constraints", "value": [] },
+      { "set": "/objectives/1/name", "value": "cost" }
+    ],
+    "errors": [
+      { "pointer": "/variables/3/name", "message": "is not unique: \"table_a\"" },
+      { "pointer": "/groups/1/key", "message": "is not unique: \"staff-limit\"" },
+      { "pointer": "/objectives/1/name", "message": "is not unique: \"cost\"" }
+    ]
+  },
+  {
+    "name": "constraints and objectives that name no variable",
+    "from": "full",
+    "change": [
+      { "set": "/groups/0/constraints/0/linear/terms/0/var", "value": "cooks" },
+      { "set": "/groups/1/constraints/0/allDifferent/0", "value": "table_z" },
+      { "set": "/objectives/0/terms/0/var", "value": "constructor" }
+    ],
+    "errors": [
+      {
+        "pointer": "/groups/0/constraints/0/linear/terms/0/var",
+        "message": "names a variable that does not exist: \"cooks\""
+      },
+      {
+        "pointer": "/groups/1/constraints/0/allDifferent/0",
+        "message": "names a variable that does not exist: \"table_z\""
+      },
+      {
+        "pointer": "/objectives/0/terms/0/var",
+        "message": "names a variable that does not exist: \"constructor\""
+      }
+    ]
+  },
+  {
+    "name": "a pointer with escaped characters",
+    "from": "full",
+    "change": [{ "set": "/groups/0/a~1b~0c", "value": 1 }],
+    "errors": [{ "pointer": "/groups/0/a~1b~0c", "message": "is not a known property" }]
+  },
+  {
+    "name": "a rule with no event and no cron",
+    "from": "full",
+    "change": [{ "set": "/rules/0/events", "value": [] }, { "remove": "/rules/0/cron" }],
+    "errors": [
+      { "pointer": "/rules/0", "message": "has no event and no \"cron\", so it never fires" }
+    ]
+  },
+  {
+    "name": "a cron with four fields",
+    "from": "full",
+    "change": [{ "set": "/rules/0/cron", "value": "0 6 * *" }],
+    "errors": [{ "pointer": "/rules/0/cron", "message": "does not have the correct form" }]
+  },
+  {
+    "name": "a cron with a second line",
+    "from": "full",
+    "change": [{ "set": "/rules/0/cron", "value": "0 6 * * *\nx" }],
+    "errors": [{ "pointer": "/rules/0/cron", "message": "does not have the correct form" }]
+  },
+  {
+    "name": "an unknown expression kind",
+    "from": "full",
+    "change": [{ "set": "/rules/0/predicate/ast", "value": { "kind": "xor", "items": [] } }],
+    "errors": [
+      {
+        "pointer": "/rules/0/predicate/ast/kind",
+        "message": "must be one of: \"lit\", \"var\", \"cmp\", \"and\", \"or\", \"not\", \"arith\", \"in\", \"cond\""
+      }
+    ]
+  },
+  {
+    "name": "an expression with a property of another kind",
+    "from": "full",
+    "change": [{ "set": "/rules/0/predicate/ast", "value": { "kind": "not", "items": [] } }],
+    "errors": [
+      { "pointer": "/rules/0/predicate/ast", "message": "has no \"item\"" },
+      { "pointer": "/rules/0/predicate/ast/items", "message": "is not a known property" }
+    ]
+  },
+  {
+    "name": "out of v1: whole-number arithmetic, as an input type",
+    "from": "full",
+    "change": [{ "set": "/rules/0/inputs/0/type", "value": "integer" }],
+    "errors": [
+      {
+        "pointer": "/rules/0/inputs/0/type",
+        "message": "asks for whole-number arithmetic, which is out of spec v1. Use \"number\""
+      }
+    ]
+  },
+  {
+    "name": "out of v1: whole-number arithmetic, as an operator",
+    "from": "full",
+    "change": [{ "set": "/rules/0/predicate/ast/items/0/left/op", "value": "%" }],
+    "errors": [
+      {
+        "pointer": "/rules/0/predicate/ast/items/0/left/op",
+        "message": "asks for whole-number arithmetic, which is out of spec v1. Use +, -, * or / on numbers"
+      }
+    ]
+  },
+  {
+    "name": "out of v1: a missing input",
+    "from": "full",
+    "change": [{ "set": "/rules/0/predicate/ast/items/0/left/left/name", "value": "budget" }],
+    "errors": [
+      {
+        "pointer": "/rules/0/predicate/ast/items/0/left/left/name",
+        "message": "names an input that the rule does not declare: \"budget\". A missing input is out of spec v1"
+      }
+    ]
+  },
+  {
+    "name": "out of v1: a null input value",
+    "from": "full",
+    "change": [{ "set": "/rules/0/predicate/ast/items/0/left/right/value", "value": null }],
+    "errors": [
+      {
+        "pointer": "/rules/0/predicate/ast/items/0/left/right/value",
+        "message": "must be a number, a string or a boolean"
+      }
+    ]
+  },
+  {
+    "name": "out of v1: the order of strings",
+    "from": "full",
+    "change": [
+      {
+        "set": "/rules/0/predicate/ast",
+        "value": {
+          "kind": "cmp",
+          "op": "<",
+          "left": { "kind": "var", "name": "client.tier" },
+          "right": { "kind": "lit", "value": "gold" }
+        }
+      }
+    ],
+    "errors": [
+      {
+        "pointer": "/rules/0/predicate/ast",
+        "message": "compares the order of strings, which is out of spec v1. Use ==, != or \"in\""
+      }
+    ]
+  },
+  {
+    "name": "out of v1: the order of strings, inside a condition",
+    "from": "full",
+    "change": [
+      {
+        "set": "/rules/0/predicate/ast",
+        "value": {
+          "kind": "cmp",
+          "op": ">=",
+          "left": {
+            "kind": "cond",
+            "test": { "kind": "var", "name": "weekend" },
+            "then": { "kind": "lit", "value": "a" },
+            "else": { "kind": "lit", "value": "b" }
+          },
+          "right": { "kind": "var", "name": "client.tier" }
+        }
+      }
+    ],
+    "errors": [
+      {
+        "pointer": "/rules/0/predicate/ast",
+        "message": "compares the order of strings, which is out of spec v1. Use ==, != or \"in\""
+      }
+    ]
+  },
+  {
+    "name": "expressions with the wrong types",
+    "from": "full",
+    "change": [
+      {
+        "set": "/rules/0/predicate/ast",
+        "value": {
+          "kind": "or",
+          "items": [
+            { "kind": "var", "name": "guests" },
+            {
+              "kind": "cmp",
+              "op": "==",
+              "left": { "kind": "var", "name": "guests" },
+              "right": { "kind": "lit", "value": "60" }
+            },
+            {
+              "kind": "cmp",
+              "op": "<",
+              "left": { "kind": "var", "name": "weekend" },
+              "right": { "kind": "lit", "value": 1 }
+            },
+            {
+              "kind": "in",
+              "item": { "kind": "var", "name": "guests" },
+              "list": [
+                { "kind": "lit", "value": 1 },
+                { "kind": "lit", "value": "2" }
+              ]
+            },
+            {
+              "kind": "cmp",
+              "op": "==",
+              "left": {
+                "kind": "cond",
+                "test": { "kind": "lit", "value": 1 },
+                "then": { "kind": "lit", "value": 1 },
+                "else": { "kind": "lit", "value": "b" }
+              },
+              "right": {
+                "kind": "arith",
+                "op": "+",
+                "left": { "kind": "lit", "value": "a" },
+                "right": { "kind": "lit", "value": 1 }
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "errors": [
+      {
+        "pointer": "/rules/0/predicate/ast/items/0",
+        "message": "must give a boolean, not a number"
+      },
+      {
+        "pointer": "/rules/0/predicate/ast/items/1/right",
+        "message": "must give a number, not a string"
+      },
+      {
+        "pointer": "/rules/0/predicate/ast/items/2/left",
+        "message": "must give a number, not a boolean"
+      },
+      {
+        "pointer": "/rules/0/predicate/ast/items/3/list/1",
+        "message": "must give a number, not a string"
+      },
+      {
+        "pointer": "/rules/0/predicate/ast/items/4/left/test",
+        "message": "must give a boolean, not a number"
+      },
+      {
+        "pointer": "/rules/0/predicate/ast/items/4/left/else",
+        "message": "must give a number, not a string"
+      },
+      {
+        "pointer": "/rules/0/predicate/ast/items/4/right/left",
+        "message": "must give a number, not a string"
+      }
+    ]
+  },
+  {
+    "name": "a predicate that gives a number",
+    "from": "full",
+    "change": [{ "set": "/rules/0/predicate/ast", "value": { "kind": "lit", "value": 1 } }],
+    "errors": [
+      { "pointer": "/rules/0/predicate/ast", "message": "must give a boolean, not a number" }
+    ]
+  },
+  {
+    "name": "keys that are not unique in rules and pipelines",
+    "from": "full",
+    "change": [
+      { "set": "/rules/0/inputs/1/name", "value": "weekend" },
+      { "set": "/rules/0/predicate/ast", "value": { "kind": "lit", "value": true } },
+      { "set": "/pipelines/0/steps/0/variants/1/key", "value": "none" }
+    ],
+    "errors": [
+      { "pointer": "/rules/0/inputs/2/name", "message": "is not unique: \"weekend\"" },
+      { "pointer": "/pipelines/0/steps/0/variants/1/key", "message": "is not unique: \"none\"" }
+    ]
+  },
+  {
+    "name": "a pipeline with names that do not exist",
+    "from": "full",
+    "change": [
+      { "set": "/pipelines/0/edges/0/to", "value": "publish" },
+      { "set": "/pipelines/0/budgets/0/measure", "value": "gpu" },
+      { "set": "/pipelines/0/objectives/0/measure", "value": "cost" }
+    ],
+    "errors": [
+      {
+        "pointer": "/pipelines/0/edges/0/to",
+        "message": "names a step that does not exist: \"publish\""
+      },
+      {
+        "pointer": "/pipelines/0/budgets/0/measure",
+        "message": "names a measure that no variant has: \"gpu\""
+      },
+      {
+        "pointer": "/pipelines/0/objectives/0/measure",
+        "message": "names a measure that no variant has: \"cost\""
+      }
+    ]
+  },
+  {
+    "name": "a budget with no limit",
+    "from": "full",
+    "change": [{ "remove": "/pipelines/0/budgets/0/max" }],
+    "errors": [{ "pointer": "/pipelines/0/budgets/0", "message": "must have 2 or more properties" }]
+  },
+  {
+    "name": "a measure that is not an integer",
+    "from": "full",
+    "change": [{ "set": "/pipelines/0/steps/0/variants/0/measures/time", "value": "fast" }],
+    "errors": [
+      {
+        "pointer": "/pipelines/0/steps/0/variants/0/measures/time",
+        "message": "must be an integer"
+      }
+    ]
+  }
+]
