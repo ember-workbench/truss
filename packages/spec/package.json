@@ -1,7 +1,7 @@
 {
   "name": "@truss-ts/spec",
   "version": "0.1.0",
-  "description": "The JSON spec of a Truss model: the boundary between the TypeScript and Ruby runtimes. Planned; not ready to use.",
+  "description": "The JSON spec of a Truss model: the boundary between the TypeScript and Ruby runtimes. The JSON Schema and the validator.",
   "license": "MIT",
   "author": "Joe Gaudet <joe@joegaudet.com>",
   "repository": {
@@ -24,10 +24,12 @@
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
     },
+    "./spec-v1.schema.json": "./src/spec-v1.schema.json",
     "./package.json": "./package.json"
   },
   "files": [
     "dist",
+    "src/spec-v1.schema.json",
     "README.md",
     "LICENSE"
   ],
@@ -37,6 +39,7 @@
     "prepack": "node ../../scripts/legal-files.mjs . && tsup"
   },
   "devDependencies": {
+    "ajv": "^8.20.0",
     "tsup": "^8.5.1"
   },
   "publishConfig": {

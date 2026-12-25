@@ -16,6 +16,16 @@ const version = dir => JSON.parse(readFileSync(join(root, dir, 'package.json'), 
 const outDir = mkdtempSync(join(tmpdir(), 'truss-registry-'))
 const manifest = buildRegistry({ configFile: join(pkg, 'copy.config.json'), outDir })
 
+/** Each file of the spec: its index and the files that it imports, the JSON Schema included. */
+const SPEC_FILES = [
+  'spec/expression-check.ts',
+  'spec/index.ts',
+  'spec/schema-check.ts',
+  'spec/spec-v1.schema.json',
+  'spec/types.ts',
+  'spec/validate.ts',
+]
+
 /** Runs the CLI on the registry of this test, and returns the exit code and the output. */
 async function cli(argv, io = {}) {
   let out = ''
@@ -55,16 +65,20 @@ test('each file of each item is in the registry', () => {
 })
 
 test('the spec item is the source of @truss-ts/spec, in its own folder', () => {
-  assert.deepEqual(manifest.items.spec, {
-    package: '@truss-ts/spec',
-    files: ['spec/index.ts'],
-    registryDependencies: [],
-    dependencies: [],
-  })
-  assert.equal(
-    readFileSync(join(outDir, 'files/spec/index.ts'), 'utf8'),
-    readFileSync(join(root, 'packages/spec/src/index.ts'), 'utf8'),
+  assert.deepEqual(
+    { ...manifest.items.spec, files: [...manifest.items.spec.files].sort() },
+    {
+      package: '@truss-ts/spec',
+      files: SPEC_FILES,
+      registryDependencies: [],
+      dependencies: [],
+    },
   )
+  for (const file of SPEC_FILES)
+    assert.equal(
+      readFileSync(join(outDir, 'files', file), 'utf8'),
+      readFileSync(join(root, 'packages/spec/src', file.replace('spec/', '')), 'utf8'),
+    )
 })
 
 test('list shows the items', async () => {
@@ -82,7 +96,7 @@ test('add spec copies the spec into app/truss and writes truss.json', async () =
   )
   const record = JSON.parse(readFileSync(join(cwd, 'truss.json'), 'utf8'))
   assert.equal(record.path, 'app/truss')
-  assert.deepEqual(Object.keys(record.files), ['spec/index.ts'])
+  assert.deepEqual(Object.keys(record.files).sort(), [...SPEC_FILES].sort())
   assert.match(out, /Created app\/truss\/spec\/index\.ts/)
 })
 

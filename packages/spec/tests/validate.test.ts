@@ -1,0 +1,76 @@
+import { Ajv2020 } from 'ajv/dist/2020.js'
+import { describe, expect, it } from 'vitest'
+import { assertSpec, InvalidSpecError, schema, validateSpec } from '@truss-ts/spec'
+import { invalid, valid } from './examples.ts'
+
+describe('validateSpec', () => {
+  for (const { name, spec } of valid) {
+    it(`accepts: ${name}`, () => {
+      expect(validateSpec(spec)).toEqual([])
+    })
+  }
+
+  for (const { name, spec, errors } of invalid) {
+    it(`refuses: ${name}`, () => {
+      expect(validateSpec(spec)).toEqual(errors)
+    })
+  }
+
+  it('does not change the spec', () => {
+    const { spec } = valid[1]!
+    const before = JSON.stringify(spec)
+    validateSpec(spec)
+    expect(JSON.stringify(spec)).toBe(before)
+  })
+
+  it('refuses a number that JSON cannot hold', () => {
+    const variable = { name: 'x', min: 0, max: Infinity }
+    expect(validateSpec({ version: 1, variables: [variable], groups: [], objectives: [] })).toEqual(
+      [{ pointer: '/variables/0/max', message: 'must be an integer' }],
+    )
+  })
+})
+
+describe('assertSpec', () => {
+  it('throws all the errors, with their pointers in the message', () => {
+    const { spec, errors } = invalid[0]!
+    let thrown: unknown
+    try {
+      assertSpec(spec)
+    } catch (error) {
+      thrown = error
+    }
+    expect(thrown).toBeInstanceOf(InvalidSpecError)
+    expect((thrown as InvalidSpecError).errors).toEqual(errors)
+    expect((thrown as InvalidSpecError).message).toContain('/groups/0 has no "priority"')
+  })
+
+  it('gives nothing for a valid spec', () => {
+    expect(() => assertSpec(valid[1]!.spec)).not.toThrow()
+  })
+})
+
+// The validator reads the schema itself, with a small interpreter that Ruby also has. Ajv is an
+// independent reader of the same schema, so it finds an error in the interpreter.
+describe('the JSON Schema', () => {
+  const ajv = new Ajv2020({ strict: true, allowUnionTypes: true, strictRequired: false })
+  ajv.addKeyword({ keyword: 'x-refused', schemaType: 'object' })
+  const accepts = ajv.compile(schema)
+
+  /** The errors of these examples come from the checks after the schema, not from the schema. */
+  const afterSchema =
+    /unique|does not exist|no variant has|never fires|more than its|must give|does not declare|order of strings/
+
+  for (const { name, spec } of valid) {
+    it(`Ajv accepts: ${name}`, () => {
+      expect(accepts(spec), ajv.errorsText(accepts.errors)).toBe(true)
+    })
+  }
+
+  for (const { name, spec, errors } of invalid) {
+    const ok = errors.every(({ message }) => afterSchema.test(message))
+    it(`Ajv ${ok ? 'accepts' : 'refuses'}: ${name}`, () => {
+      expect(accepts(spec)).toBe(ok)
+    })
+  }
+})
