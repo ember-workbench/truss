@@ -31,10 +31,15 @@ result.conflict # => ["min-servers", "staff-limit"]
 cd ruby/truss
 bundle install
 bundle exec rspec
+bundle exec ruby conformance/run.rb
 ```
 
 The examples read the shared files in `packages/spec/tests/examples/` and `conformance/fixtures/`.
-`Gemfile.lock` pins or-tools 0.18.2 (PRD DEC-6). CI does not run RSpec yet: PRD WI-8 adds it.
+`Gemfile.lock` pins or-tools 0.18.2 (PRD DEC-6).
+
+`conformance/run.rb` solves each conformance fixture. It names each fixture with a different
+result, and it fails when the version of the gem or of OR-Tools is not the pinned one. The `ruby`
+step of `pnpm gate` runs RSpec and this runner.
 
 `lib/truss/spec-v1.schema.json` is a copy. After a change to the schema, copy it again from
 `packages/spec/src/`. The unit tests of `packages/spec` compare the two files.

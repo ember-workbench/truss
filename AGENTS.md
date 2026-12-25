@@ -35,16 +35,17 @@ volta run --node 24.11.1 pnpm gate
 ```
 
 `pnpm gate` runs each check that CI runs, in the same order: format, build, lint, typecheck,
-unit tests (Vitest and `node --test scripts/*.test.mjs`), guide tests (`docs-app`, headless
-Chrome) and the site build (`pnpm site:gate`, as `pages.yml` builds it). CI runs `pnpm gate` and
-nothing else. To start at one step, use `pnpm gate --from <step>`.
+unit tests (Vitest and `node --test scripts/*.test.mjs`), Ruby (RSpec and the conformance runner),
+guide tests (`docs-app`, headless Chrome) and the site build (`pnpm site:gate`, as `pages.yml`
+builds it). CI runs `pnpm gate` and nothing else. To start at one step, use
+`pnpm gate --from <step>`.
 
 `ruby/truss/` is the Ruby runtime: the validator, the compiler and the solver on the `or-tools` gem
-(PRD WI-7). The gate does not run its tests until WI-8. Run them after a change to the spec, to
-`conformance/` or to `ruby/truss/`:
+(PRD WI-7), and the conformance runner (PRD WI-8). The `ruby` step of the gate needs Ruby 3.2 or
+later and the gems. Install the gems one time:
 
 ```bash
-cd ruby/truss && bundle install && bundle exec rspec
+cd ruby/truss && bundle install
 ```
 
 Do not run `pnpm format` on the whole repo. `.prettierignore` keeps `docs/` (the one-pager, the
