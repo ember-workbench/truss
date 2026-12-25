@@ -42,6 +42,8 @@ test('the ruby step runs RSpec and the conformance runner, and CI installs the p
   assert.match(scripts['test:ruby'], /bundle exec ruby conformance\/run\.rb/)
   const ci = readFileSync(new URL('../.github/workflows/ci.yml', import.meta.url), 'utf8')
   assert.match(ci, /working-directory: ruby\/truss/)
+  // The or-tools gem 0.18.2 downloads OR-Tools for Ubuntu 20.04, 22.04 and 24.04 only.
+  assert.match(ci, /runs-on: ubuntu-24\.04/)
   const lock = readFileSync(new URL('../ruby/truss/Gemfile.lock', import.meta.url), 'utf8')
   assert.match(lock, /^ {4}or-tools \(0\.18\.2\)$/m)
 })
