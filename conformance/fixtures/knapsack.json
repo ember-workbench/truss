@@ -1,0 +1,103 @@
+{
+  "name": "knapsack",
+  "description": "Pick fake menu items for a van with a weight limit. Stage 1: the most value.",
+  "spec": {
+    "version": 1,
+    "variables": [
+      {
+        "name": "soup",
+        "min": 0,
+        "max": 1
+      },
+      {
+        "name": "salad",
+        "min": 0,
+        "max": 1
+      },
+      {
+        "name": "bread",
+        "min": 0,
+        "max": 1
+      },
+      {
+        "name": "cake",
+        "min": 0,
+        "max": 1
+      },
+      {
+        "name": "fruit",
+        "min": 0,
+        "max": 1
+      }
+    ],
+    "groups": [
+      {
+        "key": "van-weight",
+        "priority": 1,
+        "hard": false,
+        "constraints": [
+          {
+            "linear": {
+              "terms": [
+                {
+                  "var": "soup",
+                  "coeff": 12
+                },
+                {
+                  "var": "salad",
+                  "coeff": 7
+                },
+                {
+                  "var": "bread",
+                  "coeff": 11
+                },
+                {
+                  "var": "cake",
+                  "coeff": 8
+                },
+                {
+                  "var": "fruit",
+                  "coeff": 9
+                }
+              ],
+              "op": "<=",
+              "rhs": 26
+            }
+          }
+        ]
+      }
+    ],
+    "objectives": [
+      {
+        "name": "value",
+        "sense": "maximize",
+        "terms": [
+          {
+            "var": "soup",
+            "coeff": 24
+          },
+          {
+            "var": "salad",
+            "coeff": 13
+          },
+          {
+            "var": "bread",
+            "coeff": 23
+          },
+          {
+            "var": "cake",
+            "coeff": 15
+          },
+          {
+            "var": "fruit",
+            "coeff": 16
+          }
+        ]
+      }
+    ]
+  },
+  "expect": {
+    "status": "OPTIMAL",
+    "scores": [51]
+  }
+}

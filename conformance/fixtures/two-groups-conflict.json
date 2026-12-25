@@ -1,0 +1,98 @@
+{
+  "name": "two-groups-conflict",
+  "description": "The staff limit and the minimum of servers cannot both hold. The bar rule is not part of the conflict.",
+  "spec": {
+    "version": 1,
+    "variables": [
+      {
+        "name": "servers",
+        "min": 0,
+        "max": 20
+      },
+      {
+        "name": "bartenders",
+        "min": 0,
+        "max": 5
+      }
+    ],
+    "groups": [
+      {
+        "key": "staff-limit",
+        "priority": 3,
+        "hard": false,
+        "constraints": [
+          {
+            "linear": {
+              "terms": [
+                {
+                  "var": "servers",
+                  "coeff": 1
+                }
+              ],
+              "op": "<=",
+              "rhs": 6
+            }
+          }
+        ]
+      },
+      {
+        "key": "min-servers",
+        "priority": 7,
+        "hard": false,
+        "constraints": [
+          {
+            "linear": {
+              "terms": [
+                {
+                  "var": "servers",
+                  "coeff": 1
+                }
+              ],
+              "op": ">=",
+              "rhs": 8
+            }
+          }
+        ]
+      },
+      {
+        "key": "bar",
+        "priority": 1,
+        "hard": false,
+        "constraints": [
+          {
+            "linear": {
+              "terms": [
+                {
+                  "var": "bartenders",
+                  "coeff": 1
+                }
+              ],
+              "op": ">=",
+              "rhs": 1
+            }
+          }
+        ]
+      }
+    ],
+    "objectives": [
+      {
+        "name": "cost",
+        "sense": "minimize",
+        "terms": [
+          {
+            "var": "servers",
+            "coeff": 120
+          },
+          {
+            "var": "bartenders",
+            "coeff": 150
+          }
+        ]
+      }
+    ]
+  },
+  "expect": {
+    "status": "INFEASIBLE",
+    "conflicts": [["min-servers", "staff-limit"]]
+  }
+}

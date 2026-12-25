@@ -1,0 +1,98 @@
+{
+  "name": "infeasible-hard-and-soft",
+  "description": "A soft group cannot hold with a hard group. The conflict set names the soft group only, because a hard group has no literal.",
+  "spec": {
+    "version": 1,
+    "variables": [
+      {
+        "name": "guests",
+        "min": 0,
+        "max": 100
+      },
+      {
+        "name": "vans",
+        "min": 0,
+        "max": 4
+      }
+    ],
+    "groups": [
+      {
+        "key": "room-size",
+        "priority": 9,
+        "hard": true,
+        "constraints": [
+          {
+            "linear": {
+              "terms": [
+                {
+                  "var": "guests",
+                  "coeff": 1
+                }
+              ],
+              "op": "<=",
+              "rhs": 50
+            }
+          }
+        ]
+      },
+      {
+        "key": "big-party",
+        "priority": 2,
+        "hard": false,
+        "constraints": [
+          {
+            "linear": {
+              "terms": [
+                {
+                  "var": "guests",
+                  "coeff": 1
+                }
+              ],
+              "op": ">=",
+              "rhs": 60
+            }
+          }
+        ]
+      },
+      {
+        "key": "van-per-30",
+        "priority": 4,
+        "hard": false,
+        "constraints": [
+          {
+            "linear": {
+              "terms": [
+                {
+                  "var": "vans",
+                  "coeff": 30
+                },
+                {
+                  "var": "guests",
+                  "coeff": -1
+                }
+              ],
+              "op": ">=",
+              "rhs": 0
+            }
+          }
+        ]
+      }
+    ],
+    "objectives": [
+      {
+        "name": "guests",
+        "sense": "maximize",
+        "terms": [
+          {
+            "var": "guests",
+            "coeff": 1
+          }
+        ]
+      }
+    ]
+  },
+  "expect": {
+    "status": "INFEASIBLE",
+    "conflicts": [["big-party"]]
+  }
+}

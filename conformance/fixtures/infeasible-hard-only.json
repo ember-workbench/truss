@@ -1,0 +1,83 @@
+{
+  "name": "infeasible-hard-only",
+  "description": "Two hard groups cannot both hold, so the conflict set has no group that Truss can relax. The menu rule is not part of the conflict.",
+  "spec": {
+    "version": 1,
+    "variables": [
+      {
+        "name": "guests",
+        "min": 0,
+        "max": 100
+      },
+      {
+        "name": "menu",
+        "min": 0,
+        "max": 3
+      }
+    ],
+    "groups": [
+      {
+        "key": "fire-limit",
+        "priority": 9,
+        "hard": true,
+        "constraints": [
+          {
+            "linear": {
+              "terms": [
+                {
+                  "var": "guests",
+                  "coeff": 1
+                }
+              ],
+              "op": "<=",
+              "rhs": 50
+            }
+          }
+        ]
+      },
+      {
+        "key": "booked",
+        "priority": 8,
+        "hard": true,
+        "constraints": [
+          {
+            "linear": {
+              "terms": [
+                {
+                  "var": "guests",
+                  "coeff": 1
+                }
+              ],
+              "op": ">=",
+              "rhs": 60
+            }
+          }
+        ]
+      },
+      {
+        "key": "menu-choice",
+        "priority": 1,
+        "hard": false,
+        "constraints": [
+          {
+            "linear": {
+              "terms": [
+                {
+                  "var": "menu",
+                  "coeff": 1
+                }
+              ],
+              "op": ">=",
+              "rhs": 1
+            }
+          }
+        ]
+      }
+    ],
+    "objectives": []
+  },
+  "expect": {
+    "status": "INFEASIBLE",
+    "conflicts": [[]]
+  }
+}

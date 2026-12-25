@@ -1,0 +1,103 @@
+{
+  "name": "distinct-tables",
+  "description": "Put four fake guest groups at four different tables. Group a is near the door (table 1 or 2). Stage 1: the lowest sum of table numbers for groups a and b, weighted.",
+  "spec": {
+    "version": 1,
+    "variables": [
+      {
+        "name": "a",
+        "min": 1,
+        "max": 4
+      },
+      {
+        "name": "b",
+        "min": 1,
+        "max": 4
+      },
+      {
+        "name": "c",
+        "min": 1,
+        "max": 4
+      },
+      {
+        "name": "d",
+        "min": 1,
+        "max": 4
+      }
+    ],
+    "groups": [
+      {
+        "key": "one-group-per-table",
+        "priority": 1,
+        "hard": false,
+        "constraints": [
+          {
+            "allDifferent": ["a", "b", "c", "d"]
+          }
+        ]
+      },
+      {
+        "key": "a-near-door",
+        "priority": 2,
+        "hard": false,
+        "constraints": [
+          {
+            "linear": {
+              "terms": [
+                {
+                  "var": "a",
+                  "coeff": 1
+                }
+              ],
+              "op": "<=",
+              "rhs": 2
+            }
+          }
+        ]
+      },
+      {
+        "key": "c-after-b",
+        "priority": 3,
+        "hard": false,
+        "constraints": [
+          {
+            "linear": {
+              "terms": [
+                {
+                  "var": "c",
+                  "coeff": 1
+                },
+                {
+                  "var": "b",
+                  "coeff": -1
+                }
+              ],
+              "op": ">=",
+              "rhs": 1
+            }
+          }
+        ]
+      }
+    ],
+    "objectives": [
+      {
+        "name": "front",
+        "sense": "minimize",
+        "terms": [
+          {
+            "var": "a",
+            "coeff": 1
+          },
+          {
+            "var": "b",
+            "coeff": 3
+          }
+        ]
+      }
+    ]
+  },
+  "expect": {
+    "status": "OPTIMAL",
+    "scores": [5]
+  }
+}

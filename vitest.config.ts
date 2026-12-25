@@ -16,6 +16,10 @@ export default defineConfig({
   plugins: [harnessedDecorators({ include: /\/packages\/[\w-]+\/.*\.ts$/ })],
   test: {
     // The spikes FW-2 to FW-4 (PRD WI-2 to WI-4) are in `spikes/`.
-    include: ['packages/*/tests/**/*.test.ts', 'spikes/*/tests/**/*.test.ts'],
+    include: [
+      'packages/*/tests/**/*.test.ts',
+      'spikes/*/tests/**/*.test.ts',
+      'conformance/tests/**/*.test.ts',
+    ],
   },
 })

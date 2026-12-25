@@ -1,0 +1,115 @@
+{
+  "name": "infeasible-tables",
+  "description": "Three fake guest groups need different tables, but two rules put them all at tables 1 and 2. The menu rule is not part of the conflict.",
+  "spec": {
+    "version": 1,
+    "variables": [
+      {
+        "name": "a",
+        "min": 1,
+        "max": 5
+      },
+      {
+        "name": "b",
+        "min": 1,
+        "max": 5
+      },
+      {
+        "name": "c",
+        "min": 1,
+        "max": 5
+      },
+      {
+        "name": "menu",
+        "min": 0,
+        "max": 3
+      }
+    ],
+    "groups": [
+      {
+        "key": "distinct",
+        "priority": 1,
+        "hard": false,
+        "constraints": [
+          {
+            "allDifferent": ["a", "b", "c"]
+          }
+        ]
+      },
+      {
+        "key": "a-b-front",
+        "priority": 2,
+        "hard": false,
+        "constraints": [
+          {
+            "linear": {
+              "terms": [
+                {
+                  "var": "a",
+                  "coeff": 1
+                }
+              ],
+              "op": "<=",
+              "rhs": 2
+            }
+          },
+          {
+            "linear": {
+              "terms": [
+                {
+                  "var": "b",
+                  "coeff": 1
+                }
+              ],
+              "op": "<=",
+              "rhs": 2
+            }
+          }
+        ]
+      },
+      {
+        "key": "c-front",
+        "priority": 3,
+        "hard": false,
+        "constraints": [
+          {
+            "linear": {
+              "terms": [
+                {
+                  "var": "c",
+                  "coeff": 1
+                }
+              ],
+              "op": "<=",
+              "rhs": 2
+            }
+          }
+        ]
+      },
+      {
+        "key": "menu-choice",
+        "priority": 4,
+        "hard": false,
+        "constraints": [
+          {
+            "linear": {
+              "terms": [
+                {
+                  "var": "menu",
+                  "coeff": 1
+                }
+              ],
+              "op": ">=",
+              "rhs": 1
+            }
+          }
+        ]
+      }
+    ],
+    "objectives": []
+  },
+  "expect": {
+    "status": "INFEASIBLE",
+    "conflicts": [["a-b-front", "c-front", "distinct"]]
+  }
+}

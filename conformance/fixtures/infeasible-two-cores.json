@@ -1,0 +1,133 @@
+{
+  "name": "infeasible-two-cores",
+  "description": "Two separate conflicts in one fake plan: (early, late) on the start time, and (small-room, big-party, room-fits) on the room size. An irreducible conflict set is one of these two sets.",
+  "spec": {
+    "version": 1,
+    "variables": [
+      {
+        "name": "start",
+        "min": 8,
+        "max": 22
+      },
+      {
+        "name": "room",
+        "min": 10,
+        "max": 100
+      },
+      {
+        "name": "party",
+        "min": 1,
+        "max": 100
+      }
+    ],
+    "groups": [
+      {
+        "key": "early",
+        "priority": 1,
+        "hard": false,
+        "constraints": [
+          {
+            "linear": {
+              "terms": [
+                {
+                  "var": "start",
+                  "coeff": 1
+                }
+              ],
+              "op": "<=",
+              "rhs": 10
+            }
+          }
+        ]
+      },
+      {
+        "key": "late",
+        "priority": 2,
+        "hard": false,
+        "constraints": [
+          {
+            "linear": {
+              "terms": [
+                {
+                  "var": "start",
+                  "coeff": 1
+                }
+              ],
+              "op": ">=",
+              "rhs": 18
+            }
+          }
+        ]
+      },
+      {
+        "key": "small-room",
+        "priority": 3,
+        "hard": false,
+        "constraints": [
+          {
+            "linear": {
+              "terms": [
+                {
+                  "var": "room",
+                  "coeff": 1
+                }
+              ],
+              "op": "<=",
+              "rhs": 30
+            }
+          }
+        ]
+      },
+      {
+        "key": "big-party",
+        "priority": 4,
+        "hard": false,
+        "constraints": [
+          {
+            "linear": {
+              "terms": [
+                {
+                  "var": "party",
+                  "coeff": 1
+                }
+              ],
+              "op": ">=",
+              "rhs": 60
+            }
+          }
+        ]
+      },
+      {
+        "key": "room-fits",
+        "priority": 5,
+        "hard": false,
+        "constraints": [
+          {
+            "linear": {
+              "terms": [
+                {
+                  "var": "room",
+                  "coeff": 1
+                },
+                {
+                  "var": "party",
+                  "coeff": -1
+                }
+              ],
+              "op": ">=",
+              "rhs": 0
+            }
+          }
+        ]
+      }
+    ],
+    "objectives": []
+  },
+  "expect": {
+    "status": "INFEASIBLE",
+    "conflicts": [
+      ["early", "late"],
+      ["big-party", "room-fits", "small-room"]
+    ]
+  }
+}

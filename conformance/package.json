@@ -1,0 +1,10 @@
+{
+  "name": "truss-conformance",
+  "private": true,
+  "description": "The conformance fixtures: specs with their expected results, for each Truss runtime.",
+  "license": "MIT",
+  "type": "module",
+  "devDependencies": {
+    "@truss-ts/spec": "workspace:*"
+  }
+}

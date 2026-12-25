@@ -1,0 +1,93 @@
+{
+  "name": "distinct-shelves",
+  "description": "A hard group with allDifferent, and variables below zero. Three fake crates go on different shelves, from the cellar (-2) to the first floor (1). Stage 1: the lowest sum. Stage 2: crate a as high as possible.",
+  "spec": {
+    "version": 1,
+    "variables": [
+      {
+        "name": "a",
+        "min": -2,
+        "max": 1
+      },
+      {
+        "name": "b",
+        "min": -2,
+        "max": 1
+      },
+      {
+        "name": "c",
+        "min": -2,
+        "max": 1
+      }
+    ],
+    "groups": [
+      {
+        "key": "one-crate-per-shelf",
+        "priority": 9,
+        "hard": true,
+        "constraints": [
+          {
+            "allDifferent": ["a", "b", "c"]
+          }
+        ]
+      },
+      {
+        "key": "a-above-b",
+        "priority": 2,
+        "hard": false,
+        "constraints": [
+          {
+            "linear": {
+              "terms": [
+                {
+                  "var": "a",
+                  "coeff": 1
+                },
+                {
+                  "var": "b",
+                  "coeff": -1
+                }
+              ],
+              "op": ">=",
+              "rhs": 1
+            }
+          }
+        ]
+      }
+    ],
+    "objectives": [
+      {
+        "name": "low",
+        "sense": "minimize",
+        "terms": [
+          {
+            "var": "a",
+            "coeff": 1
+          },
+          {
+            "var": "b",
+            "coeff": 1
+          },
+          {
+            "var": "c",
+            "coeff": 1
+          }
+        ]
+      },
+      {
+        "name": "a-high",
+        "sense": "maximize",
+        "terms": [
+          {
+            "var": "a",
+            "coeff": 1
+          }
+        ]
+      }
+    ]
+  },
+  "expect": {
+    "status": "OPTIMAL",
+    "scores": [-3, 0]
+  }
+}
