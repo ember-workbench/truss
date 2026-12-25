@@ -35,3 +35,7 @@ jobs:
           working-directory: ruby/truss
       - run: pnpm install --frozen-lockfile
       - run: pnpm gate
+        env:
+          # The names of the private reference app, one on each line. The gate gives them to its
+          # privacy step only, and that step never prints a name.
+          TRUSS_PRIVATE_NAMES: ${{ secrets.TRUSS_PRIVATE_NAMES }}

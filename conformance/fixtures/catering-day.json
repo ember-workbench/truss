@@ -1,0 +1,1062 @@
+{
+  "name": "catering-day",
+  "description": "A small catering plan: 3 fake events and 7 fake staff. Stage 1: the lowest cost. Stage 2: the fewest jobs for the busiest person. Stage 3: the best rating. examples/catering/ writes the spec.",
+  "spec": {
+    "version": 1,
+    "variables": [
+      {
+        "name": "lunch:ada:cook",
+        "min": 0,
+        "max": 1
+      },
+      {
+        "name": "lunch:ben:server",
+        "min": 0,
+        "max": 1
+      },
+      {
+        "name": "lunch:cleo:server",
+        "min": 0,
+        "max": 1
+      },
+      {
+        "name": "lunch:dan:server",
+        "min": 0,
+        "max": 1
+      },
+      {
+        "name": "lunch:dan:cook",
+        "min": 0,
+        "max": 1
+      },
+      {
+        "name": "lunch:eve:cook",
+        "min": 0,
+        "max": 1
+      },
+      {
+        "name": "lunch:finn:server",
+        "min": 0,
+        "max": 1
+      },
+      {
+        "name": "lunch:gia:server",
+        "min": 0,
+        "max": 1
+      },
+      {
+        "name": "party:ada:cook",
+        "min": 0,
+        "max": 1
+      },
+      {
+        "name": "party:ben:server",
+        "min": 0,
+        "max": 1
+      },
+      {
+        "name": "party:ben:bartender",
+        "min": 0,
+        "max": 1
+      },
+      {
+        "name": "party:cleo:server",
+        "min": 0,
+        "max": 1
+      },
+      {
+        "name": "party:dan:server",
+        "min": 0,
+        "max": 1
+      },
+      {
+        "name": "party:dan:cook",
+        "min": 0,
+        "max": 1
+      },
+      {
+        "name": "party:eve:cook",
+        "min": 0,
+        "max": 1
+      },
+      {
+        "name": "party:finn:server",
+        "min": 0,
+        "max": 1
+      },
+      {
+        "name": "party:gia:server",
+        "min": 0,
+        "max": 1
+      },
+      {
+        "name": "breakfast:ben:server",
+        "min": 0,
+        "max": 1
+      },
+      {
+        "name": "breakfast:cleo:server",
+        "min": 0,
+        "max": 1
+      },
+      {
+        "name": "breakfast:dan:server",
+        "min": 0,
+        "max": 1
+      },
+      {
+        "name": "breakfast:finn:server",
+        "min": 0,
+        "max": 1
+      },
+      {
+        "name": "breakfast:gia:server",
+        "min": 0,
+        "max": 1
+      },
+      {
+        "name": "busiest",
+        "min": 0,
+        "max": 3
+      }
+    ],
+    "groups": [
+      {
+        "key": "staff-each-event",
+        "label": "Each event has the staff that it needs",
+        "priority": 100,
+        "hard": true,
+        "constraints": [
+          {
+            "linear": {
+              "terms": [
+                {
+                  "var": "lunch:ben:server",
+                  "coeff": 1
+                },
+                {
+                  "var": "lunch:cleo:server",
+                  "coeff": 1
+                },
+                {
+                  "var": "lunch:dan:server",
+                  "coeff": 1
+                },
+                {
+                  "var": "lunch:finn:server",
+                  "coeff": 1
+                },
+                {
+                  "var": "lunch:gia:server",
+                  "coeff": 1
+                }
+              ],
+              "op": "==",
+              "rhs": 2
+            }
+          },
+          {
+            "linear": {
+              "terms": [
+                {
+                  "var": "lunch:ada:cook",
+                  "coeff": 1
+                },
+                {
+                  "var": "lunch:dan:cook",
+                  "coeff": 1
+                },
+                {
+                  "var": "lunch:eve:cook",
+                  "coeff": 1
+                }
+              ],
+              "op": "==",
+              "rhs": 1
+            }
+          },
+          {
+            "linear": {
+              "terms": [
+                {
+                  "var": "party:ben:server",
+                  "coeff": 1
+                },
+                {
+                  "var": "party:cleo:server",
+                  "coeff": 1
+                },
+                {
+                  "var": "party:dan:server",
+                  "coeff": 1
+                },
+                {
+                  "var": "party:finn:server",
+                  "coeff": 1
+                },
+                {
+                  "var": "party:gia:server",
+                  "coeff": 1
+                }
+              ],
+              "op": "==",
+              "rhs": 2
+            }
+          },
+          {
+            "linear": {
+              "terms": [
+                {
+                  "var": "party:ada:cook",
+                  "coeff": 1
+                },
+                {
+                  "var": "party:dan:cook",
+                  "coeff": 1
+                },
+                {
+                  "var": "party:eve:cook",
+                  "coeff": 1
+                }
+              ],
+              "op": "==",
+              "rhs": 1
+            }
+          },
+          {
+            "linear": {
+              "terms": [
+                {
+                  "var": "party:ben:bartender",
+                  "coeff": 1
+                }
+              ],
+              "op": "==",
+              "rhs": 1
+            }
+          },
+          {
+            "linear": {
+              "terms": [
+                {
+                  "var": "breakfast:ben:server",
+                  "coeff": 1
+                },
+                {
+                  "var": "breakfast:cleo:server",
+                  "coeff": 1
+                },
+                {
+                  "var": "breakfast:dan:server",
+                  "coeff": 1
+                },
+                {
+                  "var": "breakfast:finn:server",
+                  "coeff": 1
+                },
+                {
+                  "var": "breakfast:gia:server",
+                  "coeff": 1
+                }
+              ],
+              "op": "==",
+              "rhs": 1
+            }
+          }
+        ]
+      },
+      {
+        "key": "one-job-at-a-time",
+        "label": "A person has one job at a time",
+        "priority": 100,
+        "hard": true,
+        "constraints": [
+          {
+            "linear": {
+              "terms": [
+                {
+                  "var": "party:ben:server",
+                  "coeff": 1
+                },
+                {
+                  "var": "party:ben:bartender",
+                  "coeff": 1
+                }
+              ],
+              "op": "<=",
+              "rhs": 1
+            }
+          },
+          {
+            "linear": {
+              "terms": [
+                {
+                  "var": "lunch:dan:server",
+                  "coeff": 1
+                },
+                {
+                  "var": "lunch:dan:cook",
+                  "coeff": 1
+                }
+              ],
+              "op": "<=",
+              "rhs": 1
+            }
+          },
+          {
+            "linear": {
+              "terms": [
+                {
+                  "var": "party:dan:server",
+                  "coeff": 1
+                },
+                {
+                  "var": "party:dan:cook",
+                  "coeff": 1
+                }
+              ],
+              "op": "<=",
+              "rhs": 1
+            }
+          }
+        ]
+      },
+      {
+        "key": "busiest-person",
+        "label": "The busiest person has the most jobs",
+        "priority": 100,
+        "hard": true,
+        "constraints": [
+          {
+            "linear": {
+              "terms": [
+                {
+                  "var": "busiest",
+                  "coeff": 1
+                },
+                {
+                  "var": "lunch:ada:cook",
+                  "coeff": -1
+                },
+                {
+                  "var": "party:ada:cook",
+                  "coeff": -1
+                }
+              ],
+              "op": ">=",
+              "rhs": 0
+            }
+          },
+          {
+            "linear": {
+              "terms": [
+                {
+                  "var": "busiest",
+                  "coeff": 1
+                },
+                {
+                  "var": "lunch:ben:server",
+                  "coeff": -1
+                },
+                {
+                  "var": "party:ben:server",
+                  "coeff": -1
+                },
+                {
+                  "var": "party:ben:bartender",
+                  "coeff": -1
+                },
+                {
+                  "var": "breakfast:ben:server",
+                  "coeff": -1
+                }
+              ],
+              "op": ">=",
+              "rhs": 0
+            }
+          },
+          {
+            "linear": {
+              "terms": [
+                {
+                  "var": "busiest",
+                  "coeff": 1
+                },
+                {
+                  "var": "lunch:cleo:server",
+                  "coeff": -1
+                },
+                {
+                  "var": "party:cleo:server",
+                  "coeff": -1
+                },
+                {
+                  "var": "breakfast:cleo:server",
+                  "coeff": -1
+                }
+              ],
+              "op": ">=",
+              "rhs": 0
+            }
+          },
+          {
+            "linear": {
+              "terms": [
+                {
+                  "var": "busiest",
+                  "coeff": 1
+                },
+                {
+                  "var": "lunch:dan:server",
+                  "coeff": -1
+                },
+                {
+                  "var": "lunch:dan:cook",
+                  "coeff": -1
+                },
+                {
+                  "var": "party:dan:server",
+                  "coeff": -1
+                },
+                {
+                  "var": "party:dan:cook",
+                  "coeff": -1
+                },
+                {
+                  "var": "breakfast:dan:server",
+                  "coeff": -1
+                }
+              ],
+              "op": ">=",
+              "rhs": 0
+            }
+          },
+          {
+            "linear": {
+              "terms": [
+                {
+                  "var": "busiest",
+                  "coeff": 1
+                },
+                {
+                  "var": "lunch:eve:cook",
+                  "coeff": -1
+                },
+                {
+                  "var": "party:eve:cook",
+                  "coeff": -1
+                }
+              ],
+              "op": ">=",
+              "rhs": 0
+            }
+          },
+          {
+            "linear": {
+              "terms": [
+                {
+                  "var": "busiest",
+                  "coeff": 1
+                },
+                {
+                  "var": "lunch:finn:server",
+                  "coeff": -1
+                },
+                {
+                  "var": "party:finn:server",
+                  "coeff": -1
+                },
+                {
+                  "var": "breakfast:finn:server",
+                  "coeff": -1
+                }
+              ],
+              "op": ">=",
+              "rhs": 0
+            }
+          },
+          {
+            "linear": {
+              "terms": [
+                {
+                  "var": "busiest",
+                  "coeff": 1
+                },
+                {
+                  "var": "lunch:gia:server",
+                  "coeff": -1
+                },
+                {
+                  "var": "party:gia:server",
+                  "coeff": -1
+                },
+                {
+                  "var": "breakfast:gia:server",
+                  "coeff": -1
+                }
+              ],
+              "op": ">=",
+              "rhs": 0
+            }
+          }
+        ]
+      },
+      {
+        "key": "weekly-hours",
+        "label": "No person works more than their weekly hours",
+        "priority": 60,
+        "hard": false,
+        "constraints": [
+          {
+            "linear": {
+              "terms": [
+                {
+                  "var": "lunch:ada:cook",
+                  "coeff": 4
+                },
+                {
+                  "var": "party:ada:cook",
+                  "coeff": 6
+                }
+              ],
+              "op": "<=",
+              "rhs": 12
+            }
+          },
+          {
+            "linear": {
+              "terms": [
+                {
+                  "var": "lunch:ben:server",
+                  "coeff": 4
+                },
+                {
+                  "var": "party:ben:server",
+                  "coeff": 6
+                },
+                {
+                  "var": "party:ben:bartender",
+                  "coeff": 6
+                },
+                {
+                  "var": "breakfast:ben:server",
+                  "coeff": 3
+                }
+              ],
+              "op": "<=",
+              "rhs": 12
+            }
+          },
+          {
+            "linear": {
+              "terms": [
+                {
+                  "var": "lunch:cleo:server",
+                  "coeff": 4
+                },
+                {
+                  "var": "party:cleo:server",
+                  "coeff": 6
+                },
+                {
+                  "var": "breakfast:cleo:server",
+                  "coeff": 3
+                }
+              ],
+              "op": "<=",
+              "rhs": 12
+            }
+          },
+          {
+            "linear": {
+              "terms": [
+                {
+                  "var": "lunch:dan:server",
+                  "coeff": 4
+                },
+                {
+                  "var": "lunch:dan:cook",
+                  "coeff": 4
+                },
+                {
+                  "var": "party:dan:server",
+                  "coeff": 6
+                },
+                {
+                  "var": "party:dan:cook",
+                  "coeff": 6
+                },
+                {
+                  "var": "breakfast:dan:server",
+                  "coeff": 3
+                }
+              ],
+              "op": "<=",
+              "rhs": 12
+            }
+          },
+          {
+            "linear": {
+              "terms": [
+                {
+                  "var": "lunch:eve:cook",
+                  "coeff": 4
+                },
+                {
+                  "var": "party:eve:cook",
+                  "coeff": 6
+                }
+              ],
+              "op": "<=",
+              "rhs": 12
+            }
+          },
+          {
+            "linear": {
+              "terms": [
+                {
+                  "var": "lunch:finn:server",
+                  "coeff": 4
+                },
+                {
+                  "var": "party:finn:server",
+                  "coeff": 6
+                },
+                {
+                  "var": "breakfast:finn:server",
+                  "coeff": 3
+                }
+              ],
+              "op": "<=",
+              "rhs": 12
+            }
+          },
+          {
+            "linear": {
+              "terms": [
+                {
+                  "var": "lunch:gia:server",
+                  "coeff": 4
+                },
+                {
+                  "var": "party:gia:server",
+                  "coeff": 6
+                },
+                {
+                  "var": "breakfast:gia:server",
+                  "coeff": 3
+                }
+              ],
+              "op": "<=",
+              "rhs": 12
+            }
+          }
+        ]
+      },
+      {
+        "key": "rest",
+        "label": "Each person rests after a late event",
+        "priority": 40,
+        "hard": false,
+        "constraints": [
+          {
+            "linear": {
+              "terms": [
+                {
+                  "var": "party:ben:server",
+                  "coeff": 1
+                },
+                {
+                  "var": "party:ben:bartender",
+                  "coeff": 1
+                },
+                {
+                  "var": "breakfast:ben:server",
+                  "coeff": 1
+                }
+              ],
+              "op": "<=",
+              "rhs": 1
+            }
+          },
+          {
+            "linear": {
+              "terms": [
+                {
+                  "var": "party:cleo:server",
+                  "coeff": 1
+                },
+                {
+                  "var": "breakfast:cleo:server",
+                  "coeff": 1
+                }
+              ],
+              "op": "<=",
+              "rhs": 1
+            }
+          },
+          {
+            "linear": {
+              "terms": [
+                {
+                  "var": "party:dan:server",
+                  "coeff": 1
+                },
+                {
+                  "var": "party:dan:cook",
+                  "coeff": 1
+                },
+                {
+                  "var": "breakfast:dan:server",
+                  "coeff": 1
+                }
+              ],
+              "op": "<=",
+              "rhs": 1
+            }
+          },
+          {
+            "linear": {
+              "terms": [
+                {
+                  "var": "party:finn:server",
+                  "coeff": 1
+                },
+                {
+                  "var": "breakfast:finn:server",
+                  "coeff": 1
+                }
+              ],
+              "op": "<=",
+              "rhs": 1
+            }
+          },
+          {
+            "linear": {
+              "terms": [
+                {
+                  "var": "party:gia:server",
+                  "coeff": 1
+                },
+                {
+                  "var": "breakfast:gia:server",
+                  "coeff": 1
+                }
+              ],
+              "op": "<=",
+              "rhs": 1
+            }
+          }
+        ]
+      },
+      {
+        "key": "budget",
+        "label": "The cost stays in the budget",
+        "priority": 20,
+        "hard": false,
+        "constraints": [
+          {
+            "linear": {
+              "terms": [
+                {
+                  "var": "lunch:ada:cook",
+                  "coeff": 72
+                },
+                {
+                  "var": "lunch:ben:server",
+                  "coeff": 96
+                },
+                {
+                  "var": "lunch:cleo:server",
+                  "coeff": 72
+                },
+                {
+                  "var": "lunch:dan:server",
+                  "coeff": 96
+                },
+                {
+                  "var": "lunch:dan:cook",
+                  "coeff": 96
+                },
+                {
+                  "var": "lunch:eve:cook",
+                  "coeff": 72
+                },
+                {
+                  "var": "lunch:finn:server",
+                  "coeff": 96
+                },
+                {
+                  "var": "lunch:gia:server",
+                  "coeff": 72
+                },
+                {
+                  "var": "party:ada:cook",
+                  "coeff": 108
+                },
+                {
+                  "var": "party:ben:server",
+                  "coeff": 144
+                },
+                {
+                  "var": "party:ben:bartender",
+                  "coeff": 144
+                },
+                {
+                  "var": "party:cleo:server",
+                  "coeff": 108
+                },
+                {
+                  "var": "party:dan:server",
+                  "coeff": 144
+                },
+                {
+                  "var": "party:dan:cook",
+                  "coeff": 144
+                },
+                {
+                  "var": "party:eve:cook",
+                  "coeff": 108
+                },
+                {
+                  "var": "party:finn:server",
+                  "coeff": 144
+                },
+                {
+                  "var": "party:gia:server",
+                  "coeff": 108
+                },
+                {
+                  "var": "breakfast:ben:server",
+                  "coeff": 72
+                },
+                {
+                  "var": "breakfast:cleo:server",
+                  "coeff": 54
+                },
+                {
+                  "var": "breakfast:dan:server",
+                  "coeff": 72
+                },
+                {
+                  "var": "breakfast:finn:server",
+                  "coeff": 72
+                },
+                {
+                  "var": "breakfast:gia:server",
+                  "coeff": 54
+                }
+              ],
+              "op": "<=",
+              "rhs": 900
+            }
+          }
+        ]
+      }
+    ],
+    "objectives": [
+      {
+        "name": "cost",
+        "sense": "minimize",
+        "terms": [
+          {
+            "var": "lunch:ada:cook",
+            "coeff": 72
+          },
+          {
+            "var": "lunch:ben:server",
+            "coeff": 96
+          },
+          {
+            "var": "lunch:cleo:server",
+            "coeff": 72
+          },
+          {
+            "var": "lunch:dan:server",
+            "coeff": 96
+          },
+          {
+            "var": "lunch:dan:cook",
+            "coeff": 96
+          },
+          {
+            "var": "lunch:eve:cook",
+            "coeff": 72
+          },
+          {
+            "var": "lunch:finn:server",
+            "coeff": 96
+          },
+          {
+            "var": "lunch:gia:server",
+            "coeff": 72
+          },
+          {
+            "var": "party:ada:cook",
+            "coeff": 108
+          },
+          {
+            "var": "party:ben:server",
+            "coeff": 144
+          },
+          {
+            "var": "party:ben:bartender",
+            "coeff": 144
+          },
+          {
+            "var": "party:cleo:server",
+            "coeff": 108
+          },
+          {
+            "var": "party:dan:server",
+            "coeff": 144
+          },
+          {
+            "var": "party:dan:cook",
+            "coeff": 144
+          },
+          {
+            "var": "party:eve:cook",
+            "coeff": 108
+          },
+          {
+            "var": "party:finn:server",
+            "coeff": 144
+          },
+          {
+            "var": "party:gia:server",
+            "coeff": 108
+          },
+          {
+            "var": "breakfast:ben:server",
+            "coeff": 72
+          },
+          {
+            "var": "breakfast:cleo:server",
+            "coeff": 54
+          },
+          {
+            "var": "breakfast:dan:server",
+            "coeff": 72
+          },
+          {
+            "var": "breakfast:finn:server",
+            "coeff": 72
+          },
+          {
+            "var": "breakfast:gia:server",
+            "coeff": 54
+          }
+        ]
+      },
+      {
+        "name": "busiest",
+        "sense": "minimize",
+        "terms": [
+          {
+            "var": "busiest",
+            "coeff": 1
+          }
+        ]
+      },
+      {
+        "name": "rating",
+        "sense": "maximize",
+        "terms": [
+          {
+            "var": "lunch:ada:cook",
+            "coeff": 57
+          },
+          {
+            "var": "lunch:ben:server",
+            "coeff": 17
+          },
+          {
+            "var": "lunch:cleo:server",
+            "coeff": 50
+          },
+          {
+            "var": "lunch:dan:server",
+            "coeff": 57
+          },
+          {
+            "var": "lunch:dan:cook",
+            "coeff": 91
+          },
+          {
+            "var": "lunch:eve:cook",
+            "coeff": 52
+          },
+          {
+            "var": "lunch:finn:server",
+            "coeff": 65
+          },
+          {
+            "var": "lunch:gia:server",
+            "coeff": 57
+          },
+          {
+            "var": "party:ada:cook",
+            "coeff": 39
+          },
+          {
+            "var": "party:ben:server",
+            "coeff": 9
+          },
+          {
+            "var": "party:ben:bartender",
+            "coeff": 37
+          },
+          {
+            "var": "party:cleo:server",
+            "coeff": 41
+          },
+          {
+            "var": "party:dan:server",
+            "coeff": 26
+          },
+          {
+            "var": "party:dan:cook",
+            "coeff": 60
+          },
+          {
+            "var": "party:eve:cook",
+            "coeff": 46
+          },
+          {
+            "var": "party:finn:server",
+            "coeff": 50
+          },
+          {
+            "var": "party:gia:server",
+            "coeff": 69
+          },
+          {
+            "var": "breakfast:ben:server",
+            "coeff": 30
+          },
+          {
+            "var": "breakfast:cleo:server",
+            "coeff": 74
+          },
+          {
+            "var": "breakfast:dan:server",
+            "coeff": 37
+          },
+          {
+            "var": "breakfast:finn:server",
+            "coeff": 60
+          },
+          {
+            "var": "breakfast:gia:server",
+            "coeff": 60
+          }
+        ]
+      }
+    ]
+  },
+  "expect": {
+    "status": "OPTIMAL",
+    "scores": [756, 2, 417]
+  }
+}

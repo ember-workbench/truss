@@ -1,0 +1,132 @@
+{
+  "comment": "Fake data. Days are 0 to 6 and hours are 0 to 24.",
+  "budget": 900,
+  "restHours": 11,
+  "events": [
+    {
+      "key": "lunch",
+      "day": 0,
+      "start": 10,
+      "end": 14,
+      "needs": {
+        "server": 2,
+        "cook": 1
+      }
+    },
+    {
+      "key": "party",
+      "day": 0,
+      "start": 17,
+      "end": 23,
+      "needs": {
+        "server": 2,
+        "cook": 1,
+        "bartender": 1
+      }
+    },
+    {
+      "key": "breakfast",
+      "day": 1,
+      "start": 7,
+      "end": 10,
+      "needs": {
+        "server": 1
+      }
+    }
+  ],
+  "staff": [
+    {
+      "key": "ada",
+      "roles": {
+        "cook": 15
+      },
+      "rate": 18,
+      "maxHours": 12,
+      "wishes": {
+        "lunch": 42,
+        "party": 24,
+        "breakfast": 3
+      }
+    },
+    {
+      "key": "ben",
+      "roles": {
+        "server": 9,
+        "bartender": 37
+      },
+      "rate": 24,
+      "maxHours": 12,
+      "wishes": {
+        "lunch": 8,
+        "party": 0,
+        "breakfast": 21
+      }
+    },
+    {
+      "key": "cleo",
+      "roles": {
+        "server": 31
+      },
+      "rate": 18,
+      "maxHours": 12,
+      "wishes": {
+        "lunch": 19,
+        "party": 10,
+        "breakfast": 43
+      }
+    },
+    {
+      "key": "dan",
+      "roles": {
+        "server": 16,
+        "cook": 50
+      },
+      "rate": 24,
+      "maxHours": 12,
+      "wishes": {
+        "lunch": 41,
+        "party": 10,
+        "breakfast": 21
+      }
+    },
+    {
+      "key": "eve",
+      "roles": {
+        "cook": 14
+      },
+      "rate": 18,
+      "maxHours": 12,
+      "wishes": {
+        "lunch": 38,
+        "party": 32,
+        "breakfast": 20
+      }
+    },
+    {
+      "key": "finn",
+      "roles": {
+        "server": 21
+      },
+      "rate": 24,
+      "maxHours": 12,
+      "wishes": {
+        "lunch": 44,
+        "party": 29,
+        "breakfast": 39
+      }
+    },
+    {
+      "key": "gia",
+      "roles": {
+        "server": 43
+      },
+      "rate": 18,
+      "maxHours": 12,
+      "wishes": {
+        "lunch": 14,
+        "party": 26,
+        "breakfast": 17
+      }
+    }
+  ]
+}

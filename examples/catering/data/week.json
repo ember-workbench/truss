@@ -1,0 +1,892 @@
+{
+  "comment": "Fake data. Days are 0 to 6 and hours are 0 to 24.",
+  "budget": 10000,
+  "restHours": 11,
+  "events": [
+    {
+      "key": "mon-lunch",
+      "day": 0,
+      "start": 10,
+      "end": 15,
+      "needs": {
+        "server": 3,
+        "cook": 1
+      }
+    },
+    {
+      "key": "mon-gala",
+      "day": 0,
+      "start": 17,
+      "end": 23,
+      "needs": {
+        "server": 5,
+        "cook": 2,
+        "bartender": 2
+      }
+    },
+    {
+      "key": "tue-breakfast",
+      "day": 1,
+      "start": 6,
+      "end": 10,
+      "needs": {
+        "server": 2,
+        "cook": 1
+      }
+    },
+    {
+      "key": "tue-dinner",
+      "day": 1,
+      "start": 17,
+      "end": 22,
+      "needs": {
+        "server": 4,
+        "cook": 2,
+        "bartender": 1
+      }
+    },
+    {
+      "key": "wed-lunch",
+      "day": 2,
+      "start": 11,
+      "end": 15,
+      "needs": {
+        "server": 2,
+        "cook": 1
+      }
+    },
+    {
+      "key": "wed-reception",
+      "day": 2,
+      "start": 14,
+      "end": 20,
+      "needs": {
+        "server": 4,
+        "cook": 2,
+        "bartender": 1
+      }
+    },
+    {
+      "key": "thu-breakfast",
+      "day": 3,
+      "start": 7,
+      "end": 11,
+      "needs": {
+        "server": 3,
+        "cook": 1
+      }
+    },
+    {
+      "key": "thu-gala",
+      "day": 3,
+      "start": 17,
+      "end": 24,
+      "needs": {
+        "server": 6,
+        "cook": 3,
+        "bartender": 2
+      }
+    },
+    {
+      "key": "fri-lunch",
+      "day": 4,
+      "start": 10,
+      "end": 14,
+      "needs": {
+        "server": 3,
+        "cook": 2
+      }
+    },
+    {
+      "key": "fri-party",
+      "day": 4,
+      "start": 18,
+      "end": 24,
+      "needs": {
+        "server": 5,
+        "cook": 2,
+        "bartender": 2
+      }
+    },
+    {
+      "key": "sat-brunch",
+      "day": 5,
+      "start": 9,
+      "end": 14,
+      "needs": {
+        "server": 4,
+        "cook": 2
+      }
+    },
+    {
+      "key": "sat-wedding",
+      "day": 5,
+      "start": 13,
+      "end": 23,
+      "needs": {
+        "server": 7,
+        "cook": 3,
+        "bartender": 2
+      }
+    },
+    {
+      "key": "sun-brunch",
+      "day": 6,
+      "start": 9,
+      "end": 14,
+      "needs": {
+        "server": 3,
+        "cook": 2
+      }
+    },
+    {
+      "key": "sun-dinner",
+      "day": 6,
+      "start": 16,
+      "end": 21,
+      "needs": {
+        "server": 3,
+        "cook": 1,
+        "bartender": 1
+      }
+    }
+  ],
+  "staff": [
+    {
+      "key": "ada",
+      "roles": {
+        "cook": 44
+      },
+      "rate": 18,
+      "maxHours": 30,
+      "wishes": {
+        "mon-lunch": 9,
+        "mon-gala": 11,
+        "tue-breakfast": 5,
+        "tue-dinner": 15,
+        "wed-lunch": 0,
+        "wed-reception": 16,
+        "thu-breakfast": 1,
+        "thu-gala": 12,
+        "fri-lunch": 7,
+        "fri-party": 45,
+        "sat-brunch": 6,
+        "sat-wedding": 25,
+        "sun-brunch": 50,
+        "sun-dinner": 20
+      }
+    },
+    {
+      "key": "ben",
+      "roles": {
+        "server": 38,
+        "bartender": 19
+      },
+      "rate": 18,
+      "maxHours": 40,
+      "wishes": {
+        "mon-lunch": 42,
+        "mon-gala": 28,
+        "tue-breakfast": 29,
+        "tue-dinner": 14,
+        "wed-lunch": 50,
+        "wed-reception": 4,
+        "thu-breakfast": 23,
+        "thu-gala": 23,
+        "fri-lunch": 41,
+        "fri-party": 49,
+        "sat-brunch": 30,
+        "sat-wedding": 32,
+        "sun-brunch": 22,
+        "sun-dinner": 13
+      }
+    },
+    {
+      "key": "cleo",
+      "roles": {
+        "server": 42
+      },
+      "rate": 24,
+      "maxHours": 40,
+      "wishes": {
+        "mon-lunch": 22,
+        "mon-gala": 1,
+        "tue-breakfast": 0,
+        "tue-dinner": 17,
+        "wed-lunch": 8,
+        "wed-reception": 24,
+        "thu-breakfast": 13,
+        "thu-gala": 47,
+        "fri-lunch": 42,
+        "fri-party": 8,
+        "sat-brunch": 30,
+        "sat-wedding": 7,
+        "sun-brunch": 3,
+        "sun-dinner": 6
+      }
+    },
+    {
+      "key": "dan",
+      "roles": {
+        "server": 22,
+        "cook": 50
+      },
+      "rate": 24,
+      "maxHours": 40,
+      "wishes": {
+        "mon-lunch": 4,
+        "mon-gala": 24,
+        "tue-breakfast": 49,
+        "tue-dinner": 43,
+        "wed-lunch": 12,
+        "wed-reception": 26,
+        "thu-breakfast": 16,
+        "thu-gala": 45,
+        "fri-lunch": 41,
+        "fri-party": 18,
+        "sat-brunch": 15,
+        "sat-wedding": 0,
+        "sun-brunch": 4,
+        "sun-dinner": 25
+      }
+    },
+    {
+      "key": "eve",
+      "roles": {
+        "cook": 24
+      },
+      "rate": 24,
+      "maxHours": 30,
+      "daysOff": [1],
+      "wishes": {
+        "mon-lunch": 40,
+        "mon-gala": 22,
+        "tue-breakfast": 9,
+        "tue-dinner": 3,
+        "wed-lunch": 39,
+        "wed-reception": 23,
+        "thu-breakfast": 36,
+        "thu-gala": 27,
+        "fri-lunch": 37,
+        "fri-party": 19,
+        "sat-brunch": 38,
+        "sat-wedding": 8,
+        "sun-brunch": 32,
+        "sun-dinner": 34
+      }
+    },
+    {
+      "key": "finn",
+      "roles": {
+        "server": 11
+      },
+      "rate": 24,
+      "maxHours": 40,
+      "wishes": {
+        "mon-lunch": 47,
+        "mon-gala": 23,
+        "tue-breakfast": 25,
+        "tue-dinner": 7,
+        "wed-lunch": 28,
+        "wed-reception": 10,
+        "thu-breakfast": 46,
+        "thu-gala": 32,
+        "fri-lunch": 24,
+        "fri-party": 23,
+        "sat-brunch": 1,
+        "sat-wedding": 49,
+        "sun-brunch": 13,
+        "sun-dinner": 3
+      }
+    },
+    {
+      "key": "gia",
+      "roles": {
+        "server": 1
+      },
+      "rate": 18,
+      "maxHours": 40,
+      "wishes": {
+        "mon-lunch": 13,
+        "mon-gala": 6,
+        "tue-breakfast": 21,
+        "tue-dinner": 6,
+        "wed-lunch": 2,
+        "wed-reception": 12,
+        "thu-breakfast": 27,
+        "thu-gala": 21,
+        "fri-lunch": 11,
+        "fri-party": 7,
+        "sat-brunch": 13,
+        "sat-wedding": 8,
+        "sun-brunch": 11,
+        "sun-dinner": 12
+      }
+    },
+    {
+      "key": "hugo",
+      "roles": {
+        "server": 44,
+        "bartender": 21
+      },
+      "rate": 18,
+      "maxHours": 40,
+      "wishes": {
+        "mon-lunch": 7,
+        "mon-gala": 45,
+        "tue-breakfast": 4,
+        "tue-dinner": 48,
+        "wed-lunch": 18,
+        "wed-reception": 32,
+        "thu-breakfast": 13,
+        "thu-gala": 10,
+        "fri-lunch": 23,
+        "fri-party": 17,
+        "sat-brunch": 7,
+        "sat-wedding": 24,
+        "sun-brunch": 10,
+        "sun-dinner": 28
+      }
+    },
+    {
+      "key": "iris",
+      "roles": {
+        "cook": 33
+      },
+      "rate": 18,
+      "maxHours": 40,
+      "wishes": {
+        "mon-lunch": 30,
+        "mon-gala": 41,
+        "tue-breakfast": 24,
+        "tue-dinner": 18,
+        "wed-lunch": 33,
+        "wed-reception": 2,
+        "thu-breakfast": 44,
+        "thu-gala": 28,
+        "fri-lunch": 39,
+        "fri-party": 34,
+        "sat-brunch": 10,
+        "sat-wedding": 32,
+        "sun-brunch": 41,
+        "sun-dinner": 18
+      }
+    },
+    {
+      "key": "jack",
+      "roles": {
+        "server": 23
+      },
+      "rate": 18,
+      "maxHours": 30,
+      "daysOff": [0],
+      "wishes": {
+        "mon-lunch": 15,
+        "mon-gala": 5,
+        "tue-breakfast": 17,
+        "tue-dinner": 42,
+        "wed-lunch": 20,
+        "wed-reception": 48,
+        "thu-breakfast": 22,
+        "thu-gala": 37,
+        "fri-lunch": 13,
+        "fri-party": 49,
+        "sat-brunch": 50,
+        "sat-wedding": 33,
+        "sun-brunch": 20,
+        "sun-dinner": 10
+      }
+    },
+    {
+      "key": "kira",
+      "roles": {
+        "server": 33,
+        "bartender": 26,
+        "cook": 22
+      },
+      "rate": 18,
+      "maxHours": 30,
+      "wishes": {
+        "mon-lunch": 19,
+        "mon-gala": 25,
+        "tue-breakfast": 49,
+        "tue-dinner": 14,
+        "wed-lunch": 13,
+        "wed-reception": 20,
+        "thu-breakfast": 43,
+        "thu-gala": 6,
+        "fri-lunch": 13,
+        "fri-party": 15,
+        "sat-brunch": 24,
+        "sat-wedding": 9,
+        "sun-brunch": 2,
+        "sun-dinner": 7
+      }
+    },
+    {
+      "key": "leo",
+      "roles": {
+        "server": 6
+      },
+      "rate": 24,
+      "maxHours": 40,
+      "wishes": {
+        "mon-lunch": 21,
+        "mon-gala": 40,
+        "tue-breakfast": 13,
+        "tue-dinner": 27,
+        "wed-lunch": 49,
+        "wed-reception": 49,
+        "thu-breakfast": 47,
+        "thu-gala": 13,
+        "fri-lunch": 40,
+        "fri-party": 14,
+        "sat-brunch": 45,
+        "sat-wedding": 23,
+        "sun-brunch": 16,
+        "sun-dinner": 28
+      }
+    },
+    {
+      "key": "mia",
+      "roles": {
+        "cook": 46
+      },
+      "rate": 18,
+      "maxHours": 30,
+      "wishes": {
+        "mon-lunch": 2,
+        "mon-gala": 14,
+        "tue-breakfast": 46,
+        "tue-dinner": 0,
+        "wed-lunch": 29,
+        "wed-reception": 11,
+        "thu-breakfast": 35,
+        "thu-gala": 29,
+        "fri-lunch": 33,
+        "fri-party": 2,
+        "sat-brunch": 20,
+        "sat-wedding": 19,
+        "sun-brunch": 48,
+        "sun-dinner": 32
+      }
+    },
+    {
+      "key": "noah",
+      "roles": {
+        "server": 29,
+        "bartender": 19
+      },
+      "rate": 18,
+      "maxHours": 30,
+      "wishes": {
+        "mon-lunch": 10,
+        "mon-gala": 8,
+        "tue-breakfast": 45,
+        "tue-dinner": 35,
+        "wed-lunch": 32,
+        "wed-reception": 8,
+        "thu-breakfast": 20,
+        "thu-gala": 13,
+        "fri-lunch": 50,
+        "fri-party": 15,
+        "sat-brunch": 41,
+        "sat-wedding": 0,
+        "sun-brunch": 44,
+        "sun-dinner": 19
+      }
+    },
+    {
+      "key": "olga",
+      "roles": {
+        "server": 25
+      },
+      "rate": 18,
+      "maxHours": 30,
+      "daysOff": [4],
+      "wishes": {
+        "mon-lunch": 44,
+        "mon-gala": 15,
+        "tue-breakfast": 30,
+        "tue-dinner": 27,
+        "wed-lunch": 14,
+        "wed-reception": 19,
+        "thu-breakfast": 26,
+        "thu-gala": 43,
+        "fri-lunch": 22,
+        "fri-party": 7,
+        "sat-brunch": 35,
+        "sat-wedding": 47,
+        "sun-brunch": 46,
+        "sun-dinner": 34
+      }
+    },
+    {
+      "key": "pete",
+      "roles": {
+        "server": 37
+      },
+      "rate": 18,
+      "maxHours": 30,
+      "wishes": {
+        "mon-lunch": 19,
+        "mon-gala": 3,
+        "tue-breakfast": 24,
+        "tue-dinner": 19,
+        "wed-lunch": 37,
+        "wed-reception": 30,
+        "thu-breakfast": 38,
+        "thu-gala": 47,
+        "fri-lunch": 39,
+        "fri-party": 5,
+        "sat-brunch": 15,
+        "sat-wedding": 49,
+        "sun-brunch": 23,
+        "sun-dinner": 32
+      }
+    },
+    {
+      "key": "quin",
+      "roles": {
+        "cook": 3
+      },
+      "rate": 24,
+      "maxHours": 30,
+      "wishes": {
+        "mon-lunch": 30,
+        "mon-gala": 17,
+        "tue-breakfast": 4,
+        "tue-dinner": 0,
+        "wed-lunch": 14,
+        "wed-reception": 17,
+        "thu-breakfast": 39,
+        "thu-gala": 35,
+        "fri-lunch": 17,
+        "fri-party": 28,
+        "sat-brunch": 22,
+        "sat-wedding": 38,
+        "sun-brunch": 41,
+        "sun-dinner": 10
+      }
+    },
+    {
+      "key": "rosa",
+      "roles": {
+        "server": 14,
+        "cook": 7
+      },
+      "rate": 18,
+      "maxHours": 30,
+      "wishes": {
+        "mon-lunch": 48,
+        "mon-gala": 48,
+        "tue-breakfast": 50,
+        "tue-dinner": 44,
+        "wed-lunch": 41,
+        "wed-reception": 0,
+        "thu-breakfast": 22,
+        "thu-gala": 16,
+        "fri-lunch": 19,
+        "fri-party": 9,
+        "sat-brunch": 48,
+        "sat-wedding": 28,
+        "sun-brunch": 47,
+        "sun-dinner": 10
+      }
+    },
+    {
+      "key": "sam",
+      "roles": {
+        "server": 5
+      },
+      "rate": 18,
+      "maxHours": 30,
+      "wishes": {
+        "mon-lunch": 21,
+        "mon-gala": 46,
+        "tue-breakfast": 3,
+        "tue-dinner": 24,
+        "wed-lunch": 16,
+        "wed-reception": 46,
+        "thu-breakfast": 15,
+        "thu-gala": 7,
+        "fri-lunch": 14,
+        "fri-party": 13,
+        "sat-brunch": 15,
+        "sat-wedding": 25,
+        "sun-brunch": 20,
+        "sun-dinner": 21
+      }
+    },
+    {
+      "key": "tess",
+      "roles": {
+        "server": 47,
+        "bartender": 30
+      },
+      "rate": 24,
+      "maxHours": 40,
+      "daysOff": [6],
+      "wishes": {
+        "mon-lunch": 27,
+        "mon-gala": 12,
+        "tue-breakfast": 12,
+        "tue-dinner": 26,
+        "wed-lunch": 12,
+        "wed-reception": 7,
+        "thu-breakfast": 23,
+        "thu-gala": 39,
+        "fri-lunch": 43,
+        "fri-party": 12,
+        "sat-brunch": 50,
+        "sat-wedding": 38,
+        "sun-brunch": 27,
+        "sun-dinner": 48
+      }
+    },
+    {
+      "key": "uma",
+      "roles": {
+        "cook": 35
+      },
+      "rate": 18,
+      "maxHours": 40,
+      "wishes": {
+        "mon-lunch": 26,
+        "mon-gala": 5,
+        "tue-breakfast": 9,
+        "tue-dinner": 25,
+        "wed-lunch": 27,
+        "wed-reception": 43,
+        "thu-breakfast": 1,
+        "thu-gala": 18,
+        "fri-lunch": 30,
+        "fri-party": 32,
+        "sat-brunch": 26,
+        "sat-wedding": 20,
+        "sun-brunch": 30,
+        "sun-dinner": 39
+      }
+    },
+    {
+      "key": "vic",
+      "roles": {
+        "server": 1
+      },
+      "rate": 24,
+      "maxHours": 30,
+      "wishes": {
+        "mon-lunch": 3,
+        "mon-gala": 6,
+        "tue-breakfast": 12,
+        "tue-dinner": 39,
+        "wed-lunch": 38,
+        "wed-reception": 19,
+        "thu-breakfast": 47,
+        "thu-gala": 48,
+        "fri-lunch": 6,
+        "fri-party": 13,
+        "sat-brunch": 36,
+        "sat-wedding": 23,
+        "sun-brunch": 22,
+        "sun-dinner": 2
+      }
+    },
+    {
+      "key": "wren",
+      "roles": {
+        "server": 29,
+        "bartender": 43
+      },
+      "rate": 18,
+      "maxHours": 40,
+      "wishes": {
+        "mon-lunch": 41,
+        "mon-gala": 24,
+        "tue-breakfast": 45,
+        "tue-dinner": 29,
+        "wed-lunch": 12,
+        "wed-reception": 18,
+        "thu-breakfast": 42,
+        "thu-gala": 11,
+        "fri-lunch": 41,
+        "fri-party": 36,
+        "sat-brunch": 48,
+        "sat-wedding": 16,
+        "sun-brunch": 30,
+        "sun-dinner": 42
+      }
+    },
+    {
+      "key": "xena",
+      "roles": {
+        "server": 21
+      },
+      "rate": 18,
+      "maxHours": 40,
+      "wishes": {
+        "mon-lunch": 41,
+        "mon-gala": 17,
+        "tue-breakfast": 2,
+        "tue-dinner": 21,
+        "wed-lunch": 29,
+        "wed-reception": 36,
+        "thu-breakfast": 45,
+        "thu-gala": 46,
+        "fri-lunch": 16,
+        "fri-party": 27,
+        "sat-brunch": 8,
+        "sat-wedding": 28,
+        "sun-brunch": 2,
+        "sun-dinner": 35
+      }
+    },
+    {
+      "key": "yuri",
+      "roles": {
+        "cook": 37
+      },
+      "rate": 18,
+      "maxHours": 30,
+      "daysOff": [2],
+      "wishes": {
+        "mon-lunch": 33,
+        "mon-gala": 38,
+        "tue-breakfast": 46,
+        "tue-dinner": 40,
+        "wed-lunch": 25,
+        "wed-reception": 39,
+        "thu-breakfast": 48,
+        "thu-gala": 37,
+        "fri-lunch": 2,
+        "fri-party": 34,
+        "sat-brunch": 28,
+        "sat-wedding": 14,
+        "sun-brunch": 11,
+        "sun-dinner": 42
+      }
+    },
+    {
+      "key": "zoe",
+      "roles": {
+        "server": 27,
+        "bartender": 41
+      },
+      "rate": 24,
+      "maxHours": 30,
+      "wishes": {
+        "mon-lunch": 16,
+        "mon-gala": 28,
+        "tue-breakfast": 37,
+        "tue-dinner": 41,
+        "wed-lunch": 45,
+        "wed-reception": 40,
+        "thu-breakfast": 42,
+        "thu-gala": 11,
+        "fri-lunch": 22,
+        "fri-party": 6,
+        "sat-brunch": 32,
+        "sat-wedding": 14,
+        "sun-brunch": 36,
+        "sun-dinner": 23
+      }
+    },
+    {
+      "key": "abel",
+      "roles": {
+        "server": 12
+      },
+      "rate": 24,
+      "maxHours": 40,
+      "wishes": {
+        "mon-lunch": 32,
+        "mon-gala": 46,
+        "tue-breakfast": 27,
+        "tue-dinner": 49,
+        "wed-lunch": 38,
+        "wed-reception": 0,
+        "thu-breakfast": 22,
+        "thu-gala": 33,
+        "fri-lunch": 6,
+        "fri-party": 36,
+        "sat-brunch": 18,
+        "sat-wedding": 27,
+        "sun-brunch": 28,
+        "sun-dinner": 37
+      }
+    },
+    {
+      "key": "bree",
+      "roles": {
+        "server": 39
+      },
+      "rate": 24,
+      "maxHours": 30,
+      "wishes": {
+        "mon-lunch": 50,
+        "mon-gala": 46,
+        "tue-breakfast": 7,
+        "tue-dinner": 21,
+        "wed-lunch": 16,
+        "wed-reception": 39,
+        "thu-breakfast": 29,
+        "thu-gala": 11,
+        "fri-lunch": 14,
+        "fri-party": 40,
+        "sat-brunch": 30,
+        "sat-wedding": 8,
+        "sun-brunch": 40,
+        "sun-dinner": 48
+      }
+    },
+    {
+      "key": "cody",
+      "roles": {
+        "cook": 3
+      },
+      "rate": 18,
+      "maxHours": 30,
+      "wishes": {
+        "mon-lunch": 39,
+        "mon-gala": 12,
+        "tue-breakfast": 17,
+        "tue-dinner": 33,
+        "wed-lunch": 10,
+        "wed-reception": 28,
+        "thu-breakfast": 41,
+        "thu-gala": 11,
+        "fri-lunch": 5,
+        "fri-party": 17,
+        "sat-brunch": 5,
+        "sat-wedding": 42,
+        "sun-brunch": 22,
+        "sun-dinner": 14
+      }
+    },
+    {
+      "key": "dora",
+      "roles": {
+        "server": 24
+      },
+      "rate": 18,
+      "maxHours": 40,
+      "daysOff": [1],
+      "wishes": {
+        "mon-lunch": 10,
+        "mon-gala": 8,
+        "tue-breakfast": 48,
+        "tue-dinner": 19,
+        "wed-lunch": 12,
+        "wed-reception": 25,
+        "thu-breakfast": 13,
+        "thu-gala": 16,
+        "fri-lunch": 4,
+        "fri-party": 24,
+        "sat-brunch": 27,
+        "sat-wedding": 50,
+        "sun-brunch": 4,
+        "sun-dinner": 3
+      }
+    }
+  ]
+}

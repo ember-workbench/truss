@@ -3,10 +3,10 @@ import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { STEPS, stepsFrom } from './gate.mjs'
 
-test('the gate runs each check of CI, format first and the site build last', () => {
+test('the gate runs each check of CI, the privacy check first and the site build last', () => {
   assert.deepEqual(
     STEPS.map(([name]) => name),
-    ['format', 'build', 'lint', 'typecheck', 'unit', 'ruby', 'guide', 'site'],
+    ['privacy', 'format', 'build', 'lint', 'typecheck', 'unit', 'ruby', 'guide', 'site'],
   )
 })
 
