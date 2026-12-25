@@ -1,6 +1,8 @@
 packages:
   - 'packages/*'
   - 'docs-app'
+  # The feasibility spikes FW-2 to FW-4 (PRD WI-2 to WI-4). They are private and not published.
+  - 'spikes/*'
 
 allowBuilds:
   core-js: false

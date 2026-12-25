@@ -1,0 +1,101 @@
+{
+  "runtime": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.112 Safari/537.36",
+  "rows": [
+    {
+      "fixture": "catering-staff",
+      "port": "or-tools-wasm",
+      "status": "OPTIMAL",
+      "scores": [48, 2],
+      "runsMs": [13, 9.2, 9, 17.5, 13.1],
+      "medianMs": 13
+    },
+    {
+      "fixture": "catering-staff",
+      "port": "cpsat-js",
+      "status": "OPTIMAL",
+      "scores": [48, 2],
+      "runsMs": [11.8, 6.7, 6.5, 6, 6.1],
+      "medianMs": 6.5
+    },
+    {
+      "fixture": "distinct-tables",
+      "port": "or-tools-wasm",
+      "status": "OPTIMAL",
+      "scores": [5],
+      "runsMs": [6.7, 3.2, 3.7, 3.6, 3.3],
+      "medianMs": 3.6
+    },
+    {
+      "fixture": "distinct-tables",
+      "port": "cpsat-js",
+      "status": "OPTIMAL",
+      "scores": [5],
+      "runsMs": [2.3, 2.2, 2, 1.9, 2.3],
+      "medianMs": 2.2
+    },
+    {
+      "fixture": "infeasible-budget",
+      "port": "or-tools-wasm",
+      "status": "INFEASIBLE",
+      "scores": [],
+      "runsMs": [4.8, 1.3, 3.6, 1.5, 1.8],
+      "medianMs": 1.8
+    },
+    {
+      "fixture": "infeasible-budget",
+      "port": "cpsat-js",
+      "status": "INFEASIBLE",
+      "scores": [],
+      "runsMs": [1, 1, 0.8, 1.5, 1.5],
+      "medianMs": 1
+    },
+    {
+      "fixture": "infeasible-tables",
+      "port": "or-tools-wasm",
+      "status": "INFEASIBLE",
+      "scores": [],
+      "runsMs": [3.3, 2.1, 2.2, 1.9, 3.3],
+      "medianMs": 2.2
+    },
+    {
+      "fixture": "infeasible-tables",
+      "port": "cpsat-js",
+      "status": "INFEASIBLE",
+      "scores": [],
+      "runsMs": [2, 1.7, 1.8, 2.1, 3.8],
+      "medianMs": 2
+    },
+    {
+      "fixture": "infeasible-two-cores",
+      "port": "or-tools-wasm",
+      "status": "INFEASIBLE",
+      "scores": [],
+      "runsMs": [1.3, 1.2, 1.5, 1.2, 1.2],
+      "medianMs": 1.2
+    },
+    {
+      "fixture": "infeasible-two-cores",
+      "port": "cpsat-js",
+      "status": "INFEASIBLE",
+      "scores": [],
+      "runsMs": [0.9, 0.8, 1.1, 1, 0.9],
+      "medianMs": 0.9
+    },
+    {
+      "fixture": "knapsack",
+      "port": "or-tools-wasm",
+      "status": "OPTIMAL",
+      "scores": [51],
+      "runsMs": [6.4, 3.6, 2.4, 2.7, 2.8],
+      "medianMs": 2.8
+    },
+    {
+      "fixture": "knapsack",
+      "port": "cpsat-js",
+      "status": "OPTIMAL",
+      "scores": [51],
+      "runsMs": [3.7, 2.2, 2.9, 2, 2.7],
+      "medianMs": 2.7
+    }
+  ]
+}

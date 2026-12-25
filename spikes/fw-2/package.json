@@ -1,0 +1,12 @@
+{
+  "name": "@truss-spikes/fw-2",
+  "private": true,
+  "description": "Spike FW-2 (PRD WI-2): do or-tools-wasm and cpsat-js solve the same CpModelProto?",
+  "license": "MIT",
+  "type": "module",
+  "dependencies": {
+    "@bufbuild/protobuf": "^2.17.0",
+    "cpsat-js": "1.6.0",
+    "or-tools-wasm": "2.2.1"
+  }
+}

@@ -26,3 +26,5 @@ scripts/workbench-footer/
 docs/site/workbench-footer.css
 docs-app/app/components/workbench-footer.gts
 docs-app/app/styles/workbench-footer.css
+# The gems that `bundle install` writes for spike FW-1 (git-ignored).
+spikes/fw-1/vendor/

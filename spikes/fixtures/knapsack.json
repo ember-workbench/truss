@@ -1,0 +1,43 @@
+{
+  "name": "knapsack",
+  "description": "Pick fake menu items for a van with a weight limit. Stage 1: the most value.",
+  "vars": [
+    { "name": "soup", "min": 0, "max": 1 },
+    { "name": "salad", "min": 0, "max": 1 },
+    { "name": "bread", "min": 0, "max": 1 },
+    { "name": "cake", "min": 0, "max": 1 },
+    { "name": "fruit", "min": 0, "max": 1 }
+  ],
+  "groups": ["van-weight"],
+  "constraints": [
+    {
+      "group": "van-weight",
+      "linear": {
+        "terms": [
+          ["soup", 12],
+          ["salad", 7],
+          ["bread", 11],
+          ["cake", 8],
+          ["fruit", 9]
+        ],
+        "op": "<=",
+        "rhs": 26
+      }
+    }
+  ],
+  "objectives": [
+    {
+      "name": "value",
+      "sense": "maximize",
+      "terms": [
+        ["soup", 24],
+        ["salad", 13],
+        ["bread", 23],
+        ["cake", 15],
+        ["fruit", 16]
+      ]
+    }
+  ],
+  "hint": { "soup": 1, "salad": 1 },
+  "expect": { "status": "OPTIMAL", "scores": [51] }
+}

@@ -1,0 +1,12 @@
+{
+  "name": "@truss-spikes/fw-3",
+  "private": true,
+  "description": "Spike FW-3 (PRD WI-3): does one expression AST round-trip Benchdog, CEL and JDM rules with no loss?",
+  "license": "MIT",
+  "type": "module",
+  "dependencies": {
+    "@benchdog-ts/core": "0.9.0",
+    "@gorules/zen-engine": "2.1.12",
+    "@marcbachmann/cel-js": "8.0.0"
+  }
+}

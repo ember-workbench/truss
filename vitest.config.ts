@@ -15,6 +15,7 @@ export default defineConfig({
   // TC39 decorators and `accessor` fields (the Harnessed harnesses).
   plugins: [harnessedDecorators({ include: /\/packages\/[\w-]+\/.*\.ts$/ })],
   test: {
-    include: ['packages/*/tests/**/*.test.ts'],
+    // The spikes FW-2 to FW-4 (PRD WI-2 to WI-4) are in `spikes/`.
+    include: ['packages/*/tests/**/*.test.ts', 'spikes/*/tests/**/*.test.ts'],
   },
 })
