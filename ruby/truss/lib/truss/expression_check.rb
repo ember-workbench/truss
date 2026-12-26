@@ -33,7 +33,8 @@ module Truss
       fail_at(at, "must give #{NAMES.fetch(wanted)}, not #{NAMES.fetch(type)}")
     end
 
-    # The type of an expression, or nil when an error hides it.
+    # The type of an expression, or nil when an error hides it. The recursion of `in` and `cond` is
+    # here and not in a helper, because each helper lowers the depth that the stack permits.
     def type_of(expr, at)
       case expr["kind"]
       when "lit" then literal_type(expr["value"])
@@ -47,37 +48,31 @@ module Truss
       when "arith"
         %w[left right].each { |side| expect(expr[side], "#{at}/#{side}", "number") }
         "number"
-      when "in" then membership_type(expr, at)
-      when "cond" then condition_type(expr, at)
+      when "in"
+        type = type_of(expr["item"], "#{at}/item")
+        expr["list"].each_with_index { |item, i| expect(item, "#{at}/list/#{i}", type) }
+        "boolean"
+      when "cond"
+        expect(expr["test"], "#{at}/test", "boolean")
+        type = type_of(expr["then"], "#{at}/then")
+        expect(expr["else"], "#{at}/else", type)
+        type
       when "cmp" then comparison_type(expr, at)
       end
     end
 
-    def membership_type(expr, at)
-      type = type_of(expr["item"], "#{at}/item")
-      expr["list"].each_with_index { |item, i| expect(item, "#{at}/list/#{i}", type) }
-      "boolean"
-    end
-
-    def condition_type(expr, at)
-      expect(expr["test"], "#{at}/test", "boolean")
-      type = type_of(expr["then"], "#{at}/then")
-      expect(expr["else"], "#{at}/else", type)
-      type
-    end
-
     def comparison_type(expr, at)
+      left = type_of(expr["left"], "#{at}/left")
       if %w[== !=].include?(expr["op"])
-        expect(expr["right"], "#{at}/right", type_of(expr["left"], "#{at}/left"))
+        expect(expr["right"], "#{at}/right", left)
       else
-        check_order(expr, at)
+        check_order({ "left" => left, "right" => type_of(expr["right"], "#{at}/right") }, at)
       end
       "boolean"
     end
 
-    # Only numbers have an order.
-    def check_order(expr, at)
-      types = %w[left right].to_h { |side| [side, type_of(expr[side], "#{at}/#{side}")] }
+    # Only numbers have an order. `types` has the type of each side.
+    def check_order(types, at)
       if types.value?("string")
         fail_at(at, 'compares the order of strings, which is out of spec v1. Use ==, != or "in"')
       else
