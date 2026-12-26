@@ -186,6 +186,38 @@ describe('compile', () => {
     )
   })
 
+  it('gives an explain solve the hint, and no lock for the scores', () => {
+    const spec = small({
+      groups: [{ key: 'g', hard: false, priority: 1, constraints: [atMost('x', 1)] }],
+      objectives: [{ name: 'low', sense: 'minimize', terms: [{ var: 'x', coeff: 1 }] }],
+    })
+    const { proto } = compile(spec, { explain: true, scores: [4], hint: { x: 2 } })
+    expect(proto.solutionHint).toEqual({ vars: [0], values: [2n] })
+    expect(proto.constraints).toHaveLength(1)
+  })
+
+  it('writes each operator as a domain inside the limits of CP-SAT', () => {
+    const limit = 2n ** 62n
+    const domains = (['<=', '>=', '=='] as const).map(op => {
+      const constraints = [{ linear: { terms: [{ var: 'x', coeff: 1 }], op, rhs: 4 } }]
+      const spec = small({ groups: [{ key: 'g', hard: true, priority: 0, constraints }] })
+      return compile(spec).proto.constraints[0]!.linear!.domain
+    })
+    expect(domains).toEqual([
+      [-limit, 4n],
+      [4n, limit],
+      [4n, 4n],
+    ])
+  })
+
+  it('has no objective for a spec with no stage, and after the last stage', () => {
+    expect(compile(small()).proto.objective).toBeUndefined()
+    const spec = small({
+      objectives: [{ name: 'low', sense: 'minimize', terms: [{ var: 'x', coeff: 1 }] }],
+    })
+    expect(compile(spec, { scores: [1] }).proto.objective).toBeUndefined()
+  })
+
   it('adds the coefficients of a variable that a sum has two times', () => {
     const terms = [
       { var: 'x', coeff: 2 },
