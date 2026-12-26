@@ -1,7 +1,7 @@
 // The two WASM solvers behind the one Solver interface, and `solve` on the default one (PRD WI-12).
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import type { Spec } from '@truss-ts/spec'
 import { compile, encode } from '@truss-ts/compile'
 import { orToolsWasm, solve, SolveState } from '@truss-ts/solve-wasm'
@@ -108,6 +108,21 @@ describe('cpsat-js', () => {
     const result = cpsatJs().solve(model, { threads: 1, signal })
     controller.abort()
     await expect(result).rejects.toBe(signal.reason)
+  }, 30_000)
+
+  it('loads the WASM file again after a load that failed', async () => {
+    // A new copy of the module has no WASM instance yet.
+    vi.resetModules()
+    const { cpsatJs } = await import('@truss-ts/solve-wasm/cpsat-js')
+    const { CpSolver } = await import('cpsat-js/portable')
+    const create = vi.spyOn(CpSolver, 'create')
+    create.mockRejectedValueOnce(new Error('the WASM file did not load'))
+    const run = () => cpsatJs().solve(model, { threads: 1 })
+    await expect(run()).rejects.toThrow('the WASM file did not load')
+    expect((await run()).status).toBe('OPTIMAL')
+    expect((await run()).status).toBe('OPTIMAL')
+    expect(create).toHaveBeenCalledTimes(2)
+    create.mockRestore()
   }, 30_000)
 })
 

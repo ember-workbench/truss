@@ -19,7 +19,11 @@ export const cpsatJs = (): Solver => ({
       import('cpsat-js/portable'),
       import('cpsat-js/proto'),
     ])
-    instance ??= port.CpSolver.create()
+    instance ??= port.CpSolver.create().catch((error: unknown) => {
+      // The next solve loads the WASM file again.
+      instance = undefined
+      throw error
+    })
     // The port takes a model object and reads only its proto.
     const proto = fromBinary(CpModelProtoSchema, model)
     const solver = await instance
