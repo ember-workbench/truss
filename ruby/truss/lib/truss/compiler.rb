@@ -21,6 +21,9 @@ module Truss
     # With `explain`, the group literals are assumptions and the model has no objective, as an
     # explain solve needs (PRD FR-8). Without it, each group is on.
     def compile(scores: [], hint: nil, explain: false)
+      stages = @spec["objectives"].size
+      raise ArgumentError, "compile: #{scores.size} scores for #{stages} stages" if scores.size > stages
+
       model = ORTools::CpModel.new
       variables = @spec["variables"].to_h do |variable|
         name = variable["name"]

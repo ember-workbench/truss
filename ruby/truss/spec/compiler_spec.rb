@@ -44,6 +44,16 @@ RSpec.describe "Truss.compile" do
     expect(second.scan("linear {").size).to eq(first.scan("linear {").size + 1)
   end
 
+  # The same text as @truss-ts/compile.
+  it "refuses more scores than the spec has stages" do
+    spec = Shared.fixture("stage-lock")["spec"]
+    stages = spec["objectives"].size
+    scores = [0] * (stages + 1)
+    message = "compile: #{stages + 1} scores for #{stages} stages"
+    expect { Truss.compile(spec, scores: scores) }.to raise_error(ArgumentError, message)
+    expect { Truss.compile(spec, scores: scores, explain: true) }.to raise_error(ArgumentError, message)
+  end
+
   it "accepts a whole number that has the form 6.0" do
     spec = Shared.fixture("two-groups-conflict")["spec"]
     spec["groups"][0]["constraints"][0]["linear"]["rhs"] = 9.0
