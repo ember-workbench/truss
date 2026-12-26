@@ -303,6 +303,20 @@ describe('an error', () => {
   })
 })
 
+describe('a solver that sends a solution after its error', () => {
+  it('does not change the next solve', async () => {
+    const { machine, calls, crash } = await solving()
+    crash('the connection stopped')
+    await expect(machine.done).rejects.toThrow('the connection stopped')
+    machine.solve(spec())
+    await expect.poll(() => calls.length).toBe(2)
+    calls[0]!.options.onSolution!([0, 0, 1])
+    expect(machine.state).toBe(SolveState.Solving)
+    expect(machine.solutions).toEqual([])
+    expect(calls[0]!.options.signal!.aborted).toBe(true)
+  })
+})
+
 describe('stop', () => {
   it('before the solve starts calls no solver', async () => {
     const fake = fakeSolver()

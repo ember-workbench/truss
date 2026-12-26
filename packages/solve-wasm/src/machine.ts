@@ -68,6 +68,8 @@ export class SolveMachine extends Machine<SolveState> {
   solve(spec: Spec, options: MachineOptions = {}): void {
     this.solutions = []
     this.error = undefined
+    // A solver can send a solution after its error. It must not get into this solve.
+    this.#abort.abort()
     this.#abort = new AbortController()
     this.#done = this.#run(spec, options, this.#abort.signal)
     // A caller that does not read `done` gets the error from `error`.
