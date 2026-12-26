@@ -202,6 +202,10 @@ RSpec.describe Truss::ExpressionCheck do
     missing = { "kind" => "var", "name" => "x" }
     unknown = 'names an input that the rule does not declare: "x". A missing input is out of spec v1'
     expect(messages({ "kind" => "not", "item" => lit(1) })).to eq(["/item must give a boolean, not a number"])
+    expect(messages({ "kind" => "arith", "op" => "+", "left" => lit("a"), "right" => lit(true) }))
+      .to eq(["/left must give a number, not a string", "/right must give a number, not a boolean",
+              "the spec must give a boolean, not a number"])
+    expect(messages({ "kind" => "cmp", "op" => "<", "left" => lit(1), "right" => missing })).to eq(["/right/name #{unknown}"])
     expect(messages({ "kind" => "in", "item" => missing, "list" => [lit(1)] })).to eq(["/item/name #{unknown}"])
     expect(messages({ "kind" => "in", "item" => lit("a"), "list" => [lit("b"), lit(1)] }))
       .to eq(["/list/1 must give a string, not a number"])
