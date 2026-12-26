@@ -420,5 +420,300 @@
         "message": "must be an integer"
       }
     ]
+  },
+  {
+    "name": "a spec that is null",
+    "from": "minimal",
+    "change": [
+      {
+        "set": "",
+        "value": null
+      }
+    ],
+    "errors": [
+      {
+        "pointer": "",
+        "message": "must be an object"
+      }
+    ]
+  },
+  {
+    "name": "unknown properties, in the order of their names",
+    "from": "full",
+    "change": [
+      {
+        "set": "/zebra",
+        "value": 1
+      },
+      {
+        "set": "/apple",
+        "value": 1
+      },
+      {
+        "set": "/variables/0/toString",
+        "value": 1
+      }
+    ],
+    "errors": [
+      {
+        "pointer": "/variables/0/toString",
+        "message": "is not a known property"
+      },
+      {
+        "pointer": "/apple",
+        "message": "is not a known property"
+      },
+      {
+        "pointer": "/zebra",
+        "message": "is not a known property"
+      }
+    ]
+  },
+  {
+    "name": "an input type that is a name of each JavaScript object",
+    "from": "full",
+    "change": [
+      {
+        "set": "/rules/0/inputs/0/type",
+        "value": "toString"
+      }
+    ],
+    "errors": [
+      {
+        "pointer": "/rules/0/inputs/0/type",
+        "message": "must be one of: \"number\", \"string\", \"boolean\""
+      }
+    ]
+  },
+  {
+    "name": "an edge from a step that does not exist",
+    "from": "full",
+    "change": [
+      {
+        "set": "/pipelines/0/edges/0/from",
+        "value": "decode"
+      }
+    ],
+    "errors": [
+      {
+        "pointer": "/pipelines/0/edges/0/from",
+        "message": "names a step that does not exist: \"decode\""
+      }
+    ]
+  },
+  {
+    "name": "a missing input gives no second error for the type of the other side",
+    "from": "full",
+    "change": [
+      {
+        "set": "/rules/0/predicate/ast",
+        "value": {
+          "kind": "in",
+          "item": {
+            "kind": "var",
+            "name": "budget"
+          },
+          "list": [
+            {
+              "kind": "lit",
+              "value": 1
+            },
+            {
+              "kind": "lit",
+              "value": "a"
+            }
+          ]
+        }
+      }
+    ],
+    "errors": [
+      {
+        "pointer": "/rules/0/predicate/ast/item/name",
+        "message": "names an input that the rule does not declare: \"budget\". A missing input is out of spec v1"
+      }
+    ]
+  },
+  {
+    "name": "wrong types on the right side, and in a negation",
+    "from": "full",
+    "change": [
+      {
+        "set": "/rules/0/predicate/ast",
+        "value": {
+          "kind": "and",
+          "items": [
+            {
+              "kind": "not",
+              "item": {
+                "kind": "lit",
+                "value": 1
+              }
+            },
+            {
+              "kind": "cmp",
+              "op": "!=",
+              "left": {
+                "kind": "lit",
+                "value": 1
+              },
+              "right": {
+                "kind": "lit",
+                "value": "a"
+              }
+            },
+            {
+              "kind": "cmp",
+              "op": "==",
+              "left": {
+                "kind": "arith",
+                "op": "*",
+                "left": {
+                  "kind": "lit",
+                  "value": 1
+                },
+                "right": {
+                  "kind": "lit",
+                  "value": "a"
+                }
+              },
+              "right": {
+                "kind": "lit",
+                "value": 1
+              }
+            },
+            {
+              "kind": "cmp",
+              "op": "<",
+              "left": {
+                "kind": "lit",
+                "value": 1
+              },
+              "right": {
+                "kind": "var",
+                "name": "weekend"
+              }
+            },
+            {
+              "kind": "cmp",
+              "op": "<=",
+              "left": {
+                "kind": "var",
+                "name": "weekend"
+              },
+              "right": {
+                "kind": "lit",
+                "value": true
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "errors": [
+      {
+        "pointer": "/rules/0/predicate/ast/items/0/item",
+        "message": "must give a boolean, not a number"
+      },
+      {
+        "pointer": "/rules/0/predicate/ast/items/1/right",
+        "message": "must give a number, not a string"
+      },
+      {
+        "pointer": "/rules/0/predicate/ast/items/2/left/right",
+        "message": "must give a number, not a string"
+      },
+      {
+        "pointer": "/rules/0/predicate/ast/items/3/right",
+        "message": "must give a number, not a boolean"
+      },
+      {
+        "pointer": "/rules/0/predicate/ast/items/4/left",
+        "message": "must give a number, not a boolean"
+      },
+      {
+        "pointer": "/rules/0/predicate/ast/items/4/right",
+        "message": "must give a number, not a boolean"
+      }
+    ]
+  },
+  {
+    "name": "out of v1: the order of a string and another type",
+    "from": "full",
+    "change": [
+      {
+        "set": "/rules/0/predicate/ast",
+        "value": {
+          "kind": "or",
+          "items": [
+            {
+              "kind": "cmp",
+              "op": ">",
+              "left": {
+                "kind": "lit",
+                "value": "a"
+              },
+              "right": {
+                "kind": "lit",
+                "value": 1
+              }
+            },
+            {
+              "kind": "cmp",
+              "op": ">",
+              "left": {
+                "kind": "lit",
+                "value": 1
+              },
+              "right": {
+                "kind": "lit",
+                "value": "a"
+              }
+            },
+            {
+              "kind": "cmp",
+              "op": ">",
+              "left": {
+                "kind": "lit",
+                "value": "a"
+              },
+              "right": {
+                "kind": "lit",
+                "value": true
+              }
+            },
+            {
+              "kind": "cmp",
+              "op": ">",
+              "left": {
+                "kind": "lit",
+                "value": true
+              },
+              "right": {
+                "kind": "lit",
+                "value": "a"
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "errors": [
+      {
+        "pointer": "/rules/0/predicate/ast/items/0",
+        "message": "compares the order of strings, which is out of spec v1. Use ==, != or \"in\""
+      },
+      {
+        "pointer": "/rules/0/predicate/ast/items/1",
+        "message": "compares the order of strings, which is out of spec v1. Use ==, != or \"in\""
+      },
+      {
+        "pointer": "/rules/0/predicate/ast/items/2",
+        "message": "compares the order of strings, which is out of spec v1. Use ==, != or \"in\""
+      },
+      {
+        "pointer": "/rules/0/predicate/ast/items/3",
+        "message": "compares the order of strings, which is out of spec v1. Use ==, != or \"in\""
+      }
+    ]
   }
 ]
