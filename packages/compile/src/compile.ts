@@ -1,4 +1,11 @@
-import { assertSpec, type Constraint, type Objective, type Spec, type Term } from '@truss-ts/spec'
+import {
+  assertSpec,
+  type Constraint,
+  type Objective,
+  type Sense,
+  type Spec,
+  type Term,
+} from '@truss-ts/spec'
 import type { ConstraintProto, CpModelProto, LinearProto } from './proto'
 
 /**
@@ -44,19 +51,8 @@ export function compile(spec: Spec, options: CompileOptions = {}): Compiled {
   if (scores.length > spec.objectives.length)
     throw new Error(`compile: ${scores.length} scores for ${spec.objectives.length} stages`)
 
-  const variables = spec.variables.map(({ name, min, max }) => ({
-    name,
-    domain: [BigInt(min), BigInt(max)],
-  }))
+  const { variables, groupLiterals } = variablesOf(spec, explain)
   const indexes = new Map(spec.variables.map(({ name }, i) => [name, i]))
-  const groupLiterals = new Map<string, number>()
-  for (const { key, hard } of spec.groups) {
-    if (hard) continue
-    groupLiterals.set(key, variables.length)
-    // Only an explain solve can turn a group off.
-    variables.push({ name: `group:${key}`, domain: [explain ? 0n : 1n, 1n] })
-  }
-
   const sum = (terms: Term[]) => linearOf(terms, indexes)
   const constraints = spec.groups.flatMap(({ key, constraints }): ConstraintProto[] => {
     const literal = groupLiterals.get(key)
@@ -65,7 +61,7 @@ export function compile(spec: Spec, options: CompileOptions = {}): Compiled {
       .flatMap(item => constraintsOf(item, sum, allDifferent))
       .map(body => ({ enforcementLiteral, ...body }))
   })
-  const solutionHint = hint && hintOf(hint, indexes)
+  const solutionHint = hintOf(hint, indexes)
   if (explain) {
     const assumptions = [...groupLiterals.values()]
     return { proto: { variables, constraints, solutionHint, assumptions }, groupLiterals }
@@ -73,25 +69,42 @@ export function compile(spec: Spec, options: CompileOptions = {}): Compiled {
 
   scores.forEach((score, i) => {
     const { sense, terms } = spec.objectives[i]!
-    // A stage that is done can get better, but not worse (FR-10).
-    const domain = domainOf(sense === 'minimize' ? '<=' : '>=', score)
-    constraints.push({ enforcementLiteral: [], linear: { ...sum(terms), domain } })
+    constraints.push(lockOf(sense, sum(terms), score))
   })
-  const stage = spec.objectives[scores.length]
-  const objective = stage && objectiveOf(stage, sum(stage.terms))
+  const objective = objectiveOf(spec.objectives[scores.length], sum)
   return {
     proto: { variables, constraints, objective, solutionHint, assumptions: [] },
     groupLiterals,
   }
 }
 
+/** The variables of the model, and the index of the literal of each soft group. */
+function variablesOf(spec: Spec, explain: boolean) {
+  const variables = spec.variables.map(({ name, min, max }) => ({
+    name,
+    domain: [BigInt(min), BigInt(max)],
+  }))
+  const groupLiterals = new Map<string, number>()
+  for (const { key, hard } of spec.groups) {
+    if (hard) continue
+    groupLiterals.set(key, variables.length)
+    // Only an explain solve can turn a group off.
+    variables.push({ name: `group:${key}`, domain: [explain ? 0n : 1n, 1n] })
+  }
+  return { variables, groupLiterals }
+}
+
+type Sum = (terms: Term[]) => LinearProto
+
+/** A stage that is done can get better, but not worse (FR-10). */
+function lockOf(sense: Sense, sum: LinearProto, score: number): ConstraintProto {
+  const domain = domainOf(sense === 'minimize' ? '<=' : '>=', score)
+  return { enforcementLiteral: [], linear: { ...sum, domain } }
+}
+
 type Body = Pick<ConstraintProto, 'linear' | 'allDiff'>
 
-function constraintsOf(
-  item: Constraint,
-  sum: (terms: Term[]) => LinearProto,
-  form: AllDifferentForm,
-): Body[] {
+function constraintsOf(item: Constraint, sum: Sum, form: AllDifferentForm): Body[] {
   if ('linear' in item) {
     const { terms, op, rhs } = item.linear
     return [{ linear: { ...sum(terms), domain: domainOf(op, rhs) } }]
@@ -115,9 +128,14 @@ function constraintsOf(
   )
 }
 
-/** CP-SAT minimizes. The scaling factor makes the objective value the score of a maximize stage. */
-function objectiveOf({ sense }: Objective, { vars, coeffs }: LinearProto) {
-  return sense === 'minimize'
+/**
+ * The objective of the next stage, if there is one. CP-SAT minimizes. The scaling factor makes the
+ * objective value the score of a maximize stage.
+ */
+function objectiveOf(stage: Objective | undefined, sum: Sum) {
+  if (!stage) return undefined
+  const { vars, coeffs } = sum(stage.terms)
+  return stage.sense === 'minimize'
     ? { vars, coeffs, offset: 0, scalingFactor: 1 }
     : { vars, coeffs: coeffs.map(coeff => -coeff), offset: 0, scalingFactor: -1 }
 }
@@ -132,7 +150,8 @@ function linearOf(terms: Term[], indexes: Map<string, number>): LinearProto {
   return { vars: [...byIndex.keys()], coeffs: [...byIndex.values()] }
 }
 
-function hintOf(hint: Readonly<Record<string, number>>, indexes: Map<string, number>) {
+function hintOf(hint: CompileOptions['hint'], indexes: Map<string, number>) {
+  if (!hint) return hint
   const entries = Object.entries(hint)
   const vars = entries.map(([name]) => {
     const index = indexes.get(name)
