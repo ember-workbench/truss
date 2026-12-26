@@ -120,6 +120,7 @@ describe('checkSchema', () => {
     expect(repeats(['a', 'b', 'a', 'a'])).toEqual(['/2', '/3'])
     expect(repeats([0, -0, '0', null, undefined, null, undefined])).toEqual(['/1', '/5', '/6'])
     expect(repeats([item, {}, item])).toEqual(['/2'])
+    expect(checkSchema({ minItems: 2 }, ['a', 'a'])).toEqual([])
     // NaN is not equal to itself, so no list has it one time.
     expect(repeats([1, NaN, 2, NaN])).toEqual(['/1', '/3'])
   })
@@ -198,7 +199,7 @@ describe('the JSON Schema', () => {
   }
 })
 
-// CI does not run RSpec before WI-8, so these two tests keep the files of the Ruby gem correct.
+// These two tests find an old copy with no Ruby installed.
 describe('the files that the Ruby gem reads', () => {
   const read = (...path: string[]) => readFileSync(join(import.meta.dirname, '..', ...path), 'utf8')
 
