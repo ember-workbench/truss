@@ -109,8 +109,8 @@ After a change to a page, publish it again (the skillsaw publish procedure), the
 ## Rules
 
 - Before a change to the site (`docs/site/`) or the guide (`docs-app/`), read the brand rules:
-  https://ember-workbench.dev/BRAND.md. The share image source is `docs/social-card.html`;
-  render `docs/site/social-card.png` again when the headline changes.
+  https://ember-workbench.dev/BRAND.md. When the headline changes, render the share
+  image again: `node scripts/workbench-footer/card.mjs docs/site/index.html docs/site/social-card.png`.
 - Write the test first, and see it fail.
 - Use the Ember Workbench libraries: Joinery, Lattice, Spline, Formwright, Switchyard,
   Harnessed and Jig. Each component gets a harness test and a Jig story.
