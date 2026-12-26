@@ -1,7 +1,8 @@
 # Introduction
 
-**Status: Planned.** Truss is not released. There is no solver code yet. The plan can change
-before the first release.
+**Status: In progress.** Truss is not released. The spec, the TypeScript DSL, the compiler, the
+browser solver and the Ruby solver are built. The control plane is not built yet. The plan can
+change before the first release.
 
 Truss is the Ember Workbench library for constraints, reactive rules and step pipelines. Google
 OR-Tools CP-SAT solves a Truss model in the browser, on Node or in Ruby. A control plane lets
@@ -15,7 +16,10 @@ order, with retries. It runs objective stages one by one, and it writes its fail
 strings. A rules engine has facts, predicates, actions, events and run logs, with no link to the
 solver. Truss makes each of these a feature of one model.
 
-## The planned packages
+## The packages
+
+`spec`, `model`, `compile` and `solve-wasm` are built, and so is the solver of the Ruby gem. The
+other parts are planned.
 
 | Package                   | What it is                                                                        |
 | ------------------------- | --------------------------------------------------------------------------------- |
