@@ -116,14 +116,17 @@ class SchemaCheck {
   }
 
   #checkList(schema: Schema, value: unknown[], pointer: string, errors: SpecError[]): void {
-    if (schema.minItems !== undefined && value.length < schema.minItems)
-      errors.push({ pointer, message: `must have ${schema.minItems} or more items` })
-    const seen = schema.uniqueItems ? new Set<unknown>() : undefined
-    value.forEach((item, i) => {
+    checkLength(schema, value, message => errors.push({ pointer, message }))
+    const seen = seenFor(schema)
+    const { length } = value
+    // A loop, because `forEach` makes two more calls for each level. Both skip a hole of the list.
+    for (let i = 0; i < length; i++) {
+      if (!(i in value)) continue
+      const item = value[i]
       if (seen && isRepeat(item, seen))
         errors.push({ pointer: child(pointer, i), message: 'is in the list two times' })
       if (schema.items) this.check(schema.items, item, child(pointer, i), errors)
-    })
+    }
   }
 
   #checkObject(schema: Schema, value: Json, pointer: string, errors: SpecError[]): void {
@@ -139,16 +142,6 @@ class SchemaCheck {
       else errors.push({ pointer: child(pointer, key), message: 'is not a known property' })
     }
   }
-}
-
-/**
- * True for an item that is already in the list, and for NaN, which is not equal to itself. It does
- * not compare the content of objects, because the schema uses `uniqueItems` only for strings.
- */
-function isRepeat(item: unknown, seen: Set<unknown>): boolean {
-  if (seen.has(item) || Number.isNaN(item)) return true
-  seen.add(item)
-  return false
 }
 
 type Fail = (message: string) => void
@@ -189,6 +182,23 @@ function checkText({ minLength, pattern }: Schema, value: string, fail: Fail): v
 function checkNumber({ minimum, maximum }: Schema, value: number, fail: Fail): void {
   if (minimum !== undefined && value < minimum) fail(`must be ${minimum} or more`)
   if (maximum !== undefined && value > maximum) fail(`must be ${maximum} or less`)
+}
+
+function checkLength({ minItems }: Schema, value: unknown[], fail: Fail): void {
+  if (minItems !== undefined && value.length < minItems) fail(`must have ${minItems} or more items`)
+}
+
+/** An empty set of items for a list that can have each item only one time. */
+const seenFor = ({ uniqueItems }: Schema) => (uniqueItems ? new Set<unknown>() : undefined)
+
+/**
+ * True for an item that is already in the list, and for NaN, which is not equal to itself. It does
+ * not compare the content of objects, because the schema uses `uniqueItems` only for strings.
+ */
+function isRepeat(item: unknown, seen: Set<unknown>): boolean {
+  if (seen.has(item) || Number.isNaN(item)) return true
+  seen.add(item)
+  return false
 }
 
 /** The keywords that read the keys of an object. */

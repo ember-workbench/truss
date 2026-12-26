@@ -23,13 +23,13 @@ export function checkPredicate(
 
 /** The type of an expression, or undefined when an error hides it. */
 type Type = InputType | undefined
-type Comparison = Extract<Expression, { kind: 'cmp' }>
+type Operator = Extract<Expression, { kind: 'cmp' }>['op']
 type Simple = Extract<Expression, { kind: 'lit' | 'var' | 'not' | 'arith' }>
 
 /**
  * Finds the type of each part of a predicate. The recursion of the lists, `cond` and `cmp` is in
- * `#typeOf` and not in a helper, because each call for a level lowers the depth that the stack
- * permits.
+ * `#typeOf` and not in a helper, because one more call for each level lowers the depth that the
+ * stack permits.
  */
 class PredicateCheck {
   readonly errors: SpecError[] = []
@@ -70,9 +70,12 @@ class PredicateCheck {
         this.expect(expr.else, `${at}/else`, type)
         return type
       }
-      case 'cmp':
-        this.#checkRight(expr, at, this.#typeOf(expr.left, `${at}/left`))
+      case 'cmp': {
+        const left = this.#typeOf(expr.left, `${at}/left`)
+        const right = this.#typeOf(expr.right, `${at}/right`)
+        this.#matchSides(expr.op, at, left, right)
         return 'boolean'
+      }
       default:
         return this.#simpleTypeOf(expr, at)
     }
@@ -104,14 +107,12 @@ class PredicateCheck {
     return type
   }
 
-  /** The sides of `==` and `!=` have the same type. */
-  #checkRight({ op, right }: Comparison, at: string, left: Type): void {
-    const type = this.#typeOf(right, `${at}/right`)
-    if (op === '==' || op === '!=') this.#match(type, `${at}/right`, left)
-    else this.#checkOrder(at, left, type)
+  /** The sides of `==` and `!=` have the same type. Only numbers have an order. */
+  #matchSides(op: Operator, at: string, left: Type, right: Type): void {
+    if (op === '==' || op === '!=') this.#match(right, `${at}/right`, left)
+    else this.#checkOrder(at, left, right)
   }
 
-  /** Only numbers have an order. */
   #checkOrder(at: string, left: Type, right: Type): void {
     if (left === 'string' || right === 'string') {
       this.#fail(at, 'compares the order of strings, which is out of spec v1. Use ==, != or "in"')
