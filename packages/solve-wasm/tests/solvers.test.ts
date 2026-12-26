@@ -1,4 +1,5 @@
 // The two WASM solvers behind the one Solver interface, and `solve` on the default one (PRD WI-12).
+import { getEventListeners } from 'node:events'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it, vi } from 'vitest'
@@ -87,6 +88,32 @@ describe('or-tools-wasm', () => {
     await next.done
     expect(next.solution!.scores).toEqual([51])
     await Promise.all([long.done, waits.done])
+  }, 30_000)
+
+  it('ends the wait of a solve that stops, and keeps the order of the others', async () => {
+    const solver = orToolsWasm()
+    const ended: string[] = []
+    const start = (name: string, spec: Spec, options = {}) =>
+      solver
+        .solve(encode(compile(spec).proto), { threads: 1, ...options })
+        .finally(() => ended.push(name))
+    const { signal } = new AbortController()
+    const stops = new AbortController()
+    let solutions = 0
+    const first = start('first', longStage, { onSolution: () => solutions++ })
+    const second = start('second', specOf('knapsack'), { signal: stops.signal })
+    const third = start('third', specOf('knapsack'), { signal })
+    await expect.poll(() => solutions, { timeout: 20_000 }).toBeGreaterThan(0)
+    stops.abort()
+    await expect(second).rejects.toBe(stops.signal.reason)
+    expect(ended).toEqual(['second'])
+    // An abort before the call does not wait either.
+    await expect(start('fourth', week, { signal: stops.signal })).rejects.toBe(stops.signal.reason)
+    expect((await third).status).toBe('OPTIMAL')
+    await first
+    expect(ended).toEqual(['second', 'fourth', 'first', 'third'])
+    expect(getEventListeners(stops.signal, 'abort')).toEqual([])
+    expect(getEventListeners(signal, 'abort')).toEqual([])
   }, 30_000)
 
   it('stops when the machine stops', async () => {

@@ -53,8 +53,7 @@ and COEP headers. With these headers, `threads` can be more than 1.
 ## The solvers
 
 `orToolsWasm()` is the default. It has one worker, so solves at the same time run one after the
-other. The wait does not count for `timeLimitMs`. When you stop a machine that waits, its `done`
-resolves at its turn. To use the second one, install `cpsat-js` and give it to `solve`:
+other. The wait does not count for `timeLimitMs`. `stop()` ends the wait. To use the second one, install `cpsat-js` and give it to `solve`:
 
 ```ts
 import { cpsatJs } from '@truss-ts/solve-wasm/cpsat-js'
