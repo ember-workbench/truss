@@ -1,6 +1,6 @@
 # @truss-ts/cli
 
-Copy the source of [Truss](https://joegaudet.com/truss/) into your Ember app, and update it:
+Copy the source of [Truss](https://ember-workbench.dev/truss/) into your Ember app, and update it:
 the `add` command of shadcn/ui, for Truss. The command is `truss`.
 
 ```bash
@@ -63,5 +63,5 @@ npx @truss-ts/cli@latest add spec --overwrite             # use the new version
 Each release of Truss publishes a release of the CLI with the same version. The CLI has the
 source of that release.
 
-The guide page [Copy the source](https://joegaudet.com/truss/guide/getting-started/copy.md) has
+The guide page [Copy the source](https://ember-workbench.dev/truss/guide/getting-started/copy.md) has
 the details.

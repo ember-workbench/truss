@@ -1,6 +1,6 @@
 # The plan
 
-**Status: Planned.** The plan is a feature one-pager. Its status is "In review".
+**Status: Planned.** The plan is a feature one-pager. Its status is "Approved".
 
 The one-pager has the purpose of Truss, the UI mock-ups in delivery order, the parts of the
 codebase, the release steps and the risks. Read it on GitHub:
