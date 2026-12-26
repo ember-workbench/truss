@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { assertSpec, InvalidSpecError, schema, validateSpec } from '@truss-ts/spec'
-import { invalid, valid } from './examples.ts'
+import { applyChange, invalid, valid } from './examples.ts'
 
 describe('validateSpec', () => {
   for (const { name, spec } of valid) {
@@ -30,6 +30,24 @@ describe('validateSpec', () => {
     expect(validateSpec({ version: 1, variables: [variable], groups: [], objectives: [] })).toEqual(
       [{ pointer: '/variables/0/max', message: 'must be an integer' }],
     )
+  })
+})
+
+describe('a spec with very many errors', () => {
+  it('gives each error', () => {
+    const variables = Array.from({ length: 60_000 }, () => ({}))
+    const errors = validateSpec({ version: 1, variables, groups: [], objectives: [] })
+    expect(errors).toHaveLength(180_000)
+    expect(errors.at(-1)).toEqual({ pointer: '/variables/59999', message: 'has no "max"' })
+  })
+
+  it('gives each error of a predicate', () => {
+    const { spec } = valid[1]!
+    const items = Array.from({ length: 130_000 }, () => ({ kind: 'lit', value: 1 }))
+    const ast = { kind: 'and', items }
+    const errors = validateSpec(applyChange(spec, [{ set: '/rules/0/predicate/ast', value: ast }]))
+    expect(errors).toHaveLength(130_000)
+    expect(errors.at(-1)!.pointer).toBe('/rules/0/predicate/ast/items/129999')
   })
 })
 

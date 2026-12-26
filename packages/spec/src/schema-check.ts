@@ -72,6 +72,11 @@ const either = (names: string[]) =>
 export const child = (pointer: string, key: string | number): string =>
   `${pointer}/${String(key).replaceAll('~', '~0').replaceAll('/', '~1')}`
 
+/** A loop, because a spread of very many errors is too many arguments. */
+export function append(errors: SpecError[], more: SpecError[]): void {
+  for (const error of more) errors.push(error)
+}
+
 export function checkSchema(root: Schema, value: unknown): SpecError[] {
   return check(root, root, value, '')
 }
@@ -116,13 +121,13 @@ function check(root: Schema, schema: Schema, value: unknown, pointer: string): S
       // The schema uses `uniqueItems` for lists of strings only.
       if (schema.uniqueItems && value.indexOf(item) < i)
         fail('is in the list two times', child(pointer, i))
-      if (schema.items) errors.push(...check(root, schema.items, item, child(pointer, i)))
+      if (schema.items) append(errors, check(root, schema.items, item, child(pointer, i)))
     })
   }
-  if (isObject(value)) errors.push(...checkObject(root, schema, value, pointer))
-  for (const part of schema.allOf ?? []) errors.push(...check(root, part, value, pointer))
+  if (isObject(value)) append(errors, checkObject(root, schema, value, pointer))
+  for (const part of schema.allOf ?? []) append(errors, check(root, part, value, pointer))
   if (schema.if && schema.then && check(root, schema.if, value, pointer).length === 0)
-    errors.push(...check(root, schema.then, value, pointer))
+    append(errors, check(root, schema.then, value, pointer))
   return errors
 }
 
@@ -142,12 +147,12 @@ function checkObject(root: Schema, schema: Schema, value: Json, pointer: string)
   const known = schema.properties ?? {}
   for (const [key, property] of Object.entries(known))
     if (Object.hasOwn(value, key))
-      errors.push(...check(root, property, value[key], child(pointer, key)))
+      append(errors, check(root, property, value[key], child(pointer, key)))
   const extra = schema.additionalProperties
   if (extra === undefined || extra === true) return errors
   for (const key of keys.filter(name => !Object.hasOwn(known, name)).sort()) {
     if (extra === false) fail('is not a known property', child(pointer, key))
-    else errors.push(...check(root, extra, value[key], child(pointer, key)))
+    else append(errors, check(root, extra, value[key], child(pointer, key)))
   }
   return errors
 }

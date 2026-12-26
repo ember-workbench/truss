@@ -1,5 +1,5 @@
 import { checkPredicate } from './expression-check'
-import { checkSchema, type Schema, type SpecError } from './schema-check'
+import { append, checkSchema, type Schema, type SpecError } from './schema-check'
 import specSchema from './spec-v1.schema.json'
 import type { InputType, Pipeline, Rule, Spec, Term } from './types'
 
@@ -108,7 +108,7 @@ function checkNames(spec: Spec): SpecError[] {
       i => `${at}/inputs/${i}/name`,
     )
     const inputs = new Map<string, InputType>(rule.inputs.map(({ name, type }) => [name, type]))
-    errors.push(...checkPredicate(rule.predicate.ast, inputs, `${at}/predicate/ast`))
+    append(errors, checkPredicate(rule.predicate.ast, inputs, `${at}/predicate/ast`))
   }
   const rules = spec.rules ?? []
   unique(
