@@ -40,7 +40,7 @@ module Truss
         literals.each_value { |literal| model.add(literal == 1) }
         add_objective(compiled, scores)
       end
-      hint&.each { |name, value| model.add_hint(variables.fetch(name), value) }
+      add_hint(compiled, hint) if hint
       compiled
     end
 
@@ -53,6 +53,16 @@ module Truss
           constraint = add_constraint(compiled, item)
           constraint.only_enforce_if(literal) if literal
         end
+      end
+    end
+
+    def add_hint(compiled, hint)
+      hint.each do |name, value|
+        variable = compiled.variables.fetch(name) do
+          message = "compile: the hint names #{name}, which is not a variable"
+          raise KeyError.new(message, receiver: compiled.variables, key: name)
+        end
+        compiled.model.add_hint(variable, value)
       end
     end
 

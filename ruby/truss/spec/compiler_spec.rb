@@ -54,6 +54,13 @@ RSpec.describe "Truss.compile" do
     expect { Truss.compile(spec, scores: scores, explain: true) }.to raise_error(ArgumentError, message)
   end
 
+  # The same text as @truss-ts/compile.
+  it "refuses a hint that names a variable that does not exist" do
+    spec = Shared.fixture("distinct-shelves")["spec"]
+    expect { Truss.compile(spec, hint: { "a" => 0, "z" => 1 }) }
+      .to raise_error(KeyError, "compile: the hint names z, which is not a variable")
+  end
+
   it "accepts a whole number that has the form 6.0" do
     spec = Shared.fixture("two-groups-conflict")["spec"]
     spec["groups"][0]["constraints"][0]["linear"]["rhs"] = 9.0
