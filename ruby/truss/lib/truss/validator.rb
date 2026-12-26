@@ -54,11 +54,12 @@ module Truss
       JSON.generate(name.scrub)
     end
 
-    # Checks that the `field` of each item is unique, and gives the list of its values.
+    # Checks that the `field` of each item is unique, and gives the set of its values.
     def unique(items, field, pointer)
-      names = items.map { |item| item[field] }
-      names.each_with_index do |name, i|
-        fail_at("#{pointer}/#{i}/#{field}", "is not unique: #{quoted(name)}") if names.index(name) < i
+      names = Set.new
+      items.each_with_index do |item, i|
+        name = item[field]
+        fail_at("#{pointer}/#{i}/#{field}", "is not unique: #{quoted(name)}") unless names.add?(name)
       end
       names
     end
@@ -116,7 +117,8 @@ module Truss
       pipeline["edges"].each_with_index do |edge, i|
         %w[from to].each { |side| exists(steps, edge[side], "#{at}/edges/#{i}/#{side}", "names a step that does not exist") }
       end
-      measures = pipeline["steps"].flat_map { |step| step["variants"] }.flat_map { |variant| variant["measures"].keys }
+      variants = pipeline["steps"].flat_map { |step| step["variants"] }
+      measures = variants.flat_map { |variant| variant["measures"].keys }.to_set
       %w[budgets objectives].each do |list|
         pipeline[list].each_with_index do |item, i|
           exists(measures, item["measure"], "#{at}/#{list}/#{i}/measure", "names a measure that no variant has")
