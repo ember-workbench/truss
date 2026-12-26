@@ -4,7 +4,7 @@ module Truss
   # The JSON Schema of spec v1: a copy of packages/spec/src/spec-v1.schema.json. A test compares
   # the two files.
   SCHEMA_FILE = File.expand_path("spec-v1.schema.json", __dir__)
-  SCHEMA = JSON.parse(File.read(SCHEMA_FILE)).freeze
+  SCHEMA = JSON.parse(File.read(SCHEMA_FILE), freeze: true)
 
   # A spec that the validator refuses. `errors` has each error with its JSON pointer.
   class InvalidSpec < StandardError

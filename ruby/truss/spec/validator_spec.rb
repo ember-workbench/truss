@@ -20,6 +20,13 @@ RSpec.describe "Truss.validate" do
     expect(File.read(Truss::SCHEMA_FILE)).to eq(source)
   end
 
+  # An error can have a text of the schema as its message.
+  it "keeps its schema when a caller changes the text of an error" do
+    spec = Shared.invalid.find { |example| example["errors"].first["message"].include?("whole-number") }["spec"]
+    expect { Truss.validate(spec).first.message << "!" }.to raise_error(FrozenError)
+    expect(Truss.validate(spec).first.message).not_to include("!")
+  end
+
   it "writes the JSON that TypeScript writes, key for key" do
     written = File.read(File.join(Shared::EXAMPLES, "written-by-ts.txt")).chomp
     expect(JSON.generate(JSON.parse(written))).to eq(written)
