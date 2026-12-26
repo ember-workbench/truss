@@ -60,6 +60,17 @@ const jobsOf = ({ events, staff }: CateringData): Job[] =>
 /** A job with its variable. */
 type PlannedJob = Job & { on: Variable }
 
+/** A person who can have a job, and each of their possible jobs. */
+interface Candidate {
+  person: Person
+  jobs: PlannedJob[]
+}
+
+const candidatesOf = (staff: Person[], jobs: PlannedJob[]): Candidate[] =>
+  staff
+    .map(person => ({ person, jobs: jobs.filter(job => job.person === person) }))
+    .filter(({ jobs }) => jobs.length > 0)
+
 const hours = ({ event }: Job) => event.end - event.start
 
 const count = (jobs: PlannedJob[]) => sum(jobs.map(({ on }) => on))
@@ -89,52 +100,51 @@ const staffRules = (events: Event[], jobs: PlannedJob[]) =>
   )
 
 /** One role of a person at each event, and no two events at the same time. */
-function oneJobRules(jobs: PlannedJob[]) {
-  const same = eventsOf(jobs).map(event => jobs.filter(job => job.event === event))
-  return [...same, ...pairs(jobs, overlap)]
-    .filter(list => list.length > 1)
-    .map(list => count(list).atMost(1))
-}
+const oneJobRules = (candidates: Candidate[]) =>
+  candidates.flatMap(({ jobs }) => {
+    const same = eventsOf(jobs).map(event => jobs.filter(job => job.event === event))
+    return [...same, ...pairs(jobs, overlap)]
+      .filter(list => list.length > 1)
+      .map(list => count(list).atMost(1))
+  })
 
-/** No late event of a person before an early event of the next day. */
-const restRules = (jobs: PlannedJob[], restHours: number) =>
-  pairs(jobs, (a, b) => shortRest(a, b, restHours)).map(list => count(list).atMost(1))
+const busiestRules = (candidates: Candidate[], busiest: Variable) =>
+  candidates.map(({ jobs }) => busiest.minus(count(jobs)).atLeast(0))
+
+const hoursRules = (candidates: Candidate[]) =>
+  candidates.map(({ person, jobs }) => total(jobs, hours).atMost(person.maxHours))
+
+/** A rest between two events of a person on two different days. */
+const restRules = (candidates: Candidate[], restHours: number) =>
+  candidates.flatMap(({ jobs }) =>
+    pairs(jobs, (a, b) => shortRest(a, b, restHours)).map(list => count(list).atMost(1)),
+  )
 
 export function cateringModel(data: CateringData): Model {
   const model = createModel()
   const jobs = jobsOf(data).map(job => ({ ...job, on: model.bool(nameOf(job)) }))
   const busiest = model.int('busiest', 0, data.events.length)
   const cost = total(jobs, job => hours(job) * job.person.rate)
-  const people = data.staff
-    .map(person => ({ person, jobs: jobs.filter(job => job.person === person) }))
-    .filter(({ jobs }) => jobs.length > 0)
+  const candidates = candidatesOf(data.staff, jobs)
 
   model.hard('staff-each-event', staffRules(data.events, jobs), {
     label: 'Each event has the staff that it needs',
     priority: 100,
   })
-  model.hard(
-    'one-job-at-a-time',
-    people.flatMap(({ jobs }) => oneJobRules(jobs)),
-    { label: 'A person has one job at a time', priority: 100 },
-  )
-  model.hard(
-    'busiest-person',
-    people.map(({ jobs }) => busiest.minus(count(jobs)).atLeast(0)),
-    { label: 'The busiest person has the most jobs', priority: 100 },
-  )
-  model.soft(
-    'weekly-hours',
-    60,
-    people.map(({ person, jobs }) => total(jobs, hours).atMost(person.maxHours)),
-    { label: 'No person works more than their weekly hours' },
-  )
-  model.soft(
-    'rest',
-    40,
-    people.flatMap(({ jobs }) => restRules(jobs, data.restHours)),
-    { label: 'Each person rests after a late event' },
-  )
+  model.hard('one-job-at-a-time', oneJobRules(candidates), {
+    label: 'A person has one job at a time',
+    priority: 100,
+  })
+  model.hard('busiest-person', busiestRules(candidates, busiest), {
+    label: 'The busiest person has the most jobs',
+    priority: 100,
+  })
+  model.soft('weekly-hours', 60, hoursRules(candidates), {
+    label: 'No person works more than their weekly hours',
+  })
+  model.soft('rest', 40, restRules(candidates, data.restHours), {
+    label: 'Each person rests after a late event',
+  })
   model.soft('budget', 20, [cost.atMost(data.budget)], { label: 'The cost stays in the budget' })
 
   model.minimize('cost', cost)
