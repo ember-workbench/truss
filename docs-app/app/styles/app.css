@@ -1,9 +1,8 @@
-/* The Truss guide: the layout of the sibling guides, in the Truss accent. */
+/* The Truss guide: the parts that workbench-guide.css does not have, and the light colours for the tests. */
 :root {
   /* The two fonts of each Workbench site (BRAND.md section 10). */
-  --g-font:
-    Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-  --g-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --g-font: 'Mona Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --g-mono: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   /* The Joinery parts (the search palette, Kbd) take the fonts of the page. */
   --font-sans: var(--g-font);
   --font-mono: var(--g-mono);
@@ -18,28 +17,14 @@
   --g-amber: #a16207;
   --g-coral: #b91c1c;
   /* A code block follows the page: the GitHub high-contrast pair (BRAND.md section 11). */
-  --code-bg: light-dark(#ffffff, #0a0c10);
-  --code-fg: light-dark(#0e1116, #f0f3f6);
-  --code-line: light-dark(#d1d9e0, #3d444d);
+  --code-bg: light-dark(#ffffff, #232427);
+  --code-fg: light-dark(#0e1116, #ededee);
+  --code-line: light-dark(#d1d9e0, #37383c);
   --g-gutter: 16px;
-  color-scheme: light dark;
+  color-scheme: light;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root:not(.light) {
-    --g-bg: #0b1215;
-    --g-surface: #121b1f;
-    --g-fg: #e5eef1;
-    --g-muted: #98a8ae;
-    --g-border: #22323a;
-    --g-accent: #fdba74;
-    --g-accent-soft: rgb(253 186 116 / 0.12);
-    --g-amber: #f59e0b;
-    --g-coral: #fb7185;
-  }
-}
-
-/* Joinery's tokens take the guide's colours, so the palette follows the light and dark guide. */
+/* Joinery's tokens take the guide's colours, so the palette has the look of the guide. */
 :root {
   --background: var(--g-bg);
   --foreground: var(--g-fg);
@@ -58,11 +43,6 @@
   --ring: var(--g-accent);
 }
 
-/* The tests audit the light colours (tests/helpers). */
-:root.light {
-  color-scheme: light;
-}
-
 * {
   box-sizing: border-box;
 }
@@ -79,7 +59,7 @@ a {
 }
 
 /*
- * The sticky bar (56px high) covers no focused element and no anchor target. The two values
+ * The sticky header covers no focused element and no anchor target. The two values
  * add: an anchor jump puts an h2 or h3 1rem below the bar (BRAND.md section 12).
  */
 html {
@@ -91,118 +71,6 @@ html {
 }
 
 /* ---- header and layout --------------------------------------------------------------- */
-
-/*
- * The bar of the landing page (BRAND.md sections 2 and 12): dark in both themes, 56px high,
- * with the same line, colours and type. Pixels, as on the landing page.
- */
-.guide-header {
-  position: sticky;
-  top: 0;
-  z-index: 5;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  min-height: 56px;
-  padding: 0 clamp(var(--g-gutter), 3vw, 2rem);
-  background: #0b0b14;
-  border-bottom: 1px solid rgb(255 255 255 / 0.12);
-  color: #f8fafc;
-  color-scheme: dark;
-}
-
-.guide-brand {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  color: #f8fafc;
-  font-size: 17px;
-  letter-spacing: -0.02em;
-  white-space: nowrap;
-  text-decoration: none;
-}
-
-.guide-brand strong {
-  font-weight: 800;
-}
-
-/* The dark accent of the guide: it reads on the dark bar in both themes. */
-.guide-tag {
-  padding: 0.05rem 0.5rem;
-  border-radius: 999px;
-  background: rgb(253 186 116 / 0.12);
-  color: #fdba74;
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0;
-}
-
-.guide-header nav {
-  display: flex;
-  align-items: center;
-  gap: 1.25rem;
-}
-
-.guide-header nav a {
-  color: #cbd5e1;
-  font-size: 15px;
-  font-weight: 500;
-  text-decoration: none;
-}
-
-.guide-header nav a:hover {
-  color: #f8fafc;
-}
-
-.guide-header :focus-visible {
-  outline-color: #f8fafc;
-}
-
-/* On a phone the bar keeps one line: the links in `wide-only` go (BRAND.md section 2). */
-@media (max-width: 575px) {
-  .guide-header nav a {
-    font-size: 14px;
-  }
-
-  .guide-header .wide-only {
-    display: none;
-  }
-}
-
-/* ---- the Scribe palette (guide-palette.gts) ------------------------------------------- */
-
-/* The search button is in the dark bar: it takes the colours of the bar, in both themes. */
-.guide-search {
-  gap: 0.75rem;
-  --background: rgb(255 255 255 / 0.08);
-  --foreground: #f8fafc;
-  --accent: rgb(255 255 255 / 0.14);
-  --accent-foreground: #f8fafc;
-  --muted: rgb(255 255 255 / 0.12);
-  --muted-foreground: #cbd5e1;
-  --border: rgb(255 255 255 / 0.12);
-  --input: rgb(255 255 255 / 0.12);
-  --ring: #f8fafc;
-  color: #cbd5e1;
-}
-
-.guide-search-keys {
-  display: inline-flex;
-  gap: 0.15rem;
-}
-
-/* A phone has no keyboard shortcut to show. */
-@media (max-width: 760px) {
-  .guide-search-keys,
-  .guide-search-more {
-    display: none;
-  }
-
-  .guide-header nav {
-    gap: 0.75rem;
-  }
-}
 
 .guide-layout {
   display: grid;
@@ -276,10 +144,9 @@ html {
   padding: 1.5rem 0 5rem;
 }
 
-/* The shared Ember Workbench footer (workbench-footer.css): the guide accent and width. */
-.wb-footer {
-  --wb-accent: var(--g-accent);
-  --wb-max: calc(1240px - 4rem); /* .guide-layout, less its side padding */
+/* The light rust of the Truss gem, for the links of the guide (workbench-guide.css). */
+:root {
+  --wb-tool: #d49b84;
 }
 
 @media (max-width: 860px) {
@@ -371,7 +238,7 @@ html {
   border-radius: 5px;
   background: var(--g-accent-soft);
   font: 0.86em var(--g-mono);
-  /* JetBrains Mono joins `=>` into one glyph: code must show each character. */
+  /* A code font can join `=>` into one glyph: code must show each character. */
   font-variant-ligatures: none;
 }
 
@@ -384,7 +251,7 @@ html {
   background: var(--code-bg) !important;
   color: var(--code-fg);
   font: 0.82rem/1.7 var(--g-mono);
-  /* JetBrains Mono joins `=>` into one glyph: code must show each character. */
+  /* A code font can join `=>` into one glyph: code must show each character. */
   font-variant-ligatures: none;
 }
 
@@ -405,6 +272,15 @@ html {
   color: var(--code-fg);
   font: 500 0.75rem var(--g-font);
   cursor: pointer;
+}
+
+/* On a phone the button has its own line, so it covers no code. */
+@media (max-width: 860px) {
+  .guide-prose pre > .code-copy {
+    display: block;
+    float: none;
+    margin: -0.35rem 0 0.35rem;
+  }
 }
 
 .guide-prose pre > .code-copy:focus-visible {
@@ -596,6 +472,6 @@ html {
   padding: 1rem 1.25rem;
   background: transparent !important;
   font: 0.82rem/1.7 var(--g-mono);
-  /* JetBrains Mono joins `=>` into one glyph: code must show each character. */
+  /* A code font can join `=>` into one glyph: code must show each character. */
   font-variant-ligatures: none;
 }
