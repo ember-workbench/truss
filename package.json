@@ -16,6 +16,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test": "vitest run && node --test scripts/*.test.mjs packages/cli/tests/*.test.mjs",
+    "test:ruby": "cd ruby/truss && bundle check && bundle exec rspec && bundle exec ruby conformance/run.rb",
     "test:guide": "pnpm --filter docs-app test",
     "clean": "rm -rf packages/*/dist packages/*/*.tsbuildinfo docs-app/dist",
     "changeset": "changeset",

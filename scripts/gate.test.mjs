@@ -6,7 +6,7 @@ import { STEPS, stepsFrom } from './gate.mjs'
 test('the gate runs each check of CI, format first and the site build last', () => {
   assert.deepEqual(
     STEPS.map(([name]) => name),
-    ['format', 'build', 'lint', 'typecheck', 'unit', 'guide', 'site'],
+    ['format', 'build', 'lint', 'typecheck', 'unit', 'ruby', 'guide', 'site'],
   )
 })
 
@@ -34,6 +34,18 @@ test('CI runs the gate and no other check', () => {
     [],
     'CI runs a pnpm check that the gate does not run',
   )
+})
+
+test('the ruby step runs RSpec and the conformance runner, and CI installs the pinned gems', () => {
+  const scripts = JSON.parse(readFileSync(new URL('../package.json', import.meta.url))).scripts
+  assert.match(scripts['test:ruby'], /bundle exec rspec/)
+  assert.match(scripts['test:ruby'], /bundle exec ruby conformance\/run\.rb/)
+  const ci = readFileSync(new URL('../.github/workflows/ci.yml', import.meta.url), 'utf8')
+  assert.match(ci, /working-directory: ruby\/truss/)
+  // The or-tools gem 0.18.2 downloads OR-Tools for Ubuntu 20.04, 22.04 and 24.04 only.
+  assert.match(ci, /runs-on: ubuntu-24\.04/)
+  const lock = readFileSync(new URL('../ruby/truss/Gemfile.lock', import.meta.url), 'utf8')
+  assert.match(lock, /^ {4}or-tools \(0\.18\.2\)$/m)
 })
 
 test('stepsFrom starts at a step, and refuses a step that does not exist', () => {

@@ -16,6 +16,8 @@ export const STEPS = [
   ['lint', 'pnpm lint'],
   ['typecheck', 'pnpm typecheck'],
   ['unit', 'pnpm test'],
+  // Ruby and its gems: `cd ruby/truss && bundle install`, one time.
+  ['ruby', 'pnpm test:ruby'],
   ['guide', 'pnpm test:guide'],
   ['site', 'pnpm site:gate'],
 ]

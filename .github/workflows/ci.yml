@@ -1,8 +1,8 @@
 name: ci
 
 # CI runs `pnpm gate` and nothing else, so the local gate and CI are the same.
-# The steps before it only install Node and pnpm. The ubuntu runner has Chrome for the guide
-# tests.
+# The steps before it only install Node, pnpm, Ruby and the gems. The ubuntu runner has Chrome for
+# the guide tests.
 on:
   pull_request:
   push:
@@ -18,7 +18,8 @@ permissions:
 jobs:
   gate:
     name: gate
-    runs-on: ubuntu-latest
+    # Not ubuntu-latest: the or-tools gem 0.18.2 has no OR-Tools build for a later Ubuntu.
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: pnpm/action-setup@0977fd99725f1db4007ccb2928dbb4e90d06cc86 # v6.0.10
@@ -26,5 +27,12 @@ jobs:
         with:
           node-version: 24.11.1
           cache: pnpm
+      # The or-tools gem compiles for some minutes, so the action keeps the gems in a cache. The key
+      # has Gemfile.lock and the Ruby version.
+      - uses: ruby/setup-ruby@c04864c8440636611d91260c6d4f607989d5d39e # v1.351.0
+        with:
+          ruby-version: 3.3.6
+          bundler-cache: true
+          working-directory: ruby/truss
       - run: pnpm install --frozen-lockfile
       - run: pnpm gate

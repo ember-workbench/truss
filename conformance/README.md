@@ -26,6 +26,11 @@ The format is in `fixture.schema.json`:
   form of `allDifferent`, and on `cpsat-js` with the pairwise form (PRD DEC-3). It uses the
   compiler of spike FW-2 until `packages/compile` (WI-11) exists.
 
+## The Ruby runner
+
+`cd ruby/truss && bundle exec ruby conformance/run.rb` solves each fixture with the Ruby gem. For a
+different result, it prints the fixture, the runtime and the two values, and it fails.
+
 ## Add a fixture
 
 1. Write `fixtures/<name>.json`. Use fake data only.
