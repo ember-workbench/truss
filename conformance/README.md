@@ -16,6 +16,11 @@ The format is in `fixture.schema.json`:
   - `conflicts`: for `INFEASIBLE`, each irreducible conflict set, as group keys in alphabetical
     order. A runtime must give one of these sets. A hard group has no literal, so it is not in a
     set. The set `[]` says that only hard groups conflict.
+  - `relax`: for `INFEASIBLE`, each possible result of Relax. A runtime that can relax must give one
+    of them. The Ruby gem cannot relax yet, so its runner does not read this list.
+    - `steps`: the groups that Truss turns off, in order. Each step is the group with the lowest
+      priority of a conflict set. The list is empty when only hard groups conflict.
+    - `status` and `scores`: the result with these groups off.
 
 ## The tests
 
@@ -26,7 +31,7 @@ The format is in `fixture.schema.json`:
   with the size `real` has no such check: `examples/catering/` has the proof of `catering-week`.
 - `tests/ports.test.ts` solves each fixture on `or-tools-wasm` with the native and the pairwise form
   of `allDifferent`, and on `cpsat-js` with the pairwise form (PRD DEC-3). It runs the solve machine
-  of `@truss-ts/solve-wasm`, and an explain solve for each infeasible fixture.
+  of `@truss-ts/solve-wasm`, and for each infeasible fixture it calls `explain` and `relax`.
 
 ## The browser run
 

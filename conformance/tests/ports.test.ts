@@ -26,5 +26,16 @@ for (const solver of SOLVERS) {
         'the scores are [51], and the fixture expects [52]',
       )
     }, 30_000)
+
+    it('names the two relax results of a wrong fixture', async () => {
+      const { fixture } = fixtures.find(({ fixture }) => fixture.name === 'two-groups-conflict')!
+      const relax = [{ steps: ['min-servers'], status: 'OPTIMAL' as const, scores: [150] }]
+      const conflicts = [['min-servers', 'staff-limit']]
+      const wrong = { ...fixture, expect: { status: 'INFEASIBLE' as const, conflicts, relax } }
+      expect(await problemOf(solver, wrong)).toBe(
+        'Relax gives {"steps":["staff-limit"],"status":"OPTIMAL","scores":[1110]}, and the fixture ' +
+          'expects one of [{"steps":["min-servers"],"status":"OPTIMAL","scores":[150]}]',
+      )
+    }, 30_000)
   })
 }
