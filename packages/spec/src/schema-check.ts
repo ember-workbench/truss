@@ -118,9 +118,9 @@ class SchemaCheck {
   #checkList(schema: Schema, value: unknown[], pointer: string, errors: SpecError[]): void {
     if (schema.minItems !== undefined && value.length < schema.minItems)
       errors.push({ pointer, message: `must have ${schema.minItems} or more items` })
+    const seen = schema.uniqueItems ? new Set<unknown>() : undefined
     value.forEach((item, i) => {
-      // The schema uses `uniqueItems` for lists of strings only.
-      if (schema.uniqueItems && value.indexOf(item) < i)
+      if (seen && isRepeat(item, seen))
         errors.push({ pointer: child(pointer, i), message: 'is in the list two times' })
       if (schema.items) this.check(schema.items, item, child(pointer, i), errors)
     })
@@ -139,6 +139,16 @@ class SchemaCheck {
       else errors.push({ pointer: child(pointer, key), message: 'is not a known property' })
     }
   }
+}
+
+/**
+ * True for an item that is already in the list, and for NaN, which is not equal to itself. It does
+ * not compare the content of objects, because the schema uses `uniqueItems` only for strings.
+ */
+function isRepeat(item: unknown, seen: Set<unknown>): boolean {
+  if (seen.has(item) || Number.isNaN(item)) return true
+  seen.add(item)
+  return false
 }
 
 type Fail = (message: string) => void

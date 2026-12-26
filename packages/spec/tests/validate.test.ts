@@ -125,12 +125,19 @@ describe('checkSchema', () => {
   })
 })
 
-describe('a spec with very many errors', () => {
+describe('a very large spec', () => {
   it('gives each error', () => {
     const variables = Array.from({ length: 60_000 }, () => ({}))
     const errors = validateSpec({ version: 1, variables, groups: [], objectives: [] })
     expect(errors).toHaveLength(180_000)
     expect(errors.at(-1)).toEqual({ pointer: '/variables/59999', message: 'has no "max"' })
+  })
+
+  it('reads a list of very many names one time', () => {
+    const names = Array.from({ length: 200_000 }, (_, i) => `x${i}`)
+    const root = { uniqueItems: true }
+    expect(checkSchema(root, names)).toEqual([])
+    expect(checkSchema(root, [...names, 'x7'])).toHaveLength(1)
   })
 
   it('gives each error of a predicate', () => {
