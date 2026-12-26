@@ -21,6 +21,7 @@ export default tseslint.config(
       // scripts/workbench-footer.test.mjs.
       'scripts/workbench-footer/**',
       'docs-app/app/components/workbench-footer.gts',
+      'docs-app/app/components/workbench-header.gts',
       'docs-app/config/**',
       'docs-app/tmp/**',
       // The registry of the CLI: build output, a copy of the source of the other packages.

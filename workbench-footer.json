@@ -1,7 +1,7 @@
 {
   "slug": "truss",
-  "name": "Truss",
   "logo": "logo.svg",
+  "header": true,
   "links": [
     ["Guide", "guide/"],
     ["GitHub", "https://github.com/ember-workbench/truss"]
@@ -15,7 +15,8 @@
     {
       "type": "gts",
       "file": "docs-app/app/components/workbench-footer.gts",
-      "base": "https://joegaudet.com/truss/",
+      "header": "docs-app/app/components/workbench-header.gts",
+      "base": "https://ember-workbench.dev/truss/",
       "css": "docs-app/app/styles/workbench-footer.css"
     }
   ]
