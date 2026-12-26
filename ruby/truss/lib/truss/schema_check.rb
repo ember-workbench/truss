@@ -69,7 +69,7 @@ module Truss
       case value
       when String
         messages << "must not be empty" if value.length < schema.fetch("minLength", 0)
-        if schema["pattern"] && !regexp(schema["pattern"]).match?(value)
+        if schema["pattern"] && !(value.valid_encoding? && regexp(schema["pattern"]).match?(value))
           messages << "does not have the correct form"
         end
       when Numeric

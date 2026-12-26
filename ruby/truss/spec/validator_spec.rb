@@ -44,6 +44,19 @@ RSpec.describe "Truss.validate" do
       .to eq(["/extra is not a known property", "/rules is not a known property"])
   end
 
+  # JSON.parse accepts text that is not valid UTF-8. TypeScript reads U+FFFD in its place.
+  it "gives errors, and does not raise, for text that is not valid UTF-8" do
+    spec = Shared.valid.find { |example| example["spec"].fetch("rules", []).any? { |rule| rule["inputs"].any? } }["spec"]
+    spec["rules"].find { |rule| rule["inputs"].any? }["inputs"][0]["name"] = "\xff"
+    expect(Truss.validate(spec).map(&:message)).to eq(["does not have the correct form"])
+
+    spec = Shared.valid.first["spec"]
+    spec["variables"] = [{ "name" => "\xff", "min" => 0, "max" => 1 }] * 2
+    spec["objectives"] = [{ "name" => "o", "sense" => "minimize", "terms" => [{ "var" => "\xfe", "coeff" => 1 }] }]
+    expect(Truss.validate(spec).map(&:message))
+      .to include(%(is not unique: "\u{FFFD}"), %(names a variable that does not exist: "\u{FFFD}"))
+  end
+
   it "refuses numbers that JSON cannot hold" do
     spec = Shared.valid.last["spec"]
     spec["variables"][0]["max"] = Float::INFINITY

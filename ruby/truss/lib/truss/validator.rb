@@ -49,17 +49,22 @@ module Truss
       @errors << SpecError.new(pointer, message)
     end
 
+    # JSON.parse accepts text that is not valid UTF-8, but JSON.generate raises an error for it.
+    def quoted(name)
+      JSON.generate(name.scrub)
+    end
+
     # Checks that the `field` of each item is unique, and gives the list of its values.
     def unique(items, field, pointer)
       names = items.map { |item| item[field] }
       names.each_with_index do |name, i|
-        fail_at("#{pointer}/#{i}/#{field}", "is not unique: #{JSON.generate(name)}") if names.index(name) < i
+        fail_at("#{pointer}/#{i}/#{field}", "is not unique: #{quoted(name)}") if names.index(name) < i
       end
       names
     end
 
     def exists(names, name, pointer, what)
-      fail_at(pointer, "#{what}: #{JSON.generate(name)}") unless names.include?(name)
+      fail_at(pointer, "#{what}: #{quoted(name)}") unless names.include?(name)
     end
 
     def each_keyed(list)
