@@ -42,6 +42,8 @@ export interface MachineOptions {
 export class SolveMachine extends Machine<SolveState> {
   readonly #solver: Solver
   #abort = new AbortController()
+  /** False while the solver can still send a solution of the last solve, also after an error. */
+  #ended = true
   #done: Promise<void> = Promise.resolve()
 
   /**
@@ -71,8 +73,9 @@ export class SolveMachine extends Machine<SolveState> {
   solve(spec: Spec, options: MachineOptions = {}): void {
     this.solutions = []
     this.error = undefined
-    // A solver can send a solution after its error. It must not get into this solve.
-    this.#abort.abort()
+    // A late solution of the last solve must not get into this one.
+    if (!this.#ended) this.#abort.abort()
+    this.#ended = false
     this.#abort = new AbortController()
     this.#done = this.#run(spec, options, this.#abort.signal)
     // A caller that does not read `done` gets the error from `error`.
@@ -118,7 +121,9 @@ export class SolveMachine extends Machine<SolveState> {
     if (signal.aborted) return
     try {
       const state = await this.#runStages(spec, options, signal)
-      if (!signal.aborted) this.#finish(state)
+      if (signal.aborted) return
+      this.#ended = true
+      this.#finish(state)
     } catch (cause) {
       if (signal.aborted) return
       const error = cause instanceof Error ? cause : new Error(String(cause))

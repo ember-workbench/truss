@@ -342,8 +342,20 @@ describe('an error', () => {
   })
 })
 
-describe('a solver that sends a solution after its error', () => {
-  it('does not change the next solve', async () => {
+describe('the next solve', () => {
+  it('does not abort the signal of a solve that ended with a result', async () => {
+    for (const status of ['OPTIMAL', 'INFEASIBLE', 'UNKNOWN'] as const) {
+      const { machine, calls, finish } = await solving()
+      finish(status, status === 'OPTIMAL' ? [0, 0, 1] : [])
+      await machine.done
+      machine.edit()
+      machine.solve(spec())
+      await expect.poll(() => calls.length).toBe(2)
+      expect(calls[0]!.options.signal!.aborted).toBe(false)
+    }
+  })
+
+  it('ignores a solution that the solver sends after its error', async () => {
     const { machine, calls, crash } = await solving()
     crash('the connection stopped')
     await expect(machine.done).rejects.toThrow('the connection stopped')
@@ -351,6 +363,17 @@ describe('a solver that sends a solution after its error', () => {
     await expect.poll(() => calls.length).toBe(2)
     calls[0]!.options.onSolution!([0, 0, 1])
     expect(machine.state).toBe(SolveState.Solving)
+    expect(machine.solutions).toEqual([])
+    expect(calls[0]!.options.signal!.aborted).toBe(true)
+  })
+
+  it('ignores a solve that the host app ended, but the solver did not', async () => {
+    const { machine, calls } = await solving()
+    machine.expire()
+    machine.edit()
+    machine.solve(spec())
+    await expect.poll(() => calls.length).toBe(2)
+    calls[0]!.options.onSolution!([0, 0, 1])
     expect(machine.solutions).toEqual([])
     expect(calls[0]!.options.signal!.aborted).toBe(true)
   })
