@@ -304,6 +304,16 @@ describe('an error', () => {
 })
 
 describe('stop', () => {
+  it('before the solve starts calls no solver', async () => {
+    const fake = fakeSolver()
+    const machine = new SolveMachine(fake.solver)
+    machine.solve(spec())
+    machine.stop()
+    await new Promise(resolve => setTimeout(resolve))
+    expect(fake.calls).toEqual([])
+    await machine.done
+  })
+
   it('aborts the solver, and a late solution changes nothing', async () => {
     const { machine, calls, solution } = await solving()
     machine.stop()

@@ -110,6 +110,7 @@ export class SolveMachine extends Machine<SolveState> {
   async #run(spec: Spec, options: MachineOptions, signal: AbortSignal): Promise<void> {
     // The machine is in the transition to `solving` until the next microtask.
     await Promise.resolve()
+    if (signal.aborted) return
     try {
       const state = await this.#runStages(spec, options, signal)
       if (signal.aborted) return
