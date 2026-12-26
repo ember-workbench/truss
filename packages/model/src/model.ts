@@ -2,6 +2,7 @@ import {
   assertSpec,
   type Constraint,
   type ExpressionLanguage,
+  type Group,
   type Sense,
   type Spec,
   type Term,
@@ -40,7 +41,7 @@ export class Model {
   /** A group of rules that each plan must keep. */
   hard(key: string, rules: Iterable<ModelConstraint>, options: HardGroupOptions = {}): this {
     const { priority = 0, ...rest } = options
-    return this.#group(key, priority, true, rules, rest)
+    return this.#group({ key, priority, hard: true }, rules, rest)
   }
 
   /** A group of rules that Truss can relax. The group with the lowest priority goes first. */
@@ -50,7 +51,7 @@ export class Model {
     rules: Iterable<ModelConstraint>,
     options: GroupOptions = {},
   ): this {
-    return this.#group(key, priority, false, rules, options)
+    return this.#group({ key, priority, hard: false }, rules, options)
   }
 
   /** The next stage: the lowest value of `value`. The stages run in the order of the calls. */
@@ -71,9 +72,7 @@ export class Model {
   }
 
   #group(
-    key: string,
-    priority: number,
-    hard: boolean,
+    { key, priority, hard }: Pick<Group, 'key' | 'priority' | 'hard'>,
     rules: Iterable<ModelConstraint>,
     { label, language }: GroupOptions,
   ): this {
