@@ -23,8 +23,10 @@ const chrome = [
   '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
 ].find(path => path && existsSync(path))
 
+type Message = Report | { error: string }
+
 /** The page posts its report to the server, so the run needs no browser driver. */
-function receiveReport(onReport: (body: Report | { error: string }) => void): Plugin {
+function receiveReport(onReport: (body: Message) => void): Plugin {
   return {
     name: 'truss-report',
     configureServer(server) {
@@ -40,10 +42,9 @@ function receiveReport(onReport: (body: Report | { error: string }) => void): Pl
   }
 }
 
-async function readReport(browser: string): Promise<Report> {
-  let onReport!: (body: Report | { error: string }) => void
-  const received = new Promise<Report | { error: string }>(resolve => (onReport = resolve))
-  const server = await createServer({
+/** The server of the page. It gives the source of the packages, not their build. */
+const serverOf = (onReport: (body: Message) => void) =>
+  createServer({
     root: join(import.meta.dirname, 'page'),
     configFile: false,
     logLevel: 'error',
@@ -63,9 +64,9 @@ async function readReport(browser: string): Promise<Report> {
       receiveReport(onReport),
     ],
   })
-  await server.listen()
-  const profile = mkdtempSync(join(tmpdir(), 'truss-chrome-'))
-  const child = spawn(
+
+const startChrome = (browser: string, profile: string, url: string) =>
+  spawn(
     browser,
     [
       '--headless',
@@ -74,10 +75,18 @@ async function readReport(browser: string): Promise<Report> {
       `--user-data-dir=${profile}`,
       // Chrome cannot start its sandbox as root or in a CI container.
       ...(process.env.CI || process.getuid?.() === 0 ? ['--no-sandbox'] : []),
-      server.resolvedUrls!.local[0]!,
+      url,
     ],
     { stdio: 'ignore' },
   )
+
+async function readReport(browser: string): Promise<Report> {
+  let onReport!: (body: Message) => void
+  const received = new Promise<Message>(resolve => (onReport = resolve))
+  const server = await serverOf(onReport)
+  await server.listen()
+  const profile = mkdtempSync(join(tmpdir(), 'truss-chrome-'))
+  const child = startChrome(browser, profile, server.resolvedUrls!.local[0]!)
   let timer
   try {
     const report = await Promise.race([
