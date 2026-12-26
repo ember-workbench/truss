@@ -21,27 +21,34 @@ module Truss
     # With `explain`, the group literals are assumptions and the model has no objective, as an
     # explain solve needs (PRD FR-8). Without it, each group is on.
     def compile(scores: [], hint: nil, explain: false)
-      model = ORTools::CpModel.new
-      variables = @spec["variables"].to_h do |variable|
-        name = variable["name"]
-        [name, model.new_int_var(variable["min"].to_i, variable["max"].to_i, name)]
-      end
-      literals = @spec["groups"].reject { |group| group["hard"] }
-        .to_h { |group| [group["key"], model.new_bool_var("group:#{group['key']}")] }
-      compiled = Compiled.new(model: model, variables: variables, group_literals: literals)
+      stages = @spec["objectives"].size
+      raise ArgumentError, "compile: #{scores.size} scores for #{stages} stages" if scores.size > stages
 
+      compiled = declare(ORTools::CpModel.new)
       add_groups(compiled)
       if explain
-        model.add_assumptions(literals.values) unless literals.empty?
+        literals = compiled.group_literals.values
+        compiled.model.add_assumptions(literals) unless literals.empty?
       else
-        literals.each_value { |literal| model.add(literal == 1) }
+        compiled.group_literals.each_value { |literal| compiled.model.add(literal == 1) }
         add_objective(compiled, scores)
       end
-      hint&.each { |name, value| model.add_hint(variables.fetch(name), value) }
+      add_hint(compiled, hint) if hint
       compiled
     end
 
     private
+
+    # The variables of the spec come first, in their order, and then the literals.
+    def declare(model)
+      variables = @spec["variables"].to_h do |variable|
+        name = variable["name"]
+        [name, model.new_int_var(variable["min"].to_i, variable["max"].to_i, name)]
+      end
+      soft = @spec["groups"].reject { |group| group["hard"] }
+      literals = soft.to_h { |group| [group["key"], model.new_bool_var("group:#{group['key']}")] }
+      Compiled.new(model: model, variables: variables, group_literals: literals)
+    end
 
     def add_groups(compiled)
       @spec["groups"].each do |group|
@@ -50,6 +57,18 @@ module Truss
           constraint = add_constraint(compiled, item)
           constraint.only_enforce_if(literal) if literal
         end
+      end
+    end
+
+    def add_hint(compiled, hint)
+      hint.each { |name, value| compiled.model.add_hint(hinted(compiled.variables, name), value) }
+    end
+
+    def hinted(variables, name)
+      variables.fetch(name) do
+        shown = name.is_a?(String) ? name : name.inspect
+        message = "compile: the hint names #{shown}, which is not a variable"
+        raise KeyError.new(message, receiver: variables, key: name)
       end
     end
 

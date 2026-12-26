@@ -4,7 +4,7 @@ module Truss
   # The JSON Schema of spec v1: a copy of packages/spec/src/spec-v1.schema.json. A test compares
   # the two files.
   SCHEMA_FILE = File.expand_path("spec-v1.schema.json", __dir__)
-  SCHEMA = JSON.parse(File.read(SCHEMA_FILE)).freeze
+  SCHEMA = JSON.parse(File.read(SCHEMA_FILE), freeze: true)
 
   # A spec that the validator refuses. `errors` has each error with its JSON pointer.
   class InvalidSpec < StandardError
@@ -28,10 +28,7 @@ module Truss
     # The checks of names and types run only on a spec that the schema accepts.
     def errors
       # The schema of v1 says nothing about a spec of another version, so this error stands alone.
-      if @spec.is_a?(Hash) && @spec.key?("version") && !KNOWN_VERSIONS.include?(@spec["version"])
-        known = KNOWN_VERSIONS.join(", ")
-        return [SpecError.new("/version", "is not a known spec version. The known versions are: #{known}")]
-      end
+      return [unknown_version] if other_version?
 
       schema_errors = SchemaCheck.new(SCHEMA).errors(@spec)
       return schema_errors unless schema_errors.empty?
@@ -45,21 +42,36 @@ module Truss
 
     private
 
+    def other_version?
+      @spec.is_a?(Hash) && @spec.key?("version") && !KNOWN_VERSIONS.include?(@spec["version"])
+    end
+
+    def unknown_version
+      known = KNOWN_VERSIONS.join(", ")
+      SpecError.new("/version", "is not a known spec version. The known versions are: #{known}")
+    end
+
     def fail_at(pointer, message)
       @errors << SpecError.new(pointer, message)
     end
 
-    # Checks that the `field` of each item is unique, and gives the list of its values.
+    # JSON.parse accepts text that is not valid UTF-8, but JSON.generate raises an error for it.
+    def quoted(name)
+      JSON.generate(name.scrub)
+    end
+
+    # Checks that the `field` of each item is unique, and gives the set of its values.
     def unique(items, field, pointer)
-      names = items.map { |item| item[field] }
-      names.each_with_index do |name, i|
-        fail_at("#{pointer}/#{i}/#{field}", "is not unique: #{JSON.generate(name)}") if names.index(name) < i
+      names = Set.new
+      items.each_with_index do |item, i|
+        name = item[field]
+        fail_at("#{pointer}/#{i}/#{field}", "is not unique: #{quoted(name)}") unless names.add?(name)
       end
       names
     end
 
     def exists(names, name, pointer, what)
-      fail_at(pointer, "#{what}: #{JSON.generate(name)}") unless names.include?(name)
+      fail_at(pointer, "#{what}: #{quoted(name)}") unless names.include?(name)
     end
 
     def each_keyed(list)
@@ -111,7 +123,12 @@ module Truss
       pipeline["edges"].each_with_index do |edge, i|
         %w[from to].each { |side| exists(steps, edge[side], "#{at}/edges/#{i}/#{side}", "names a step that does not exist") }
       end
-      measures = pipeline["steps"].flat_map { |step| step["variants"] }.flat_map { |variant| variant["measures"].keys }
+      check_measures(pipeline, at)
+    end
+
+    def check_measures(pipeline, at)
+      variants = pipeline["steps"].flat_map { |step| step["variants"] }
+      measures = variants.flat_map { |variant| variant["measures"].keys }.to_set
       %w[budgets objectives].each do |list|
         pipeline[list].each_with_index do |item, i|
           exists(measures, item["measure"], "#{at}/#{list}/#{i}/measure", "names a measure that no variant has")
