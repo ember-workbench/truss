@@ -68,6 +68,12 @@ RSpec.describe "Truss.compile" do
       .to raise_error(KeyError, "compile: the hint names z, which is not a variable")
   end
 
+  it "shows that a name of the hint is a symbol" do
+    spec = Shared.fixture("distinct-shelves")["spec"]
+    expect { Truss.compile(spec, hint: { a: 0 }) }
+      .to raise_error(KeyError, "compile: the hint names :a, which is not a variable")
+  end
+
   it "accepts the form 6.0 for each integer of a spec" do
     fixture = Shared.fixture("knapsack")
     floats = lambda do |value|

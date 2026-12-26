@@ -66,7 +66,8 @@ module Truss
 
     def hinted(variables, name)
       variables.fetch(name) do
-        message = "compile: the hint names #{name}, which is not a variable"
+        shown = name.is_a?(String) ? name : name.inspect
+        message = "compile: the hint names #{shown}, which is not a variable"
         raise KeyError.new(message, receiver: variables, key: name)
       end
     end
