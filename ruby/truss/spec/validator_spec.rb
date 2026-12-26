@@ -25,6 +25,18 @@ RSpec.describe "Truss.validate" do
     expect(JSON.generate(JSON.parse(written))).to eq(written)
   end
 
+  # JavaScript sorts text by its UTF-16 code units: U+1F600 comes before U+FFFD.
+  it "gives the unknown properties in the order of the TypeScript validator" do
+    spec = Shared.valid.first["spec"].merge("\u{FFFD}" => 1, "\u{1F600}" => 1, "b" => 1, "a" => 1)
+    expect(Truss.validate(spec).map(&:pointer)).to eq(["/a", "/b", "/\u{1F600}", "/\u{FFFD}"])
+  end
+
+  it "gives errors, and does not raise, for a spec with symbol keys and string keys" do
+    spec = Shared.valid.first["spec"].merge(rules: [], "extra" => 1)
+    expect(Truss.validate(spec).map(&:to_s))
+      .to eq(["/extra is not a known property", "/rules is not a known property"])
+  end
+
   it "refuses numbers that JSON cannot hold" do
     spec = Shared.valid.last["spec"]
     spec["variables"][0]["max"] = Float::INFINITY

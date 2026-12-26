@@ -112,11 +112,17 @@ module Truss
       extra = schema.fetch("additionalProperties", true)
       return errors if extra == true
 
-      (value.keys - known.keys).sort.each do |key|
+      (value.keys - known.keys).sort_by { |key| utf16(key) }.each do |key|
         at = self.class.child(pointer, key)
         errors.concat(extra ? check(extra, value[key], at) : [SpecError.new(at, "is not a known property")])
       end
       errors
+    end
+
+    # JavaScript sorts text by its UTF-16 code units, and Ruby by its bytes. They are different for a
+    # character above U+FFFF.
+    def utf16(key)
+      key.to_s.encode("UTF-16BE", invalid: :replace, undef: :replace)
     end
 
     def type?(value, type)
