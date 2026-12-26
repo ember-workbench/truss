@@ -16,71 +16,108 @@ export function checkPredicate(
   inputs: Map<string, InputType>,
   pointer: string,
 ): SpecError[] {
-  const errors: SpecError[] = []
-  const fail = (at: string, message: string) => errors.push({ pointer: at, message })
+  const check = new PredicateCheck(inputs)
+  check.expect(ast, pointer, 'boolean')
+  return check.errors
+}
 
-  /** Checks an expression that must have the type `wanted`. An unknown type is not an error here. */
-  const expect = (expr: Expression, at: string, wanted: InputType | undefined) => {
-    const type = typeOf(expr, at)
-    if (wanted !== undefined && type !== undefined && type !== wanted)
-      fail(at, `must give ${NAMES[wanted]}, not ${NAMES[type]}`)
+/** The type of an expression, or undefined when an error hides it. */
+type Type = InputType | undefined
+type Comparison = Extract<Expression, { kind: 'cmp' }>
+type Simple = Extract<Expression, { kind: 'lit' | 'var' | 'not' | 'arith' }>
+
+/**
+ * Finds the type of each part of a predicate. The recursion of the lists, `cond` and `cmp` is in
+ * `#typeOf` and not in a helper, because each call for a level lowers the depth that the stack
+ * permits.
+ */
+class PredicateCheck {
+  readonly errors: SpecError[] = []
+  readonly #inputs: Map<string, InputType>
+
+  constructor(inputs: Map<string, InputType>) {
+    this.#inputs = inputs
   }
 
-  /** The type of an expression, or undefined when an error hides it. */
-  const typeOf = (expr: Expression, at: string): InputType | undefined => {
+  /** Checks an expression that must have the type `wanted`. An unknown type is not an error here. */
+  expect(expr: Expression, at: string, wanted: Type): void {
+    this.#match(this.#typeOf(expr, at), at, wanted)
+  }
+
+  #fail(pointer: string, message: string): void {
+    this.errors.push({ pointer, message })
+  }
+
+  #match(type: Type, at: string, wanted: Type): void {
+    if (wanted !== undefined && type !== undefined && type !== wanted)
+      this.#fail(at, `must give ${NAMES[wanted]}, not ${NAMES[type]}`)
+  }
+
+  #typeOf(expr: Expression, at: string): Type {
     switch (expr.kind) {
-      case 'lit':
-        return typeof expr.value as InputType
-      case 'var': {
-        const type = inputs.get(expr.name)
-        if (type === undefined)
-          fail(
-            child(at, 'name'),
-            `names an input that the rule does not declare: ${JSON.stringify(expr.name)}. A missing input is out of spec v1`,
-          )
-        return type
-      }
       case 'and':
       case 'or':
-        expr.items.forEach((item, i) => expect(item, `${at}/items/${i}`, 'boolean'))
+        expr.items.forEach((item, i) => this.expect(item, `${at}/items/${i}`, 'boolean'))
         return 'boolean'
-      case 'not':
-        expect(expr.item, `${at}/item`, 'boolean')
-        return 'boolean'
-      case 'arith':
-        expect(expr.left, `${at}/left`, 'number')
-        expect(expr.right, `${at}/right`, 'number')
-        return 'number'
       case 'in': {
-        const type = typeOf(expr.item, `${at}/item`)
-        expr.list.forEach((item, i) => expect(item, `${at}/list/${i}`, type))
+        const type = this.#typeOf(expr.item, `${at}/item`)
+        expr.list.forEach((item, i) => this.expect(item, `${at}/list/${i}`, type))
         return 'boolean'
       }
       case 'cond': {
-        expect(expr.test, `${at}/test`, 'boolean')
-        const type = typeOf(expr.then, `${at}/then`)
-        expect(expr.else, `${at}/else`, type)
+        this.expect(expr.test, `${at}/test`, 'boolean')
+        const type = this.#typeOf(expr.then, `${at}/then`)
+        this.expect(expr.else, `${at}/else`, type)
         return type
       }
-      case 'cmp': {
-        if (expr.op === '==' || expr.op === '!=') {
-          expect(expr.right, `${at}/right`, typeOf(expr.left, `${at}/left`))
-          return 'boolean'
-        }
-        const sides = [expr.left, expr.right].map((side, i) => {
-          const sideAt = `${at}/${i === 0 ? 'left' : 'right'}`
-          return { at: sideAt, type: typeOf(side, sideAt) }
-        })
-        if (sides.some(({ type }) => type === 'string'))
-          fail(at, 'compares the order of strings, which is out of spec v1. Use ==, != or "in"')
-        else
-          for (const side of sides)
-            if (side.type === 'boolean') fail(side.at, 'must give a number, not a boolean')
+      case 'cmp':
+        this.#checkRight(expr, at, this.#typeOf(expr.left, `${at}/left`))
         return 'boolean'
-      }
+      default:
+        return this.#simpleTypeOf(expr, at)
     }
   }
 
-  expect(ast, pointer, 'boolean')
-  return errors
+  #simpleTypeOf(expr: Simple, at: string): Type {
+    switch (expr.kind) {
+      case 'lit':
+        return typeof expr.value as InputType
+      case 'var':
+        return this.#inputType(expr.name, at)
+      case 'not':
+        this.#match(this.#typeOf(expr.item, `${at}/item`), `${at}/item`, 'boolean')
+        return 'boolean'
+      case 'arith':
+        this.#match(this.#typeOf(expr.left, `${at}/left`), `${at}/left`, 'number')
+        this.#match(this.#typeOf(expr.right, `${at}/right`), `${at}/right`, 'number')
+        return 'number'
+    }
+  }
+
+  #inputType(name: string, at: string): Type {
+    const type = this.#inputs.get(name)
+    if (type === undefined)
+      this.#fail(
+        child(at, 'name'),
+        `names an input that the rule does not declare: ${JSON.stringify(name)}. A missing input is out of spec v1`,
+      )
+    return type
+  }
+
+  /** The sides of `==` and `!=` have the same type. */
+  #checkRight({ op, right }: Comparison, at: string, left: Type): void {
+    const type = this.#typeOf(right, `${at}/right`)
+    if (op === '==' || op === '!=') this.#match(type, `${at}/right`, left)
+    else this.#checkOrder(at, left, type)
+  }
+
+  /** Only numbers have an order. */
+  #checkOrder(at: string, left: Type, right: Type): void {
+    if (left === 'string' || right === 'string') {
+      this.#fail(at, 'compares the order of strings, which is out of spec v1. Use ==, != or "in"')
+      return
+    }
+    if (left === 'boolean') this.#fail(`${at}/left`, 'must give a number, not a boolean')
+    if (right === 'boolean') this.#fail(`${at}/right`, 'must give a number, not a boolean')
+  }
 }
