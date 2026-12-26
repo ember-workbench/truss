@@ -33,16 +33,18 @@ const spec = (change: Partial<Spec> = {}): Spec => ({
 
 /** A solver that the test controls. The values have the group literal at the end. */
 function fakeSolver() {
-  const calls: { model: Uint8Array; options: SolverOptions }[] = []
-  let end: { resolve(result: SolverResult): void; reject(error: Error): void }
+  interface End {
+    resolve(result: SolverResult): void
+    reject(error: Error): void
+  }
+  const calls: { model: Uint8Array; options: SolverOptions; end: End }[] = []
   const solver: Solver = {
     name: 'fake',
     version: '0',
     allDifferent: 'native',
     solve: (model, options) =>
       new Promise((resolve, reject) => {
-        calls.push({ model, options })
-        end = { resolve, reject }
+        calls.push({ model, options, end: { resolve, reject } })
       }),
   }
   return {
@@ -50,8 +52,8 @@ function fakeSolver() {
     calls,
     solution: (x: number, y: number) => calls.at(-1)!.options.onSolution!([x, y, 1]),
     finish: (status: SolverResult['status'], values: number[] = [], timeMs = 0) =>
-      end.resolve({ status, values, assumptions: [], timeMs }),
-    crash: (message: string) => end.reject(new Error(message)),
+      calls.at(-1)!.end.resolve({ status, values, assumptions: [], timeMs }),
+    crash: (message: string) => calls.at(-1)!.end.reject(new Error(message)),
   }
 }
 
@@ -374,6 +376,9 @@ describe('the next solve', () => {
     machine.solve(spec())
     await expect.poll(() => calls.length).toBe(2)
     calls[0]!.options.onSolution!([0, 0, 1])
+    calls[0]!.end.resolve({ status: 'OPTIMAL', values: [0, 0, 1], assumptions: [], timeMs: 0 })
+    await new Promise(resolve => setTimeout(resolve))
+    expect(machine.state).toBe(SolveState.Solving)
     expect(machine.solutions).toEqual([])
     expect(calls[0]!.options.signal!.aborted).toBe(true)
   })
