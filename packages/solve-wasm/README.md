@@ -28,11 +28,21 @@ if (machine.state === SolveState.Optimal) machine.solution!.values // { servers:
 | `infeasible` | There is no solution                                             |
 | `timeout`    | The time limit came first. The last solution stays, if it exists |
 
-- `solutions` has each solution, and `solution` has the last one: its `values` and its `scores`.
+- `solutions` has each better solution, and `solution` has the last one: its `values` and its `scores`.
 - An error goes back to `idle`. `error` has it, and `done` rejects.
 - `stop()` ends the solve and the machine.
-- The machine runs one stage now. It refuses a spec with more stages, because the first stage alone
-  does not give the best plan.
+
+## The stages
+
+The machine solves each objective stage in order. Each stage locks the scores of the stages before
+it, and starts its search from the last plan.
+
+- The state is `improving` from the first solution to the end of the last stage. `optimal` says that
+  each stage has its best score.
+- A solution has a score for each stage. `solutions` gets a solution only when it is better: the
+  first stage with a different score decides.
+- `timeLimitMs` is the limit of all the stages. When the time ends in stage 2, the last plan stays,
+  and the state is `timeout`.
 
 ## Threads
 

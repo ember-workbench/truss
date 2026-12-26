@@ -50,17 +50,18 @@ plans and its code never go into this repo. Three checks stand in for it:
 
 ## The solve time of `week`
 
-One thread, median of 5 runs, in headless Chromium on a cloud container (Intel Xeon, 2.1 GHz), on
-2026-12-25:
+One thread, median of 5 runs, all 3 stages, on a cloud container (Intel Xeon, 2.3 GHz), on
+2026-12-26. The WASM ports run in headless Chromium.
 
-| Port          | All 3 stages |
-| ------------- | ------------ |
-| or-tools-wasm | 1720 ms      |
-| cpsat-js      | 1383 ms      |
+| Lock and hint                     | or-tools-wasm | cpsat-js | Ruby gem |
+| --------------------------------- | ------------- | -------- | -------- |
+| `score <= best`, hint (PRD FR-10) | 1252 ms       | 1305 ms  | 1000 ms  |
+| `score <= best`, no hint          | 1355 ms       | 1126 ms  | 778 ms   |
+| `score == best`, hint             | 1120 ms       | 1272 ms  | 1242 ms  |
+| `score == best`, no hint          | 608 ms        | 921 ms   | 771 ms   |
 
-`pnpm test:browser` of PRD WI-12 gives these times. The form of the stage lock is important here. The
-compiler writes the lock of PRD FR-10, `score <= best`. With `score == best`, or-tools-wasm took
-716 ms.
+Truss uses the first row. `pnpm test:browser` gives its times for the WASM ports. The target of PRD
+NFR-1 is 5 seconds on the GitHub runner.
 
 The time changes much with the data. Of 7 random weeks of this size with two pay grades, 6 took
 0.5 s to 8 s with the Ruby gem, and one had no proof of the best cost after 12 s.

@@ -25,16 +25,15 @@ The format is in `fixture.schema.json`:
   expected result again with no solver: it reads each plan. Thus a fixture must be small. A fixture
   with the size `real` has no such check: `examples/catering/` has the proof of `catering-week`.
 - `tests/ports.test.ts` solves each fixture on `or-tools-wasm` with the native and the pairwise form
-  of `allDifferent`, and on `cpsat-js` with the pairwise form (PRD DEC-3). It uses
-  `@truss-ts/compile` and `@truss-ts/solve-wasm`. It also solves each fixture with one stage or none
-  on the solve machine.
+  of `allDifferent`, and on `cpsat-js` with the pairwise form (PRD DEC-3). It runs the solve machine
+  of `@truss-ts/solve-wasm`, and an explain solve for each infeasible fixture.
 
 ## The browser run
 
 `pnpm test:browser` solves each fixture on both ports in headless Chromium, on one thread, in a page
 with no COOP and COEP headers. It fails when the median of 5 runs of a small fixture is more than
-100 ms (PRD NFR-1). It prints the time of `catering-week`, which has no target yet. It uses the
-Chrome of `CHROME_BIN`, or the installed one.
+100 ms, or when the median of `catering-week` is more than 5 seconds (PRD NFR-1). One run is all the
+stages of the fixture. It uses the Chrome of `CHROME_BIN`, or the installed one.
 
 ## The Ruby runner
 
