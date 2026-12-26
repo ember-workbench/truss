@@ -38,6 +38,13 @@ interface Job {
 
 const nameOf = ({ event, person, role }: Job) => `${event.key}:${person.key}:${role}`
 
+/** The skill of the person in the role, plus their wish for the event. */
+function ratingOf({ event, person, role }: Job): number {
+  // `wishes[event.key]` alone also finds the names that each object has, such as `constructor`.
+  const wish = Object.hasOwn(person.wishes, event.key) ? person.wishes[event.key] : 0
+  return person.roles[role]! + (wish ?? 0)
+}
+
 /** Each job that is possible: the event needs the role, and the person has it and works that day. */
 const jobsOf = ({ events, staff }: CateringData): Job[] =>
   events.flatMap(event =>
@@ -45,7 +52,7 @@ const jobsOf = ({ events, staff }: CateringData): Job[] =>
       .filter(person => !person.daysOff?.includes(event.day))
       .flatMap(person =>
         Object.keys(event.needs)
-          .filter(role => role in person.roles)
+          .filter(role => Object.hasOwn(person.roles, role))
           .map(role => ({ event, person, role })),
       ),
   )
@@ -118,10 +125,7 @@ export function cateringModel(data: CateringData): Model {
 
   model.minimize('cost', cost)
   model.minimize('busiest', busiest)
-  model.maximize(
-    'rating',
-    total(jobs, ({ event, person, role }) => person.roles[role]! + (person.wishes[event.key] ?? 0)),
-  )
+  model.maximize('rating', total(jobs, ratingOf))
   return model
 }
 

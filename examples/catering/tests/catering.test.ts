@@ -9,6 +9,27 @@ import { cateringModel, planOf, type CateringData, type Plan } from '../src/cate
 const ROOT = join(import.meta.dirname, '..')
 const read = (...path: string[]): unknown => JSON.parse(readFileSync(join(ROOT, ...path), 'utf8'))
 
+describe('a name that each JavaScript object has', () => {
+  // The Ruby example gives the same variables and ratings.
+  const event = { key: 'toString', day: 0, start: 10, end: 14, needs: { constructor: 1 } }
+  const person = { rate: 20, maxHours: 8, wishes: {} }
+  const data: CateringData = {
+    budget: 900,
+    restHours: 11,
+    events: [event],
+    staff: [
+      { ...person, key: 'ada', roles: { cook: 5 } },
+      { ...person, key: 'ben', roles: { constructor: 7 } },
+    ],
+  }
+
+  it('is a role only of the people who have it, and a wish only when the data has it', () => {
+    const { variables, objectives } = cateringModel(data).toSpec()
+    expect(variables.map(({ name }) => name)).toEqual(['toString:ben:constructor', 'busiest'])
+    expect(objectives.at(-1)!.terms).toEqual([{ var: 'toString:ben:constructor', coeff: 7 }])
+  })
+})
+
 for (const name of ['day', 'week']) {
   describe(`the data set ${name}`, () => {
     const data = read('data', `${name}.json`) as CateringData
