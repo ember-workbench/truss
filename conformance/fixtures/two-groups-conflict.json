@@ -93,6 +93,7 @@
   },
   "expect": {
     "status": "INFEASIBLE",
-    "conflicts": [["min-servers", "staff-limit"]]
+    "conflicts": [["min-servers", "staff-limit"]],
+    "relax": [{ "steps": ["staff-limit"], "status": "OPTIMAL", "scores": [1110] }]
   }
 }

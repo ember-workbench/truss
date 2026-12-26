@@ -78,6 +78,7 @@
   },
   "expect": {
     "status": "INFEASIBLE",
-    "conflicts": [[]]
+    "conflicts": [[]],
+    "relax": [{ "steps": [], "status": "INFEASIBLE", "scores": [] }]
   }
 }

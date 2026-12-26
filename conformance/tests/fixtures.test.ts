@@ -2,7 +2,7 @@
 // check does not use a solver: it reads every plan of the fixture (enumerate.ts).
 import { describe, expect, it } from 'vitest'
 import { validateSpec } from '@truss-ts/spec'
-import { conflictSets, solve } from './enumerate.ts'
+import { conflictSets, relaxations, solve } from './enumerate.ts'
 import { checkFixture, fixtures, type Fixture } from './fixtures.ts'
 
 const [first] = fixtures
@@ -32,12 +32,27 @@ describe('the fixture format', () => {
     const base = fixtures.find(({ fixture }) => fixture.name === 'infeasible-hard-and-soft')!
     const change = (conflicts: unknown) => ({
       ...base.fixture,
-      expect: { status: 'INFEASIBLE', conflicts },
+      expect: { ...base.fixture.expect, conflicts },
     })
     expect(checkFixture(change(undefined))).not.toEqual([])
     expect(checkFixture(change([]))).not.toEqual([])
     expect(checkFixture(change([['room-size']]))).not.toEqual([])
     expect(checkFixture(change([['nobody']]))).not.toEqual([])
+  })
+
+  it('refuses an INFEASIBLE fixture with no relax result, or with one that is not possible', () => {
+    const base = fixtures.find(({ fixture }) => fixture.name === 'infeasible-hard-and-soft')!
+    const change = (relax: unknown) => ({
+      ...base.fixture,
+      expect: { ...base.fixture.expect, relax },
+    })
+    const good = { steps: ['big-party'], status: 'OPTIMAL', scores: [50] }
+    expect(checkFixture(change([good]))).toEqual([])
+    expect(checkFixture(change(undefined))).not.toEqual([])
+    expect(checkFixture(change([]))).not.toEqual([])
+    expect(checkFixture(change([{ ...good, steps: ['room-size'] }]))).not.toEqual([])
+    expect(checkFixture(change([{ ...good, scores: [] }]))).not.toEqual([])
+    expect(checkFixture(change([{ ...good, status: 'INFEASIBLE' }]))).not.toEqual([])
   })
 })
 
@@ -97,5 +112,5 @@ function resultOf({ spec }: Fixture): Fixture['expect'] {
   )
   return scores
     ? { status: 'OPTIMAL', scores }
-    : { status: 'INFEASIBLE', conflicts: conflictSets(spec) }
+    : { status: 'INFEASIBLE', conflicts: conflictSets(spec), relax: relaxations(spec) }
 }

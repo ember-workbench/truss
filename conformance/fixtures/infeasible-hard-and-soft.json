@@ -93,6 +93,7 @@
   },
   "expect": {
     "status": "INFEASIBLE",
-    "conflicts": [["big-party"]]
+    "conflicts": [["big-party"]],
+    "relax": [{ "steps": ["big-party"], "status": "OPTIMAL", "scores": [50] }]
   }
 }

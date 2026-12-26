@@ -1,6 +1,7 @@
 // Finds the result of a small spec with no solver: it reads each plan. The conformance test uses
 // it as an independent source for the expected results.
 import type { Constraint, Spec, Term } from '@truss-ts/spec'
+import type { Relaxation } from './fixtures.ts'
 
 type Plan = Map<string, number>
 
@@ -82,4 +83,25 @@ export function conflictSets(spec: Spec): string[][] {
     if (!hasSmaller && !feasible(subset)) conflicts.push(subset)
   }
   return conflicts
+}
+
+/**
+ * Each possible result of Relax (PRD FR-9). A step turns off the group with the lowest priority of a
+ * conflict set. A solver can give each of the conflict sets, so each one is a different first step.
+ */
+export function relaxations(spec: Spec, steps: string[] = []): Relaxation[] {
+  const left = { ...spec, groups: spec.groups.filter(({ key }) => !steps.includes(key)) }
+  const scores = solve(
+    left,
+    left.groups.map(({ key }) => key),
+  )
+  if (scores) return [{ steps, status: 'OPTIMAL', scores }]
+  const conflicts = conflictSets(left)
+  if (conflicts.some(conflict => conflict.length === 0))
+    return [{ steps, status: 'INFEASIBLE', scores: [] }]
+  const priority = new Map(spec.groups.map(({ key, priority }) => [key, priority]))
+  const lowest = conflicts.map(conflict =>
+    conflict.reduce((a, b) => (priority.get(b)! < priority.get(a)! ? b : a)),
+  )
+  return [...new Set(lowest)].flatMap(key => relaxations(spec, [...steps, key]))
 }
