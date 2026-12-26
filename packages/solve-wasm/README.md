@@ -43,6 +43,7 @@ it, and starts its search from the last plan.
   first stage with a different score decides.
 - `timeLimitMs` is the limit of all the stages. When the time ends in stage 2, the last plan stays,
   and the state is `timeout`.
+- The machine reads the spec at the start of each stage. Do not change the spec during a solve.
 
 ## Threads
 
@@ -51,7 +52,11 @@ and COEP headers. With these headers, `threads` can be more than 1.
 
 ## The solvers
 
-`orToolsWasm()` is the default. To use the second one, install `cpsat-js` and give it to `solve`:
+`orToolsWasm()` is the default. It has one worker, so solves at the same time take turns. Each stage
+is one solve. Thus the stages of two machines take turns, and a later machine can also hold back the
+first one, also past its `timeLimitMs`: the wait does not count. `stop()` ends the wait.
+
+To use the second one, install `cpsat-js` and give it to `solve`:
 
 ```ts
 import { cpsatJs } from '@truss-ts/solve-wasm/cpsat-js'

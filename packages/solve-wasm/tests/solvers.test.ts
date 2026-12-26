@@ -1,7 +1,8 @@
 // The two WASM solvers behind the one Solver interface, and `solve` on the default one (PRD WI-12).
+import { getEventListeners } from 'node:events'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import type { Spec } from '@truss-ts/spec'
 import { compile, encode } from '@truss-ts/compile'
 import { orToolsWasm, solve, SolveState } from '@truss-ts/solve-wasm'
@@ -71,6 +72,73 @@ describe('or-tools-wasm', () => {
     expect(ticks).toBeGreaterThan(10)
   }, 30_000)
 
+  it('solves two specs at the same time, one after the other', async () => {
+    const machines = ['stage-lock', 'knapsack'].map(name => solve(specOf(name)))
+    await Promise.all(machines.map(machine => machine.done))
+    expect(machines.map(({ solution }) => solution!.scores)).toEqual([[400, 20], [51]])
+  }, 30_000)
+
+  it('gives a turn to each stage, so the stages of two machines take turns', async () => {
+    const order: string[] = []
+    const solver = (name: string) => {
+      const wasm = orToolsWasm()
+      let stage = 0
+      return {
+        ...wasm,
+        solve: (...args: Parameters<typeof wasm.solve>) => {
+          const call = `${name}${++stage}`
+          return wasm.solve(...args).finally(() => order.push(call))
+        },
+      }
+    }
+    // Each spec has two stages.
+    const machines = ['a', 'b'].map(name => solve(specOf('stage-lock'), { solver: solver(name) }))
+    await Promise.all(machines.map(machine => machine.done))
+    expect(order).toEqual(['a1', 'b1', 'a2', 'b2'])
+    expect(machines.map(({ solution }) => solution!.scores)).toEqual([
+      [400, 20],
+      [400, 20],
+    ])
+  }, 30_000)
+
+  it('solves a spec directly after the stop of a different solve', async () => {
+    const long = solve(longStage)
+    await expect.poll(() => long.state, { timeout: 20_000 }).toBe(SolveState.Improving)
+    long.stop()
+    const waits = solve(week)
+    const next = solve(specOf('knapsack'))
+    waits.stop()
+    await next.done
+    expect(next.solution!.scores).toEqual([51])
+    await Promise.all([long.done, waits.done])
+  }, 30_000)
+
+  it('ends the wait of a solve that stops, and keeps the order of the others', async () => {
+    const solver = orToolsWasm()
+    const ended: string[] = []
+    const start = (name: string, spec: Spec, options = {}) =>
+      solver
+        .solve(encode(compile(spec).proto), { threads: 1, ...options })
+        .finally(() => ended.push(name))
+    const { signal } = new AbortController()
+    const stops = new AbortController()
+    let solutions = 0
+    const first = start('first', longStage, { onSolution: () => solutions++ })
+    const second = start('second', specOf('knapsack'), { signal: stops.signal })
+    const third = start('third', specOf('knapsack'), { signal })
+    await expect.poll(() => solutions, { timeout: 20_000 }).toBeGreaterThan(0)
+    stops.abort()
+    await expect(second).rejects.toBe(stops.signal.reason)
+    expect(ended).toEqual(['second'])
+    // An abort before the call does not wait either.
+    await expect(start('fourth', week, { signal: stops.signal })).rejects.toBe(stops.signal.reason)
+    expect((await third).status).toBe('OPTIMAL')
+    await first
+    expect(ended).toEqual(['second', 'fourth', 'first', 'third'])
+    expect(getEventListeners(stops.signal, 'abort')).toEqual([])
+    expect(getEventListeners(signal, 'abort')).toEqual([])
+  }, 30_000)
+
   it('stops when the machine stops', async () => {
     const machine = solve(longStage)
     await expect.poll(() => machine.state, { timeout: 20_000 }).toBe(SolveState.Improving)
@@ -78,6 +146,33 @@ describe('or-tools-wasm', () => {
     machine.stop()
     await new Promise(resolve => setTimeout(resolve, 200))
     expect(machine.solutions.length).toBe(count)
+  }, 30_000)
+})
+
+describe('cpsat-js', () => {
+  const model = encode(compile(specOf('knapsack'), { allDifferent: 'pairwise' }).proto)
+
+  it('does not start a solve that stops during the load', async () => {
+    const controller = new AbortController()
+    const { signal } = controller
+    const result = cpsatJs().solve(model, { threads: 1, signal })
+    controller.abort()
+    await expect(result).rejects.toBe(signal.reason)
+  }, 30_000)
+
+  it('loads the WASM file again after a load that failed', async () => {
+    // A new copy of the module has no WASM instance yet.
+    vi.resetModules()
+    const { cpsatJs } = await import('@truss-ts/solve-wasm/cpsat-js')
+    const { CpSolver } = await import('cpsat-js/portable')
+    const create = vi.spyOn(CpSolver, 'create')
+    create.mockRejectedValueOnce(new Error('the WASM file did not load'))
+    const run = () => cpsatJs().solve(model, { threads: 1 })
+    await expect(run()).rejects.toThrow('the WASM file did not load')
+    expect((await run()).status).toBe('OPTIMAL')
+    expect((await run()).status).toBe('OPTIMAL')
+    expect(create).toHaveBeenCalledTimes(2)
+    create.mockRestore()
   }, 30_000)
 })
 
