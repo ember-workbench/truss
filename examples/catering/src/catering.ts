@@ -57,49 +57,65 @@ const jobsOf = ({ events, staff }: CateringData): Job[] =>
       ),
   )
 
+/** A job with its variable. */
+type PlannedJob = Job & { on: Variable }
+
+const hours = ({ event }: Job) => event.end - event.start
+
+const count = (jobs: PlannedJob[]) => sum(jobs.map(({ on }) => on))
+
+const total = (jobs: PlannedJob[], value: (job: Job) => number): Linear =>
+  sum(jobs.map(job => job.on.times(value(job))))
+
+const eventsOf = (jobs: PlannedJob[]) => [...new Set(jobs.map(({ event }) => event))]
+
+/** The jobs of a person at each pair of their events for which `test` is true. */
+function pairs(jobs: PlannedJob[], test: (a: Event, b: Event) => boolean): PlannedJob[][] {
+  const events = eventsOf(jobs)
+  return events.flatMap((a, i) =>
+    events
+      .slice(i + 1)
+      .filter(b => test(a, b))
+      .map(b => jobs.filter(({ event }) => event === a || event === b)),
+  )
+}
+
+/** One rule for each role of each event. */
+const staffRules = (events: Event[], jobs: PlannedJob[]) =>
+  events.flatMap(event =>
+    Object.entries(event.needs).map(([role, need]) =>
+      count(jobs.filter(job => job.event === event && job.role === role)).equals(need),
+    ),
+  )
+
+/** One role of a person at each event, and no two events at the same time. */
+function oneJobRules(jobs: PlannedJob[]) {
+  const same = eventsOf(jobs).map(event => jobs.filter(job => job.event === event))
+  return [...same, ...pairs(jobs, overlap)]
+    .filter(list => list.length > 1)
+    .map(list => count(list).atMost(1))
+}
+
+/** No late event of a person before an early event of the next day. */
+const restRules = (jobs: PlannedJob[], restHours: number) =>
+  pairs(jobs, (a, b) => shortRest(a, b, restHours)).map(list => count(list).atMost(1))
+
 export function cateringModel(data: CateringData): Model {
   const model = createModel()
   const jobs = jobsOf(data).map(job => ({ ...job, on: model.bool(nameOf(job)) }))
   const busiest = model.int('busiest', 0, data.events.length)
-
-  type PlannedJob = Job & { on: Variable }
-  const count = (list: PlannedJob[]) => sum(list.map(({ on }) => on))
-  const total = (list: PlannedJob[], value: (job: Job) => number): Linear =>
-    sum(list.map(job => job.on.times(value(job))))
-  const hours = ({ event }: Job) => event.end - event.start
   const cost = total(jobs, job => hours(job) * job.person.rate)
   const people = data.staff
     .map(person => ({ person, jobs: jobs.filter(job => job.person === person) }))
     .filter(({ jobs }) => jobs.length > 0)
-  /** The jobs of a person at each pair of their events for which `test` is true. */
-  const pairs = (list: PlannedJob[], test: (a: Event, b: Event) => boolean) => {
-    const events = [...new Set(list.map(({ event }) => event))]
-    return events.flatMap((a, i) =>
-      events
-        .slice(i + 1)
-        .filter(b => test(a, b))
-        .map(b => list.filter(({ event }) => event === a || event === b)),
-    )
-  }
 
-  model.hard(
-    'staff-each-event',
-    data.events.flatMap(event =>
-      Object.entries(event.needs).map(([role, need]) =>
-        count(jobs.filter(job => job.event === event && job.role === role)).equals(need),
-      ),
-    ),
-    { label: 'Each event has the staff that it needs', priority: 100 },
-  )
+  model.hard('staff-each-event', staffRules(data.events, jobs), {
+    label: 'Each event has the staff that it needs',
+    priority: 100,
+  })
   model.hard(
     'one-job-at-a-time',
-    people.flatMap(({ jobs }) => {
-      const events = [...new Set(jobs.map(({ event }) => event))]
-      const same = events.map(event => jobs.filter(job => job.event === event))
-      return [...same, ...pairs(jobs, overlap)]
-        .filter(list => list.length > 1)
-        .map(list => count(list).atMost(1))
-    }),
+    people.flatMap(({ jobs }) => oneJobRules(jobs)),
     { label: 'A person has one job at a time', priority: 100 },
   )
   model.hard(
@@ -116,9 +132,7 @@ export function cateringModel(data: CateringData): Model {
   model.soft(
     'rest',
     40,
-    people.flatMap(({ jobs }) =>
-      pairs(jobs, (a, b) => shortRest(a, b, data.restHours)).map(list => count(list).atMost(1)),
-    ),
+    people.flatMap(({ jobs }) => restRules(jobs, data.restHours)),
     { label: 'Each person rests after a late event' },
   )
   model.soft('budget', 20, [cost.atMost(data.budget)], { label: 'The cost stays in the budget' })
