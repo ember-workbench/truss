@@ -78,6 +78,11 @@ describe('the transitions of the solve machine', () => {
     expect(calls[0]!.model.length).toBeGreaterThan(0)
   })
 
+  it('gives the threads of the options to the solver, and no time limit by default', async () => {
+    const { calls } = await solving({ threads: 4 })
+    expect(calls[0]!.options).toMatchObject({ threads: 4, timeLimitMs: undefined })
+  })
+
   it('solving -> improving: the first solution, with its score (FR-7)', async () => {
     const { machine, solution } = await solving()
     solution(3, 4)
@@ -216,6 +221,23 @@ describe('a spec with two stages (PRD FR-10)', () => {
     expect(calls).toHaveLength(1)
   })
 
+  it('goes to timeout with no stage 2 when no time is left', async () => {
+    const { machine, calls, finish } = await solving({ timeLimitMs: 2000 }, stages)
+    finish('OPTIMAL', [4, 2, 1], 2000)
+    await machine.done
+    expect(machine.state).toBe(SolveState.Timeout)
+    expect(calls).toHaveLength(1)
+  })
+
+  it('is optimal when the last stage has a proof, also with no time left', async () => {
+    const { machine, calls, finish } = await solving({ timeLimitMs: 2000 }, stages)
+    finish('OPTIMAL', [4, 2, 1], 1000)
+    await expect.poll(() => calls.length).toBe(2)
+    finish('OPTIMAL', [4, 9, 1], 1500)
+    await machine.done
+    expect(machine.state).toBe(SolveState.Optimal)
+  })
+
   it('goes to timeout with no stage 2 when stage 1 has no proof', async () => {
     const { machine, calls, finish } = await solving({ timeLimitMs: 2000 }, stages)
     finish('FEASIBLE', [4, 2, 1], 2000)
@@ -274,6 +296,16 @@ describe('an error', () => {
     await failed(machine, 'the WASM file did not load')
   })
 
+  it('has the text of a rejection that is not an Error', async () => {
+    const machine = new SolveMachine({
+      ...fakeSolver().solver,
+      solve: () => Promise.reject('no WASM'),
+    })
+    machine.solve(spec())
+    await failed(machine, 'no WASM')
+    expect(machine.error).toBeInstanceOf(Error)
+  })
+
   it('is a model that the solver refuses', async () => {
     const { machine, finish } = await solving()
     finish('MODEL_INVALID')
@@ -284,6 +316,13 @@ describe('an error', () => {
     const machine = new SolveMachine(fakeSolver().solver)
     machine.solve({ ...spec(), version: 2 } as unknown as Spec)
     await failed(machine, '/version')
+  })
+
+  it('names the part that the spec does not have', async () => {
+    const machine = new SolveMachine(fakeSolver().solver)
+    const { objectives: _, ...incomplete } = spec()
+    machine.solve(incomplete as Spec)
+    await failed(machine, 'the spec has no "objectives"')
   })
 
   it('is a proof of no solution after a solution', async () => {
@@ -326,6 +365,14 @@ describe('stop', () => {
     await new Promise(resolve => setTimeout(resolve))
     expect(fake.calls).toEqual([])
     await machine.done
+  })
+
+  it('ends the solve with no error when the solver rejects', async () => {
+    const { machine, crash } = await solving()
+    machine.stop()
+    crash('aborted')
+    await machine.done
+    expect(machine.error).toBeUndefined()
   })
 
   it('aborts the solver, and a late solution changes nothing', async () => {
