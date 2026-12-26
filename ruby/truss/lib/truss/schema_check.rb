@@ -128,7 +128,7 @@ module Truss
       extra = schema.fetch("additionalProperties", true)
       return errors if extra == true
 
-      (value.keys - known.keys).sort_by { |key| utf16(key) }.each do |key|
+      (value.keys - known.keys).sort_by { |key| utf16_order(key) }.each do |key|
         at = self.class.child(pointer, key)
         errors.concat(extra ? check(extra, value[key], at) : [SpecError.new(at, "is not a known property")])
       end
@@ -148,10 +148,10 @@ module Truss
       messages
     end
 
-    # JavaScript sorts text by its UTF-16 code units, and Ruby by its bytes. They are different for a
-    # character above U+FFFF.
-    def utf16(key)
-      key.to_s.encode("UTF-16BE", invalid: :replace, undef: :replace)
+    # JavaScript sorts text by its UTF-16 code units, and Ruby by its bytes. The two orders are the same
+    # when each character above U+FFFF (four bytes) has its place before U+E000, as its surrogates have.
+    def utf16_order(key)
+      key.to_s.b.gsub(/[\xF0-\xF4][\x80-\xBF]{3}/n) { |character| "\xED\xAF".b + character }
     end
 
     def type?(value, type)

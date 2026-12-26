@@ -74,6 +74,13 @@ RSpec.describe "Truss.validate" do
     expect(Truss.validate(spec).map(&:pointer)).to eq(["/a", "/b", "/\u{1F600}", "/\u{FFFD}"])
   end
 
+  # JSON.parse gives these three bytes for the text "\udc00", which is one code unit in JavaScript.
+  it "gives a low surrogate that stands alone its place between U+1F600 and U+E000" do
+    keys = ["\u{E000}", "\xED\xB0\x80", "\u{1F600}", "\u{D7FF}"]
+    spec = Shared.valid.first["spec"].merge(keys.to_h { |key| [key, 1] })
+    expect(Truss.validate(spec).map(&:pointer)).to eq(keys.reverse.map { |key| "/#{key}" })
+  end
+
   it "gives errors, and does not raise, for a spec with symbol keys and string keys" do
     spec = Shared.valid.first["spec"].merge(rules: [], "extra" => 1)
     expect(Truss.validate(spec).map(&:to_s))
