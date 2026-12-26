@@ -25,12 +25,14 @@ module Truss
       @errors << SpecError.new(pointer, message)
     end
 
-    # Checks an expression that must have the type `wanted`. An unknown type is not an error here.
+    # Checks an expression that must have the type `wanted`, and gives `wanted`. An unknown type is
+    # not an error here.
     def expect(expr, at, wanted)
       type = type_of(expr, at)
-      return if wanted.nil? || type.nil? || type == wanted
+      return wanted if wanted.nil? || type.nil? || type == wanted
 
       fail_at(at, "must give #{NAMES.fetch(wanted)}, not #{NAMES.fetch(type)}")
+      wanted
     end
 
     # The type of an expression, or nil when an error hides it. The recursion of `in` and `cond` is
@@ -42,12 +44,10 @@ module Truss
       when "and", "or"
         expr["items"].each_with_index { |item, i| expect(item, "#{at}/items/#{i}", "boolean") }
         "boolean"
-      when "not"
-        expect(expr["item"], "#{at}/item", "boolean")
-        "boolean"
+      when "not" then expect(expr["item"], "#{at}/item", "boolean")
       when "arith"
-        %w[left right].each { |side| expect(expr[side], "#{at}/#{side}", "number") }
-        "number"
+        expect(expr["left"], "#{at}/left", "number")
+        expect(expr["right"], "#{at}/right", "number")
       when "in"
         type = type_of(expr["item"], "#{at}/item")
         expr["list"].each_with_index { |item, i| expect(item, "#{at}/list/#{i}", type) }
@@ -56,7 +56,6 @@ module Truss
         expect(expr["test"], "#{at}/test", "boolean")
         type = type_of(expr["then"], "#{at}/then")
         expect(expr["else"], "#{at}/else", type)
-        type
       when "cmp" then comparison_type(expr, at)
       end
     end
