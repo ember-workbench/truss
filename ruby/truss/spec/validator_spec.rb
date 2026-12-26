@@ -153,6 +153,7 @@ RSpec.describe Truss::SchemaCheck do
     }
     expect(messages(schema, 3)).to eq(["9 or more", "1 or less", "2 or less", "0 or less"].map { |text| "the spec must be #{text}" })
     expect(messages(schema, 2)).to eq(["9 or more", "1 or less"].map { |text| "the spec must be #{text}" })
+    expect([{ "if" => {} }, { "then" => { "maximum" => 0 } }].map { |alone| messages(alone, 3) }).to eq([[], []])
   end
 
   it "gives the errors of each item, and of the known properties before the other ones" do
