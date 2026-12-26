@@ -28,10 +28,7 @@ module Truss
     # The checks of names and types run only on a spec that the schema accepts.
     def errors
       # The schema of v1 says nothing about a spec of another version, so this error stands alone.
-      if @spec.is_a?(Hash) && @spec.key?("version") && !KNOWN_VERSIONS.include?(@spec["version"])
-        known = KNOWN_VERSIONS.join(", ")
-        return [SpecError.new("/version", "is not a known spec version. The known versions are: #{known}")]
-      end
+      return [unknown_version] if other_version?
 
       schema_errors = SchemaCheck.new(SCHEMA).errors(@spec)
       return schema_errors unless schema_errors.empty?
@@ -44,6 +41,15 @@ module Truss
     end
 
     private
+
+    def other_version?
+      @spec.is_a?(Hash) && @spec.key?("version") && !KNOWN_VERSIONS.include?(@spec["version"])
+    end
+
+    def unknown_version
+      known = KNOWN_VERSIONS.join(", ")
+      SpecError.new("/version", "is not a known spec version. The known versions are: #{known}")
+    end
 
     def fail_at(pointer, message)
       @errors << SpecError.new(pointer, message)
@@ -117,6 +123,10 @@ module Truss
       pipeline["edges"].each_with_index do |edge, i|
         %w[from to].each { |side| exists(steps, edge[side], "#{at}/edges/#{i}/#{side}", "names a step that does not exist") }
       end
+      check_measures(pipeline, at)
+    end
+
+    def check_measures(pipeline, at)
       variants = pipeline["steps"].flat_map { |step| step["variants"] }
       measures = variants.flat_map { |variant| variant["measures"].keys }.to_set
       %w[budgets objectives].each do |list|
