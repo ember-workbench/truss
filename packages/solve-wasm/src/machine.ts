@@ -1,7 +1,7 @@
 import { Machine, State, transition } from '@switchyard-ts/core'
 import { compile, encode } from '@truss-ts/compile'
 import type { Spec } from '@truss-ts/spec'
-import type { Solver } from './solver'
+import type { Solver, SolverResult } from './solver'
 
 /** The states of a solve (PRD FR-7). */
 export class SolveState extends State {
@@ -118,10 +118,7 @@ export class SolveMachine extends Machine<SolveState> {
     if (signal.aborted) return
     try {
       const state = await this.#runStages(spec, options, signal)
-      if (signal.aborted) return
-      if (state === SolveState.Optimal) this.prove()
-      else if (state === SolveState.Infeasible) this.refute()
-      else this.expire()
+      if (!signal.aborted) this.#finish(state)
     } catch (cause) {
       if (signal.aborted) return
       const error = cause instanceof Error ? cause : new Error(String(cause))
@@ -130,46 +127,68 @@ export class SolveMachine extends Machine<SolveState> {
     }
   }
 
+  #finish(state: SolveState): void {
+    if (state === SolveState.Optimal) this.prove()
+    else if (state === SolveState.Infeasible) this.refute()
+    else this.expire()
+  }
+
   /** Solves each stage in order, and gives the last state of the machine. */
   async #runStages(spec: Spec, options: MachineOptions, signal: AbortSignal): Promise<SolveState> {
-    const { name, allDifferent } = this.#solver
     const add = (values: number[]) => {
       const next = solutionOf(spec, values)
       if (!signal.aborted && isBetter(spec, next, this.solution)) this.improve(next)
     }
     let timeLimitMs = options.timeLimitMs
-    let stage = 0
-    do {
-      const { proto } = compile(spec, {
-        allDifferent,
-        scores: this.solution?.scores.slice(0, stage),
-        hint: this.solution?.values,
-      })
-      const { status, values, timeMs } = await this.#solver.solve(encode(proto), {
+    for (let stage = 0; ; stage++) {
+      const result = await this.#solver.solve(this.#modelOf(spec, stage), {
         threads: options.threads ?? 1,
         timeLimitMs,
         signal,
         onSolution: add,
       })
       if (signal.aborted) return SolveState.Idle
-      if (status === 'MODEL_INVALID') throw new Error(`${name} refused the model`)
-      if (status === 'INFEASIBLE') {
-        // The last plan keeps each lock, so a later stage always has a plan.
-        if (this.solution) throw new Error(`${name} found a solution, and then no solution`)
-        return SolveState.Infeasible
-      }
-      // A solver can prove its first solution before it streams one.
-      if (status !== 'UNKNOWN') add(values)
-      if (status !== 'OPTIMAL') return SolveState.Timeout
-      stage++
-      if (timeLimitMs !== undefined) timeLimitMs -= timeMs
+      const end = this.#endOf(result, add)
+      if (end) return end
+      if (stage + 1 >= spec.objectives.length) return SolveState.Optimal
+      timeLimitMs = timeLeft(timeLimitMs, result)
       // 0 is no limit for some solvers, so a stage with no time does not start.
-      if (stage < spec.objectives.length && timeLimitMs !== undefined && timeLimitMs <= 0)
-        return SolveState.Timeout
-    } while (stage < spec.objectives.length)
-    return SolveState.Optimal
+      if (isOver(timeLimitMs)) return SolveState.Timeout
+    }
+  }
+
+  /** The bytes of the model of a stage. */
+  #modelOf(spec: Spec, stage: number): Uint8Array {
+    const { proto } = compile(spec, {
+      allDifferent: this.#solver.allDifferent,
+      scores: this.solution?.scores.slice(0, stage),
+      hint: this.solution?.values,
+    })
+    return encode(proto)
+  }
+
+  /** The state in which a result ends the solve, or undefined when the next stage can start. */
+  #endOf(
+    { status, values }: SolverResult,
+    add: (values: number[]) => void,
+  ): SolveState | undefined {
+    const { name } = this.#solver
+    if (status === 'MODEL_INVALID') throw new Error(`${name} refused the model`)
+    if (status === 'INFEASIBLE') {
+      // The last plan keeps each lock, so a later stage always has a plan.
+      if (this.solution) throw new Error(`${name} found a solution, and then no solution`)
+      return SolveState.Infeasible
+    }
+    // A solver can prove its first solution before it streams one.
+    if (status !== 'UNKNOWN') add(values)
+    return status === 'OPTIMAL' ? undefined : SolveState.Timeout
   }
 }
+
+const timeLeft = (limitMs: number | undefined, { timeMs }: SolverResult) =>
+  limitMs === undefined ? undefined : limitMs - timeMs
+
+const isOver = (limitMs: number | undefined) => limitMs !== undefined && limitMs <= 0
 
 /** The variables of the spec come first in the model, in the same order (see `compile`). */
 function solutionOf(spec: Spec, values: number[]): Solution {
