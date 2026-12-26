@@ -19,8 +19,8 @@ When working in this repository, use the Skillsaw skills that apply to your task
   chosen on 2026-12-08. The design review `docs/design-reviews/2026-12-08-model-builder-design/`
   is closed with this result.
 - The conformance suite pins the or-tools gem 0.18.2: PRD DEC-6. FW-1 tests it.
-- The packages `@truss-ts/spec`, `@truss-ts/model` (the TypeScript DSL) and
-  `@truss-ts/test-support` exist. The spec has the JSON
+- The packages `@truss-ts/spec`, `@truss-ts/model` (the TypeScript DSL),
+  `@truss-ts/compile` (the compiler to a `CpModelProto`) and `@truss-ts/test-support` exist. The spec has the JSON
   Schema of spec v1 and its validator (PRD WI-5). See "The gate".
 - Published copies (private artifacts):
   - One-pager: https://claude.ai/artifact/97XK9rDNrUpttGTvdBSVjg

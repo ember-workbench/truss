@@ -80,6 +80,9 @@ importers:
 
   conformance:
     devDependencies:
+      '@truss-ts/compile':
+        specifier: workspace:*
+        version: link:../packages/compile
       '@truss-ts/spec':
         specifier: workspace:*
         version: link:../packages/spec
@@ -253,6 +256,22 @@ importers:
         version: link:../../packages/spec
 
   packages/cli: {}
+
+  packages/compile:
+    dependencies:
+      '@truss-ts/spec':
+        specifier: workspace:^
+        version: link:../spec
+    devDependencies:
+      '@bufbuild/protobuf':
+        specifier: ^2.17.0
+        version: 2.17.0
+      cpsat-js:
+        specifier: 1.6.0
+        version: 1.6.0
+      tsup:
+        specifier: ^8.5.1
+        version: 8.5.1(postcss@8.5.34)(supports-color@7.2.0)(typescript@6.0.3)(yaml@2.9.1)
 
   packages/model:
     dependencies:
