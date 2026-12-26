@@ -1,34 +1,16 @@
 // Runs a fixture on one solver. The Vitest suite and the page of the browser run use it.
 import { compile, encode } from '@truss-ts/compile'
-import type { Solver } from '@truss-ts/solve-wasm'
+import { solve, type Solver } from '@truss-ts/solve-wasm'
 import type { Spec } from '@truss-ts/spec'
 import type { Fixture } from './fixtures.ts'
 
-/** Solves each stage in order. Each stage locks the scores of the stages before it. */
-async function solveStages({ allDifferent, solve }: Solver, spec: Spec) {
-  const scores: number[] = []
-  let status
-  do {
-    const { proto } = compile(spec, { allDifferent, scores })
-    const result = await solve(encode(proto), { threads: 1 })
-    status = result.status
-    const stage = spec.objectives[scores.length]
-    if (status !== 'OPTIMAL' || !stage) break
-    const names = spec.variables.map(({ name }) => name)
-    scores.push(
-      stage.terms.reduce(
-        (sum, term) => sum + term.coeff * result.values[names.indexOf(term.var)]!,
-        0,
-      ),
-    )
-  } while (scores.length < spec.objectives.length)
-  return { status, scores }
-}
-
 /** The groups of the conflict set, in alphabetical order. */
-async function explain({ allDifferent, solve }: Solver, spec: Spec) {
-  const { proto, groupLiterals } = compile(spec, { allDifferent, explain: true })
-  const { assumptions } = await solve(encode(proto), { threads: 1 })
+async function explain(solver: Solver, spec: Spec) {
+  const { proto, groupLiterals } = compile(spec, {
+    allDifferent: solver.allDifferent,
+    explain: true,
+  })
+  const { assumptions } = await solver.solve(encode(proto), { threads: 1 })
   return [...groupLiterals]
     .filter(([, literal]) => assumptions.includes(literal))
     .map(([key]) => key)
@@ -40,7 +22,11 @@ export async function problemOf(
   solver: Solver,
   { spec, expect }: Fixture,
 ): Promise<string | undefined> {
-  const { status, scores } = await solveStages(solver, spec)
+  // The solve machine runs all the stages.
+  const machine = solve(spec, { solver })
+  await machine.done
+  const status = machine.state.value.toUpperCase()
+  const scores = machine.solution?.scores ?? []
   if (status !== expect.status)
     return `the status is ${status}, and the fixture expects ${expect.status}`
   if (expect.status === 'OPTIMAL')

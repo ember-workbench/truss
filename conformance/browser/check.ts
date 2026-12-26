@@ -2,11 +2,13 @@
 
 /** PRD NFR-1: the median time of each small fixture on one thread in headless Chromium. */
 export const TARGET_MS = 100
+/** PRD NFR-1: the median time of the fixture of real size, all its stages. */
+export const REAL_TARGET_MS = 5000
 
 export interface Row {
   fixture: string
   solver: string
-  /** NFR-1 has a target for the small fixtures only. The owner sets the target of the real size. */
+  /** False for the fixture of real size, which has its own target. */
   small: boolean
   /** The first difference from the expected result. */
   problem: string | undefined
@@ -30,9 +32,10 @@ export function problemsOf({ crossOriginIsolated, rows, ticksBeforeOptimal }: Re
   if (rows.length === 0) problems.push('The page solved no fixture')
   for (const { fixture, solver, small, problem, medianMs } of rows) {
     if (problem) problems.push(`${fixture} on ${solver}: ${problem}`)
-    if (small && medianMs > TARGET_MS)
+    const targetMs = small ? TARGET_MS : REAL_TARGET_MS
+    if (medianMs > targetMs)
       problems.push(
-        `${fixture} on ${solver}: the median is ${medianMs} ms, and the target is ${TARGET_MS} ms`,
+        `${fixture} on ${solver}: the median is ${medianMs} ms, and the target is ${targetMs} ms`,
       )
   }
   return problems

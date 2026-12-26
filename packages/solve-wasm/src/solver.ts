@@ -30,6 +30,8 @@ export interface SolverResult {
   values: number[]
   /** For INFEASIBLE: the literals of the conflict set (sufficient_assumptions_for_infeasibility). */
   assumptions: number[]
+  /** The time of the solver, with no time to load it. */
+  timeMs: number
 }
 
 /** One build of CP-SAT. It solves the bytes of a CpModelProto. */

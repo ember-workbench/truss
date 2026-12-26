@@ -31,6 +31,7 @@ export const orToolsWasm = (): Solver => ({
       status: statusOf(response.status),
       values: numbers(response.solution),
       assumptions: numbers(response.sufficientAssumptionsForInfeasibility),
+      timeMs: (response.wallTime ?? 0) * 1000,
     }
   },
 })

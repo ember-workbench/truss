@@ -18,6 +18,8 @@ export interface CompileOptions {
    * stage. The default is no score, so the objective is the first stage.
    */
   scores?: readonly number[]
+  /** The last plan: values by variable name. The solver starts its search from it (FR-10). */
+  hint?: Readonly<Record<string, number>>
   /** An explain solve: the group literals are assumptions, and there is no objective (FR-8). */
   explain?: boolean
 }
@@ -38,7 +40,7 @@ const LIMIT = 2n ** 62n
  */
 export function compile(spec: Spec, options: CompileOptions = {}): Compiled {
   assertSpec(spec)
-  const { allDifferent = 'native', scores = [], explain = false } = options
+  const { allDifferent = 'native', scores = [], hint, explain = false } = options
   if (scores.length > spec.objectives.length)
     throw new Error(`compile: ${scores.length} scores for ${spec.objectives.length} stages`)
 
@@ -63,9 +65,10 @@ export function compile(spec: Spec, options: CompileOptions = {}): Compiled {
       .flatMap(item => constraintsOf(item, sum, allDifferent))
       .map(body => ({ enforcementLiteral, ...body }))
   })
+  const solutionHint = hint && hintOf(hint, indexes)
   if (explain) {
     const assumptions = [...groupLiterals.values()]
-    return { proto: { variables, constraints, assumptions }, groupLiterals }
+    return { proto: { variables, constraints, solutionHint, assumptions }, groupLiterals }
   }
 
   scores.forEach((score, i) => {
@@ -76,7 +79,10 @@ export function compile(spec: Spec, options: CompileOptions = {}): Compiled {
   })
   const stage = spec.objectives[scores.length]
   const objective = stage && objectiveOf(stage, sum(stage.terms))
-  return { proto: { variables, constraints, objective, assumptions: [] }, groupLiterals }
+  return {
+    proto: { variables, constraints, objective, solutionHint, assumptions: [] },
+    groupLiterals,
+  }
 }
 
 type Body = Pick<ConstraintProto, 'linear' | 'allDiff'>
@@ -124,6 +130,17 @@ function linearOf(terms: Term[], indexes: Map<string, number>): LinearProto {
     byIndex.set(index, (byIndex.get(index) ?? 0n) + BigInt(coeff))
   }
   return { vars: [...byIndex.keys()], coeffs: [...byIndex.values()] }
+}
+
+function hintOf(hint: Readonly<Record<string, number>>, indexes: Map<string, number>) {
+  const entries = Object.entries(hint)
+  const vars = entries.map(([name]) => {
+    const index = indexes.get(name)
+    if (index === undefined)
+      throw new Error(`compile: the hint names ${name}, which is not a variable`)
+    return index
+  })
+  return { vars, values: entries.map(([, value]) => BigInt(value)) }
 }
 
 function domainOf(op: '<=' | '>=' | '==', rhs: number): bigint[] {

@@ -1,0 +1,64 @@
+{
+  "name": "stage-lock",
+  "description": "Stage 2 must keep the score of stage 1 (PRD FR-10). A fake menu of 4 dishes. Stage 1: the lowest cost, which is 400. Stage 2: the highest quality. With no lock, stage 2 takes the plan of quality 36, which costs 800.",
+  "spec": {
+    "version": 1,
+    "variables": [
+      { "name": "soups", "min": 0, "max": 4 },
+      { "name": "salads", "min": 0, "max": 4 },
+      { "name": "roasts", "min": 0, "max": 4 }
+    ],
+    "groups": [
+      {
+        "key": "four-dishes",
+        "priority": 9,
+        "hard": true,
+        "constraints": [
+          {
+            "linear": {
+              "terms": [
+                { "var": "soups", "coeff": 1 },
+                { "var": "salads", "coeff": 1 },
+                { "var": "roasts", "coeff": 1 }
+              ],
+              "op": "==",
+              "rhs": 4
+            }
+          }
+        ]
+      },
+      {
+        "key": "two-soups-or-fewer",
+        "priority": 2,
+        "hard": false,
+        "constraints": [
+          { "linear": { "terms": [{ "var": "soups", "coeff": 1 }], "op": "<=", "rhs": 2 } }
+        ]
+      }
+    ],
+    "objectives": [
+      {
+        "name": "cost",
+        "sense": "minimize",
+        "terms": [
+          { "var": "soups", "coeff": 100 },
+          { "var": "salads", "coeff": 100 },
+          { "var": "roasts", "coeff": 200 }
+        ]
+      },
+      {
+        "name": "quality",
+        "sense": "maximize",
+        "terms": [
+          { "var": "soups", "coeff": 3 },
+          { "var": "salads", "coeff": 5 },
+          { "var": "roasts", "coeff": 9 }
+        ]
+      }
+    ]
+  },
+  "expect": {
+    "status": "OPTIMAL",
+    "scores": [400, 20]
+  }
+}

@@ -1,6 +1,7 @@
 // The solve machine (PRD WI-12, FR-7): one test for each transition of the state diagram. The relax
 // transition is WI-14. A fake solver gives the solutions and the result.
 import { describe, expect, it } from 'vitest'
+import { compile, encode } from '@truss-ts/compile'
 import type { Spec } from '@truss-ts/spec'
 import {
   SolveMachine,
@@ -48,8 +49,8 @@ function fakeSolver() {
     solver,
     calls,
     solution: (x: number, y: number) => calls.at(-1)!.options.onSolution!([x, y, 1]),
-    finish: (status: SolverResult['status'], values: number[] = []) =>
-      end.resolve({ status, values, assumptions: [] }),
+    finish: (status: SolverResult['status'], values: number[] = [], timeMs = 0) =>
+      end.resolve({ status, values, assumptions: [], timeMs }),
     crash: (message: string) => end.reject(new Error(message)),
   }
 }
@@ -158,6 +159,90 @@ describe('the transitions of the solve machine', () => {
   }
 })
 
+describe('a spec with two stages (PRD FR-10)', () => {
+  const stages = spec({
+    objectives: [
+      { name: 'cost', sense: 'minimize', terms: [{ var: 'x', coeff: 100 }] },
+      { name: 'quality', sense: 'maximize', terms: [{ var: 'y', coeff: 1 }] },
+    ],
+  })
+
+  it('solves stage 2 with the locked score and the plan of stage 1 as its hint', async () => {
+    const { machine, calls, finish } = await solving({}, stages)
+    finish('OPTIMAL', [4, 2, 1])
+    await expect.poll(() => calls.length).toBe(2)
+    expect(machine.state).toBe(SolveState.Improving)
+    expect(machine.solution!.scores).toEqual([400, 2])
+    expect(calls[1]!.model).toEqual(
+      encode(compile(stages, { scores: [400], hint: { x: 4, y: 2 } }).proto),
+    )
+    finish('OPTIMAL', [4, 9, 1])
+    await machine.done
+    expect(machine.state).toBe(SolveState.Optimal)
+    expect(machine.solutions.map(({ scores }) => scores)).toEqual([
+      [400, 2],
+      [400, 9],
+    ])
+    expect(calls).toHaveLength(2)
+  })
+
+  it('adds a solution only when it is better, so the hint does not show two times', async () => {
+    const { machine, calls, solution, finish } = await solving({}, stages)
+    finish('OPTIMAL', [4, 5, 1])
+    await expect.poll(() => calls.length).toBe(2)
+    solution(4, 5)
+    solution(4, 3)
+    expect(machine.solutions).toHaveLength(1)
+    solution(4, 6)
+    expect(machine.solutions.map(({ scores }) => scores)).toEqual([
+      [400, 5],
+      [400, 6],
+    ])
+  })
+
+  it('gives stage 2 the time that stage 1 did not use', async () => {
+    const { calls, finish } = await solving({ timeLimitMs: 2000 }, stages)
+    finish('OPTIMAL', [4, 2, 1], 1500)
+    await expect.poll(() => calls.length).toBe(2)
+    expect(calls[1]!.options.timeLimitMs).toBe(500)
+  })
+
+  it('goes to timeout with no stage 2 when stage 1 used all the time', async () => {
+    const { machine, calls, finish } = await solving({ timeLimitMs: 2000 }, stages)
+    finish('OPTIMAL', [4, 2, 1], 2001)
+    await machine.done
+    expect(machine.state).toBe(SolveState.Timeout)
+    expect(machine.solution!.scores).toEqual([400, 2])
+    expect(calls).toHaveLength(1)
+  })
+
+  it('goes to timeout with no stage 2 when stage 1 has no proof', async () => {
+    const { machine, calls, finish } = await solving({ timeLimitMs: 2000 }, stages)
+    finish('FEASIBLE', [4, 2, 1], 2000)
+    await machine.done
+    expect(machine.state).toBe(SolveState.Timeout)
+    expect(calls).toHaveLength(1)
+  })
+
+  it('keeps the plan of stage 1 when the time ends in stage 2', async () => {
+    const { machine, calls, finish } = await solving({ timeLimitMs: 2000 }, stages)
+    finish('OPTIMAL', [4, 2, 1], 10)
+    await expect.poll(() => calls.length).toBe(2)
+    finish('UNKNOWN')
+    await machine.done
+    expect(machine.state).toBe(SolveState.Timeout)
+    expect(machine.solution!.values).toEqual({ x: 4, y: 2 })
+  })
+
+  it('does not start stage 2 after a stop', async () => {
+    const { machine, calls, finish } = await solving({}, stages)
+    machine.stop()
+    finish('OPTIMAL', [4, 2, 1])
+    await machine.done
+    expect(calls).toHaveLength(1)
+  })
+})
+
 describe('the score', () => {
   it('is 0 and not -0 for a maximize stage', async () => {
     const terms = [{ var: 'x', coeff: -1 }]
@@ -201,11 +286,11 @@ describe('an error', () => {
     await failed(machine, '/version')
   })
 
-  it('is a spec with more than one stage, until WI-13', async () => {
-    const [stage] = spec().objectives
-    const machine = new SolveMachine(fakeSolver().solver)
-    machine.solve(spec({ objectives: [stage!, { ...stage!, name: 'second' }] }))
-    await failed(machine, 'The solve machine runs one stage, and the spec has 2')
+  it('is a proof of no solution after a solution', async () => {
+    const { machine, solution, finish } = await solving()
+    solution(1, 0)
+    finish('INFEASIBLE')
+    await failed(machine, 'fake found a solution, and then no solution')
   })
 
   it('goes away with the next solve', async () => {

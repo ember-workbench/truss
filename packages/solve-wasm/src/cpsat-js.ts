@@ -36,6 +36,7 @@ export const cpsatJs = (): Solver => ({
       status: statusOf(status),
       values: response.solution.map(Number),
       assumptions: response.sufficientAssumptionsForInfeasibility.map(Number),
+      timeMs: response.wallTime * 1000,
     }
   },
 })
