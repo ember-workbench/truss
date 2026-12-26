@@ -61,12 +61,13 @@ module Truss
     end
 
     def add_hint(compiled, hint)
-      hint.each do |name, value|
-        variable = compiled.variables.fetch(name) do
-          message = "compile: the hint names #{name}, which is not a variable"
-          raise KeyError.new(message, receiver: compiled.variables, key: name)
-        end
-        compiled.model.add_hint(variable, value)
+      hint.each { |name, value| compiled.model.add_hint(hinted(compiled.variables, name), value) }
+    end
+
+    def hinted(variables, name)
+      variables.fetch(name) do
+        message = "compile: the hint names #{name}, which is not a variable"
+        raise KeyError.new(message, receiver: variables, key: name)
       end
     end
 
