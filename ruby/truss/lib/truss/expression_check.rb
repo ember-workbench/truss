@@ -10,11 +10,11 @@ module Truss
     # `inputs` gives the type of each input by name.
     def initialize(inputs)
       @inputs = inputs
-      @errors = []
     end
 
     # The errors of a predicate: an expression that must give a boolean.
     def errors(ast, pointer)
+      @errors = []
       expect(ast, pointer, "boolean")
       @errors
     end

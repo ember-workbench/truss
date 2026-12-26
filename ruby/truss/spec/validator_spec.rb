@@ -78,3 +78,13 @@ RSpec.describe "Truss.validate!" do
     expect(Truss.validate!(spec)).to be(spec)
   end
 end
+
+RSpec.describe Truss::ExpressionCheck do
+  it "gives only the errors of the predicate that it gets" do
+    check = described_class.new({ "guests" => "number" })
+    first = check.errors({ "kind" => "var", "name" => "guests" }, "/a")
+    second = check.errors({ "kind" => "lit", "value" => "x" }, "/b")
+    expect(first.map(&:to_s)).to eq(["/a must give a boolean, not a number"])
+    expect(second.map(&:to_s)).to eq(["/b must give a boolean, not a string"])
+  end
+end
