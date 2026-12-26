@@ -78,6 +78,29 @@ describe('or-tools-wasm', () => {
     expect(machines.map(({ solution }) => solution!.scores)).toEqual([[400, 20], [51]])
   }, 30_000)
 
+  it('gives a turn to each stage, so the stages of two machines take turns', async () => {
+    const order: string[] = []
+    const solver = (name: string) => {
+      const wasm = orToolsWasm()
+      let stage = 0
+      return {
+        ...wasm,
+        solve: (...args: Parameters<typeof wasm.solve>) => {
+          const call = `${name}${++stage}`
+          return wasm.solve(...args).finally(() => order.push(call))
+        },
+      }
+    }
+    // Each spec has two stages.
+    const machines = ['a', 'b'].map(name => solve(specOf('stage-lock'), { solver: solver(name) }))
+    await Promise.all(machines.map(machine => machine.done))
+    expect(order).toEqual(['a1', 'b1', 'a2', 'b2'])
+    expect(machines.map(({ solution }) => solution!.scores)).toEqual([
+      [400, 20],
+      [400, 20],
+    ])
+  }, 30_000)
+
   it('solves a spec directly after the stop of a different solve', async () => {
     const long = solve(longStage)
     await expect.poll(() => long.state, { timeout: 20_000 }).toBe(SolveState.Improving)

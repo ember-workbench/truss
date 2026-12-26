@@ -29,8 +29,10 @@ async function waitFor(turn: Promise<unknown>, signal: AbortSignal | undefined):
 }
 
 /**
- * The default solver, or-tools-wasm (PRD DEC-3). The first solve loads the WASM file. Solves at the
- * same time run one after the other.
+ * The default solver, or-tools-wasm (PRD DEC-3). The first solve loads the WASM file.
+ *
+ * Solves at the same time take turns. Each stage of a machine is one solve, so a later machine can
+ * also hold back the first one between two stages, also past its `timeLimitMs`.
  *
  * It solves in a worker. In the page itself, a solve blocks the page, and each solution arrives
  * only at the end. The worker needs no COOP and COEP headers.
