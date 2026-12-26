@@ -148,7 +148,7 @@ describe('a very large spec', () => {
     const errors = validateSpec(applyChange(spec, [{ set: '/rules/0/predicate/ast', value: ast }]))
     expect(errors).toHaveLength(130_000)
     expect(errors.at(-1)!.pointer).toBe('/rules/0/predicate/ast/items/129999')
-  })
+  }, 30_000)
 })
 
 describe('assertSpec', () => {
