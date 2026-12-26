@@ -1,4 +1,8 @@
 {
   "files": [],
-  "references": [{ "path": "./packages/spec" }, { "path": "./packages/test-support" }]
+  "references": [
+    { "path": "./packages/spec" },
+    { "path": "./packages/model" },
+    { "path": "./packages/test-support" }
+  ]
 }

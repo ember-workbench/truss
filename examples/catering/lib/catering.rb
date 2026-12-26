@@ -55,7 +55,7 @@ module Catering
       group("rest", "Each person rests after a late event", 40, false, rest(data, all)),
       group("budget", "The cost stays in the budget", 20, false,
             [linear(all.map { |job| term(job.name, job.cost) }, "<=", data["budget"])])
-    ].reject { |item| item["constraints"].empty? }
+    ]
   end
 
   def staffing(data, all)

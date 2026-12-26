@@ -20,6 +20,7 @@ export default defineConfig({
       'packages/*/tests/**/*.test.ts',
       'spikes/*/tests/**/*.test.ts',
       'conformance/tests/**/*.test.ts',
+      'examples/*/tests/**/*.test.ts',
     ],
   },
 })

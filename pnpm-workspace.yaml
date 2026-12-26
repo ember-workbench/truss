@@ -5,6 +5,8 @@ packages:
   - 'spikes/*'
   # The conformance fixtures and their tests (PRD WI-6). Private and not published.
   - 'conformance'
+  # The examples (PRD WI-9 and WI-10). Private and not published.
+  - 'examples/*'
 
 allowBuilds:
   core-js: false

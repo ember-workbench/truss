@@ -1,0 +1,11 @@
+{
+  "name": "truss-example-catering",
+  "private": true,
+  "description": "The catering example of Truss: a staff planner with fake data, in Ruby and in TypeScript.",
+  "license": "MIT",
+  "type": "module",
+  "devDependencies": {
+    "@truss-ts/model": "workspace:*",
+    "@truss-ts/spec": "workspace:*"
+  }
+}
