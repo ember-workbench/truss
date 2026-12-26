@@ -1,6 +1,6 @@
 {
   "name": "@truss-ts/compile",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Compiles a Truss spec into a CP-SAT model (CpModelProto) for the WASM solvers.",
   "license": "MIT",
   "author": "Joe Gaudet <joe@joegaudet.com>",
