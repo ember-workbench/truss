@@ -72,82 +72,147 @@ const either = (names: string[]) =>
 export const child = (pointer: string, key: string | number): string =>
   `${pointer}/${String(key).replaceAll('~', '~0').replaceAll('/', '~1')}`
 
+/** All the errors of a value. */
 export function checkSchema(root: Schema, value: unknown): SpecError[] {
-  return check(root, root, value, '')
+  const errors: SpecError[] = []
+  new SchemaCheck(root).check(root, value, '', errors)
+  return errors
 }
 
-function check(root: Schema, schema: Schema, value: unknown, pointer: string): SpecError[] {
-  if (schema.$ref !== undefined) {
-    const name = schema.$ref.replace('#/$defs/', '')
-    return check(root, root.$defs![name]!, value, pointer)
-  }
-  const errors: SpecError[] = []
-  const fail = (message: string, at = pointer) => errors.push({ pointer: at, message })
+/**
+ * Each method adds the errors of a value to `errors`. Only the methods that call `check` again are
+ * in the class. They are few and small, because each level of a predicate needs a part of the stack.
+ */
+class SchemaCheck {
+  readonly #root: Schema
 
-  if (schema.type !== undefined) {
-    const types = [schema.type].flat()
-    if (!types.some(type => hasType(value, type))) {
-      fail(`must be ${either(types.map(type => TYPE_NAMES[type]!))}`)
-      return errors
+  constructor(root: Schema) {
+    this.#root = root
+  }
+
+  check(ref: Schema, value: unknown, pointer: string, errors: SpecError[]): void {
+    const schema = this.#resolve(ref)
+    const fail = (message: string) => errors.push({ pointer, message })
+    if (!checkType(schema, value, fail)) return
+    checkValue(schema, value, fail)
+    if (Array.isArray(value)) this.#checkList(schema, value, pointer, errors)
+    if (isObject(value)) this.#checkObject(schema, value, pointer, errors)
+    for (const part of schema.allOf ?? []) this.check(part, value, pointer, errors)
+    if (this.#passesIf(schema, value, pointer)) this.check(schema.then!, value, pointer, errors)
+  }
+
+  /** The schema that a `$ref` names, or the schema itself. */
+  #resolve(schema: Schema): Schema {
+    if (schema.$ref === undefined) return schema
+    return this.#resolve(this.#root.$defs![schema.$ref.replace('#/$defs/', '')]!)
+  }
+
+  /** True when the value must also pass `then`. */
+  #passesIf(schema: Schema, value: unknown, pointer: string): boolean {
+    if (!schema.if || !schema.then) return false
+    const errors: SpecError[] = []
+    this.check(schema.if, value, pointer, errors)
+    return errors.length === 0
+  }
+
+  #checkList(schema: Schema, value: unknown[], pointer: string, errors: SpecError[]): void {
+    checkLength(schema, value, message => errors.push({ pointer, message }))
+    const seen = seenFor(schema)
+    const { length } = value
+    // A loop, because `forEach` makes two more calls for each level. Both skip a hole of the list.
+    for (let i = 0; i < length; i++) {
+      if (!(i in value)) continue
+      const item = value[i]
+      if (seen && isRepeat(item, seen))
+        errors.push({ pointer: child(pointer, i), message: 'is in the list two times' })
+      if (schema.items) this.check(schema.items, item, child(pointer, i), errors)
     }
   }
-  if (schema.const !== undefined && value !== schema.const)
-    fail(`must be ${JSON.stringify(schema.const)}`)
-  if (schema.enum !== undefined && !schema.enum.includes(value)) {
-    const refused = schema['x-refused'] ?? {}
-    if (typeof value === 'string' && Object.hasOwn(refused, value)) fail(refused[value]!)
-    else fail(`must be one of: ${schema.enum.map(item => JSON.stringify(item)).join(', ')}`)
+
+  #checkObject(schema: Schema, value: Json, pointer: string, errors: SpecError[]): void {
+    const keys = Object.keys(value)
+    checkKeys(schema, value, keys, message => errors.push({ pointer, message }))
+    // The known properties first, in the order of the schema, so the order of the errors does not
+    // depend on the order of the keys in the spec.
+    for (const [key, property] of Object.entries(schema.properties ?? {}))
+      if (Object.hasOwn(value, key)) this.check(property, value[key], child(pointer, key), errors)
+    const extra = schema.additionalProperties
+    for (const key of unknownKeys(schema, keys)) {
+      if (typeof extra === 'object') this.check(extra, value[key], child(pointer, key), errors)
+      else errors.push({ pointer: child(pointer, key), message: 'is not a known property' })
+    }
   }
-  if (typeof value === 'string') {
-    if (schema.minLength !== undefined && value.length < schema.minLength) fail('must not be empty')
-    if (schema.pattern !== undefined && !new RegExp(schema.pattern).test(value))
-      fail('does not have the correct form')
-  }
-  if (typeof value === 'number') {
-    if (schema.minimum !== undefined && value < schema.minimum)
-      fail(`must be ${schema.minimum} or more`)
-    if (schema.maximum !== undefined && value > schema.maximum)
-      fail(`must be ${schema.maximum} or less`)
-  }
-  if (Array.isArray(value)) {
-    if (schema.minItems !== undefined && value.length < schema.minItems)
-      fail(`must have ${schema.minItems} or more items`)
-    value.forEach((item, i) => {
-      // The schema uses `uniqueItems` for lists of strings only.
-      if (schema.uniqueItems && value.indexOf(item) < i)
-        fail('is in the list two times', child(pointer, i))
-      if (schema.items) errors.push(...check(root, schema.items, item, child(pointer, i)))
-    })
-  }
-  if (isObject(value)) errors.push(...checkObject(root, schema, value, pointer))
-  for (const part of schema.allOf ?? []) errors.push(...check(root, part, value, pointer))
-  if (schema.if && schema.then && check(root, schema.if, value, pointer).length === 0)
-    errors.push(...check(root, schema.then, value, pointer))
-  return errors
 }
 
-function checkObject(root: Schema, schema: Schema, value: Json, pointer: string): SpecError[] {
-  const errors: SpecError[] = []
-  const fail = (message: string, at = pointer) => errors.push({ pointer: at, message })
-  const keys = Object.keys(value)
-  for (const key of schema.required ?? [])
-    if (!Object.hasOwn(value, key)) fail(`has no ${JSON.stringify(key)}`)
-  if (schema.minProperties !== undefined && keys.length < schema.minProperties)
-    fail(`must have ${schema.minProperties} or more properties`)
-  if (schema.maxProperties !== undefined && keys.length > schema.maxProperties)
-    fail(`must have ${schema.maxProperties} or fewer properties`)
+type Fail = (message: string) => void
 
-  // The known properties first, in the order of the schema, so the order of the errors does not
-  // depend on the order of the keys in the spec.
-  const known = schema.properties ?? {}
-  for (const [key, property] of Object.entries(known))
-    if (Object.hasOwn(value, key))
-      errors.push(...check(root, property, value[key], child(pointer, key)))
-  const extra = schema.additionalProperties
-  if (extra === undefined || extra === true) return errors
-  for (const key of keys.filter(name => !Object.hasOwn(known, name)).sort()) {
-    if (extra === false) fail('is not a known property', child(pointer, key))
-    else errors.push(...check(root, extra, value[key], child(pointer, key)))
-  }
-  return errors
+/** False for a value of a wrong type. The other keywords then say nothing about it. */
+function checkType({ type }: Schema, value: unknown, fail: Fail): boolean {
+  if (type === undefined) return true
+  const types = [type].flat()
+  if (types.some(name => hasType(value, name))) return true
+  fail(`must be ${either(types.map(name => TYPE_NAMES[name]!))}`)
+  return false
+}
+
+/** The keywords that read one value. */
+function checkValue(schema: Schema, value: unknown, fail: Fail): void {
+  if (schema.const !== undefined && value !== schema.const)
+    fail(`must be ${JSON.stringify(schema.const)}`)
+  if (schema.enum !== undefined && !schema.enum.includes(value))
+    fail(refusalOf(schema, value) ?? `must be one of: ${schema.enum.map(textOf).join(', ')}`)
+  if (typeof value === 'string') checkText(schema, value, fail)
+  if (typeof value === 'number') checkNumber(schema, value, fail)
+}
+
+const textOf = (item: unknown) => JSON.stringify(item)
+
+/** Why v1 refuses a value that a person can expect. */
+function refusalOf(schema: Schema, value: unknown): string | undefined {
+  const refused = schema['x-refused'] ?? {}
+  return typeof value === 'string' && Object.hasOwn(refused, value) ? refused[value] : undefined
+}
+
+function checkText({ minLength, pattern }: Schema, value: string, fail: Fail): void {
+  if (minLength !== undefined && value.length < minLength) fail('must not be empty')
+  if (pattern !== undefined && !new RegExp(pattern).test(value))
+    fail('does not have the correct form')
+}
+
+function checkNumber({ minimum, maximum }: Schema, value: number, fail: Fail): void {
+  if (minimum !== undefined && value < minimum) fail(`must be ${minimum} or more`)
+  if (maximum !== undefined && value > maximum) fail(`must be ${maximum} or less`)
+}
+
+function checkLength({ minItems }: Schema, value: unknown[], fail: Fail): void {
+  if (minItems !== undefined && value.length < minItems) fail(`must have ${minItems} or more items`)
+}
+
+/** An empty set of items for a list that can have each item only one time. */
+const seenFor = ({ uniqueItems }: Schema) => (uniqueItems ? new Set<unknown>() : undefined)
+
+/**
+ * True for an item that is already in the list, and for NaN, which is not equal to itself. It does
+ * not compare the content of objects, because the schema uses `uniqueItems` only for strings.
+ */
+function isRepeat(item: unknown, seen: Set<unknown>): boolean {
+  if (seen.has(item) || Number.isNaN(item)) return true
+  seen.add(item)
+  return false
+}
+
+/** The keywords that read the keys of an object. */
+function checkKeys(schema: Schema, value: Json, keys: string[], fail: Fail): void {
+  const { required = [], minProperties, maxProperties } = schema
+  for (const key of required) if (!Object.hasOwn(value, key)) fail(`has no ${JSON.stringify(key)}`)
+  if (minProperties !== undefined && keys.length < minProperties)
+    fail(`must have ${minProperties} or more properties`)
+  if (maxProperties !== undefined && keys.length > maxProperties)
+    fail(`must have ${maxProperties} or fewer properties`)
+}
+
+/** The keys that `additionalProperties` checks, in the order of their text. */
+function unknownKeys({ properties = {}, additionalProperties }: Schema, keys: string[]): string[] {
+  if (additionalProperties === undefined || additionalProperties === true) return []
+  return keys.filter(name => !Object.hasOwn(properties, name)).sort()
 }

@@ -1,7 +1,7 @@
 import { checkPredicate } from './expression-check'
 import { checkSchema, type Schema, type SpecError } from './schema-check'
 import specSchema from './spec-v1.schema.json'
-import type { InputType, Pipeline, Rule, Spec, Term } from './types'
+import type { Constraint, InputType, Pipeline, Rule, Spec, Term } from './types'
 
 /** The JSON Schema of spec v1 (draft 2020-12). */
 export const schema = specSchema as Schema
@@ -27,13 +27,7 @@ export class InvalidSpecError extends Error {
  */
 export function validateSpec(spec: unknown): SpecError[] {
   // The schema of v1 says nothing about a spec of another version, so this error stands alone.
-  if (
-    typeof spec === 'object' &&
-    spec !== null &&
-    !Array.isArray(spec) &&
-    'version' in spec &&
-    !KNOWN_VERSIONS.includes(spec.version)
-  ) {
+  if (hasOtherVersion(spec)) {
     const known = KNOWN_VERSIONS.join(', ')
     return [
       {
@@ -43,8 +37,15 @@ export function validateSpec(spec: unknown): SpecError[] {
     ]
   }
   const errors = checkSchema(schema, spec)
-  return errors.length > 0 ? errors : checkNames(spec as Spec)
+  return errors.length > 0 ? errors : new NameCheck().run(spec as Spec)
 }
+
+const hasOtherVersion = (spec: unknown) =>
+  typeof spec === 'object' &&
+  spec !== null &&
+  !Array.isArray(spec) &&
+  'version' in spec &&
+  !KNOWN_VERSIONS.includes(spec.version)
 
 /** Throws InvalidSpecError for a spec that is not valid. */
 export function assertSpec(spec: unknown): asserts spec is Spec {
@@ -53,78 +54,118 @@ export function assertSpec(spec: unknown): asserts spec is Spec {
 }
 
 /** The checks that a JSON Schema cannot write: unique names, and names that must exist. */
-function checkNames(spec: Spec): SpecError[] {
-  const errors: SpecError[] = []
-  const fail = (pointer: string, message: string) => errors.push({ pointer, message })
+class NameCheck {
+  readonly #errors: SpecError[] = []
+  #variables = new Set<string>()
+
+  run(spec: Spec): SpecError[] {
+    this.#checkVariables(spec)
+    this.#checkGroups(spec)
+    this.#checkObjectives(spec)
+    this.#checkRules(spec.rules ?? [])
+    this.#checkPipelines(spec.pipelines ?? [])
+    return this.#errors
+  }
+
+  #fail(pointer: string, message: string): void {
+    this.#errors.push({ pointer, message })
+  }
 
   /** Checks that each name is unique, and gives the set of names. */
-  const unique = (names: string[], pointer: (i: number) => string) => {
+  #unique(names: string[], pointer: (i: number) => string): Set<string> {
     const seen = new Set<string>()
     names.forEach((name, i) => {
-      if (seen.has(name)) fail(pointer(i), `is not unique: ${JSON.stringify(name)}`)
+      if (seen.has(name)) this.#fail(pointer(i), `is not unique: ${JSON.stringify(name)}`)
       seen.add(name)
     })
     return seen
   }
-  const exists = (names: Set<string>, name: string, pointer: string, what: string) => {
-    if (!names.has(name)) fail(pointer, `${what}: ${JSON.stringify(name)}`)
+
+  #exists(names: Set<string>, name: string, pointer: string, what: string): void {
+    if (!names.has(name)) this.#fail(pointer, `${what}: ${JSON.stringify(name)}`)
   }
 
-  const variables = unique(
-    spec.variables.map(({ name }) => name),
-    i => `/variables/${i}/name`,
-  )
-  spec.variables.forEach(({ min, max }, i) => {
-    if (min > max) fail(`/variables/${i}`, 'has a "min" that is more than its "max"')
-  })
-  const variable = (name: string, pointer: string) =>
-    exists(variables, name, pointer, 'names a variable that does not exist')
-  const terms = (list: Term[], pointer: string) =>
-    list.forEach((term, i) => variable(term.var, `${pointer}/${i}/var`))
+  #checkVariable(name: string, pointer: string): void {
+    this.#exists(this.#variables, name, pointer, 'names a variable that does not exist')
+  }
 
-  unique(
-    spec.groups.map(({ key }) => key),
-    i => `/groups/${i}/key`,
-  )
-  spec.groups.forEach((group, g) =>
-    group.constraints.forEach((constraint, c) => {
-      const at = `/groups/${g}/constraints/${c}`
-      if ('linear' in constraint) terms(constraint.linear.terms, `${at}/linear/terms`)
-      else constraint.allDifferent.forEach((name, i) => variable(name, `${at}/allDifferent/${i}`))
-    }),
-  )
+  #checkTerms(terms: Term[], pointer: string): void {
+    terms.forEach((term, i) => this.#checkVariable(term.var, `${pointer}/${i}/var`))
+  }
 
-  unique(
-    spec.objectives.map(({ name }) => name),
-    i => `/objectives/${i}/name`,
-  )
-  spec.objectives.forEach((objective, i) => terms(objective.terms, `/objectives/${i}/terms`))
+  #checkVariables({ variables }: Spec): void {
+    this.#variables = this.#unique(
+      variables.map(({ name }) => name),
+      i => `/variables/${i}/name`,
+    )
+    variables.forEach(({ min, max }, i) => {
+      if (min > max) this.#fail(`/variables/${i}`, 'has a "min" that is more than its "max"')
+    })
+  }
 
-  const checkRule = (rule: Rule, at: string) => {
+  #checkGroups({ groups }: Spec): void {
+    this.#unique(
+      groups.map(({ key }) => key),
+      i => `/groups/${i}/key`,
+    )
+    groups.forEach(({ constraints }, g) =>
+      constraints.forEach((item, c) =>
+        this.#checkConstraint(item, `/groups/${g}/constraints/${c}`),
+      ),
+    )
+  }
+
+  #checkConstraint(item: Constraint, at: string): void {
+    if ('linear' in item) this.#checkTerms(item.linear.terms, `${at}/linear/terms`)
+    else
+      item.allDifferent.forEach((name, i) => this.#checkVariable(name, `${at}/allDifferent/${i}`))
+  }
+
+  #checkObjectives({ objectives }: Spec): void {
+    this.#unique(
+      objectives.map(({ name }) => name),
+      i => `/objectives/${i}/name`,
+    )
+    objectives.forEach(({ terms }, i) => this.#checkTerms(terms, `/objectives/${i}/terms`))
+  }
+
+  #checkRules(rules: Rule[]): void {
+    this.#unique(
+      rules.map(({ key }) => key),
+      i => `/rules/${i}/key`,
+    )
+    rules.forEach((rule, i) => this.#checkRule(rule, `/rules/${i}`))
+  }
+
+  #checkRule(rule: Rule, at: string): void {
     if (rule.events.length === 0 && rule.cron === undefined)
-      fail(at, 'has no event and no "cron", so it never fires')
-    unique(
+      this.#fail(at, 'has no event and no "cron", so it never fires')
+    this.#unique(
       rule.inputs.map(({ name }) => name),
       i => `${at}/inputs/${i}/name`,
     )
     const inputs = new Map<string, InputType>(rule.inputs.map(({ name, type }) => [name, type]))
-    errors.push(...checkPredicate(rule.predicate.ast, inputs, `${at}/predicate/ast`))
+    const errors = checkPredicate(rule.predicate.ast, inputs, `${at}/predicate/ast`)
+    // A loop, because a spread of very many errors is too many arguments.
+    for (const error of errors) this.#errors.push(error)
   }
-  const rules = spec.rules ?? []
-  unique(
-    rules.map(({ key }) => key),
-    i => `/rules/${i}/key`,
-  )
-  rules.forEach((rule, i) => checkRule(rule, `/rules/${i}`))
 
-  const checkPipeline = (pipeline: Pipeline, at: string) => {
-    const steps = unique(
+  #checkPipelines(pipelines: Pipeline[]): void {
+    this.#unique(
+      pipelines.map(({ key }) => key),
+      i => `/pipelines/${i}/key`,
+    )
+    pipelines.forEach((pipeline, i) => this.#checkPipeline(pipeline, `/pipelines/${i}`))
+  }
+
+  #checkPipeline(pipeline: Pipeline, at: string): void {
+    const steps = this.#unique(
       pipeline.steps.map(({ key }) => key),
       i => `${at}/steps/${i}/key`,
     )
     const measures = new Set<string>()
     pipeline.steps.forEach((step, s) => {
-      unique(
+      this.#unique(
         step.variants.map(({ key }) => key),
         i => `${at}/steps/${s}/variants/${i}/key`,
       )
@@ -133,11 +174,20 @@ function checkNames(spec: Spec): SpecError[] {
     })
     pipeline.edges.forEach((edge, i) => {
       for (const end of ['from', 'to'] as const)
-        exists(steps, edge[end], `${at}/edges/${i}/${end}`, 'names a step that does not exist')
+        this.#exists(
+          steps,
+          edge[end],
+          `${at}/edges/${i}/${end}`,
+          'names a step that does not exist',
+        )
     })
+    this.#checkMeasures(pipeline, at, measures)
+  }
+
+  #checkMeasures(pipeline: Pipeline, at: string, measures: Set<string>): void {
     for (const list of ['budgets', 'objectives'] as const)
       pipeline[list].forEach(({ measure }, i) =>
-        exists(
+        this.#exists(
           measures,
           measure,
           `${at}/${list}/${i}/measure`,
@@ -145,11 +195,4 @@ function checkNames(spec: Spec): SpecError[] {
         ),
       )
   }
-  const pipelines = spec.pipelines ?? []
-  unique(
-    pipelines.map(({ key }) => key),
-    i => `/pipelines/${i}/key`,
-  )
-  pipelines.forEach((pipeline, i) => checkPipeline(pipeline, `/pipelines/${i}`))
-  return errors
 }
