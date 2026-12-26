@@ -81,6 +81,19 @@ describe('toSpec', () => {
     expect(() => model.toSpec()).toThrow('/groups/0/constraints/0/linear/terms/0/coeff')
   })
 
+  it('accepts a label that is undefined, for a variable as for a group', () => {
+    const model = createModel()
+    const x = model.int('x', 0, 3, { label: undefined })
+    model.bool('y', { label: undefined })
+    model.hard('g', [x.atMost(2)], { label: undefined })
+    const spec = model.toSpec()
+    expect(spec.variables.map(variable => Object.keys(variable))).toEqual([
+      ['name', 'min', 'max'],
+      ['name', 'min', 'max'],
+    ])
+    expect(Object.keys(spec.groups[0]!)).toEqual(['key', 'priority', 'hard', 'constraints'])
+  })
+
   it('gives a new spec each time, so a change to one does not change the model', () => {
     const model = createModel()
     model.hard('g', [model.int('x', 0, 3).atMost(2)])

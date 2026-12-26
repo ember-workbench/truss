@@ -25,7 +25,10 @@ export class Model {
 
   /** An integer variable from `min` to `max`. */
   int(name: string, min: number, max: number, options: { label?: string } = {}): Variable {
-    this.#spec.variables.push({ name, min, max, ...options })
+    const variable: Spec['variables'][number] = { name, min, max, ...options }
+    // JSON has no undefined, and the validator refuses it.
+    if (variable.label === undefined) delete variable.label
+    this.#spec.variables.push(variable)
     return new Variable(this, name)
   }
 
