@@ -25,7 +25,10 @@ export interface Solution {
 }
 
 export interface MachineOptions {
-  /** The time limit of all the stages. The time to load the solver does not count. */
+  /**
+   * The time limit of all the stages. The time to load the solver, and to wait for a different
+   * solve, does not count.
+   */
   timeLimitMs?: number
   /** The default is 1. More threads need the COOP and COEP headers in a browser (PRD NFR-1). */
   threads?: number

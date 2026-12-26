@@ -71,6 +71,24 @@ describe('or-tools-wasm', () => {
     expect(ticks).toBeGreaterThan(10)
   }, 30_000)
 
+  it('solves two specs at the same time, one after the other', async () => {
+    const machines = ['stage-lock', 'knapsack'].map(name => solve(specOf(name)))
+    await Promise.all(machines.map(machine => machine.done))
+    expect(machines.map(({ solution }) => solution!.scores)).toEqual([[400, 20], [51]])
+  }, 30_000)
+
+  it('solves a spec directly after the stop of a different solve', async () => {
+    const long = solve(longStage)
+    await expect.poll(() => long.state, { timeout: 20_000 }).toBe(SolveState.Improving)
+    long.stop()
+    const waits = solve(week)
+    const next = solve(specOf('knapsack'))
+    waits.stop()
+    await next.done
+    expect(next.solution!.scores).toEqual([51])
+    await Promise.all([long.done, waits.done])
+  }, 30_000)
+
   it('stops when the machine stops', async () => {
     const machine = solve(longStage)
     await expect.poll(() => machine.state, { timeout: 20_000 }).toBe(SolveState.Improving)
