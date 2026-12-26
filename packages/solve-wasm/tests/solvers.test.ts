@@ -99,6 +99,18 @@ describe('or-tools-wasm', () => {
   }, 30_000)
 })
 
+describe('cpsat-js', () => {
+  const model = encode(compile(specOf('knapsack'), { allDifferent: 'pairwise' }).proto)
+
+  it('does not start a solve that stops during the load', async () => {
+    const controller = new AbortController()
+    const { signal } = controller
+    const result = cpsatJs().solve(model, { threads: 1, signal })
+    controller.abort()
+    await expect(result).rejects.toBe(signal.reason)
+  }, 30_000)
+})
+
 describe('solve', () => {
   it('starts a solve on or-tools-wasm', async () => {
     const machine = solve(specOf('knapsack'))
