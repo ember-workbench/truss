@@ -1,6 +1,6 @@
 /// <reference types="vite/client" />
 // Solves each fixture in the page, and sends the report to run.ts.
-import { orToolsWasm, solve } from '@truss-ts/solve-wasm'
+import { orToolsWasm, solve, type Solver } from '@truss-ts/solve-wasm'
 import { cpsatJs } from '@truss-ts/solve-wasm/cpsat-js'
 import type { Fixture } from '../../tests/fixtures.ts'
 import { problemOf } from '../../tests/run.ts'
@@ -17,28 +17,29 @@ const fixtures = Object.values(modules)
 
 const round = (ms: number) => Math.round(ms * 10) / 10
 
+async function rowOf(fixture: Fixture, solver: Solver): Promise<Row> {
+  // This run is not in the median: it can include the load of the WASM file.
+  let problem = await problemOf(solver, fixture)
+  const runsMs: number[] = []
+  for (let i = 0; i < RUNS; i++) {
+    const started = performance.now()
+    problem ??= await problemOf(solver, fixture)
+    runsMs.push(round(performance.now() - started))
+  }
+  return {
+    fixture: fixture.name,
+    solver: solver.name,
+    small: fixture.size !== 'real',
+    problem,
+    runsMs,
+    medianMs: [...runsMs].sort((a, b) => a - b)[Math.floor(RUNS / 2)]!,
+  }
+}
+
 async function rowsOf(): Promise<Row[]> {
   const rows: Row[] = []
-  for (const fixture of fixtures) {
-    for (const solver of [orToolsWasm(), cpsatJs()]) {
-      // This run is not in the median: it can include the load of the WASM file.
-      let problem = await problemOf(solver, fixture)
-      const runsMs: number[] = []
-      for (let i = 0; i < RUNS; i++) {
-        const started = performance.now()
-        problem ??= await problemOf(solver, fixture)
-        runsMs.push(round(performance.now() - started))
-      }
-      rows.push({
-        fixture: fixture.name,
-        solver: solver.name,
-        small: fixture.size !== 'real',
-        problem,
-        runsMs,
-        medianMs: [...runsMs].sort((a, b) => a - b)[Math.floor(RUNS / 2)]!,
-      })
-    }
-  }
+  for (const fixture of fixtures)
+    for (const solver of [orToolsWasm(), cpsatJs()]) rows.push(await rowOf(fixture, solver))
   return rows
 }
 

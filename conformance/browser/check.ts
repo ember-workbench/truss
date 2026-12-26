@@ -30,13 +30,17 @@ export function problemsOf({ crossOriginIsolated, rows, ticksBeforeOptimal }: Re
     problems.push('The page has the COOP and COEP headers. NFR-1 is without them')
   if (ticksBeforeOptimal < 5) problems.push('The solve blocked the page')
   if (rows.length === 0) problems.push('The page solved no fixture')
-  for (const { fixture, solver, small, problem, medianMs } of rows) {
-    if (problem) problems.push(`${fixture} on ${solver}: ${problem}`)
-    const targetMs = small ? TARGET_MS : REAL_TARGET_MS
-    if (medianMs > targetMs)
-      problems.push(
-        `${fixture} on ${solver}: the median is ${medianMs} ms, and the target is ${targetMs} ms`,
-      )
-  }
+  for (const row of rows) problems.push(...problemsOfRow(row))
+  return problems
+}
+
+function problemsOfRow({ fixture, solver, small, problem, medianMs }: Row): string[] {
+  const problems: string[] = []
+  if (problem) problems.push(`${fixture} on ${solver}: ${problem}`)
+  const targetMs = small ? TARGET_MS : REAL_TARGET_MS
+  if (medianMs > targetMs)
+    problems.push(
+      `${fixture} on ${solver}: the median is ${medianMs} ms, and the target is ${targetMs} ms`,
+    )
   return problems
 }
