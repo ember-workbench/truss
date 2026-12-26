@@ -18,6 +18,7 @@
     "test": "vitest run && node --test scripts/*.test.mjs packages/cli/tests/*.test.mjs",
     "privacy:check": "node scripts/privacy-check.mjs",
     "test:ruby": "cd ruby/truss && bundle check && bundle exec rspec spec ../../examples/catering/spec && bundle exec ruby conformance/run.rb",
+    "test:browser": "node conformance/browser/run.ts",
     "test:guide": "pnpm --filter docs-app test",
     "clean": "rm -rf packages/*/dist packages/*/*.tsbuildinfo docs-app/dist",
     "changeset": "changeset",

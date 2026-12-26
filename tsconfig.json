@@ -4,6 +4,7 @@
     { "path": "./packages/spec" },
     { "path": "./packages/model" },
     { "path": "./packages/compile" },
+    { "path": "./packages/solve-wasm" },
     { "path": "./packages/test-support" }
   ]
 }

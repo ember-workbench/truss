@@ -8,6 +8,10 @@ const root = import.meta.dirname
 export default defineConfig({
   resolve: {
     alias: [
+      {
+        find: '@truss-ts/solve-wasm/cpsat-js',
+        replacement: `${root}/packages/solve-wasm/src/cpsat-js.ts`,
+      },
       // A test imports the source of the other packages, not their build.
       { find: /^@truss-ts\/([\w-]+)$/, replacement: `${root}/packages/$1/src/index.ts` },
     ],

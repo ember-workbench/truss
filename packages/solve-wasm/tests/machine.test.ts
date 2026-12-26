@@ -1,0 +1,229 @@
+// The solve machine (PRD WI-12, FR-7): one test for each transition of the state diagram. The relax
+// transition is WI-14. A fake solver gives the solutions and the result.
+import { describe, expect, it } from 'vitest'
+import type { Spec } from '@truss-ts/spec'
+import {
+  SolveMachine,
+  SolveState,
+  type Solver,
+  type SolverOptions,
+  type SolverResult,
+} from '@truss-ts/solve-wasm'
+
+const spec = (change: Partial<Spec> = {}): Spec => ({
+  version: 1,
+  variables: [
+    { name: 'x', min: 0, max: 9 },
+    { name: 'y', min: 0, max: 9 },
+  ],
+  groups: [{ key: 'limit', priority: 1, hard: false, constraints: [] }],
+  objectives: [
+    {
+      name: 'cost',
+      sense: 'minimize',
+      terms: [
+        { var: 'x', coeff: 10 },
+        { var: 'y', coeff: 1 },
+      ],
+    },
+  ],
+  ...change,
+})
+
+/** A solver that the test controls. The values have the group literal at the end. */
+function fakeSolver() {
+  const calls: { model: Uint8Array; options: SolverOptions }[] = []
+  let end: { resolve(result: SolverResult): void; reject(error: Error): void }
+  const solver: Solver = {
+    name: 'fake',
+    version: '0',
+    allDifferent: 'native',
+    solve: (model, options) =>
+      new Promise((resolve, reject) => {
+        calls.push({ model, options })
+        end = { resolve, reject }
+      }),
+  }
+  return {
+    solver,
+    calls,
+    solution: (x: number, y: number) => calls.at(-1)!.options.onSolution!([x, y, 1]),
+    finish: (status: SolverResult['status'], values: number[] = []) =>
+      end.resolve({ status, values, assumptions: [] }),
+    crash: (message: string) => end.reject(new Error(message)),
+  }
+}
+
+/** A machine that solves, after the fake solver got the model. */
+async function solving(options = {}, model = spec()) {
+  const fake = fakeSolver()
+  const machine = new SolveMachine(fake.solver)
+  machine.solve(model, options)
+  await expect.poll(() => fake.calls.length).toBe(1)
+  return { ...fake, machine }
+}
+
+describe('the transitions of the solve machine', () => {
+  it('starts in idle', () => {
+    const machine = new SolveMachine(fakeSolver().solver)
+    expect(machine.state).toBe(SolveState.Idle)
+    expect(machine.solution).toBeUndefined()
+  })
+
+  it('idle -> solving: solve', async () => {
+    const { machine, calls } = await solving({ timeLimitMs: 2000 })
+    expect(machine.state).toBe(SolveState.Solving)
+    expect(calls[0]!.options).toMatchObject({ timeLimitMs: 2000, threads: 1 })
+    expect(calls[0]!.model.length).toBeGreaterThan(0)
+  })
+
+  it('solving -> improving: the first solution, with its score (FR-7)', async () => {
+    const { machine, solution } = await solving()
+    solution(3, 4)
+    expect(machine.state).toBe(SolveState.Improving)
+    expect(machine.solution).toEqual({ values: { x: 3, y: 4 }, scores: [34] })
+  })
+
+  it('improving -> improving: a better solution', async () => {
+    const { machine, solution } = await solving()
+    const seen: unknown[] = []
+    machine.subscribe(({ solution }) => seen.push(solution?.scores))
+    solution(3, 4)
+    solution(1, 0)
+    expect(machine.state).toBe(SolveState.Improving)
+    expect(machine.solutions.map(({ scores }) => scores)).toEqual([[34], [10]])
+    expect(seen.slice(-2)).toEqual([[34], [10]])
+  })
+
+  it('improving -> optimal: a proof of optimality', async () => {
+    const { machine, solution, finish } = await solving()
+    solution(1, 0)
+    finish('OPTIMAL', [1, 0, 1])
+    await machine.done
+    expect(machine.state).toBe(SolveState.Optimal)
+    expect(machine.solutions).toHaveLength(1)
+  })
+
+  it('goes through improving when the solver streams nothing before the proof', async () => {
+    const { machine, finish } = await solving()
+    const states: string[] = []
+    machine.subscribe(({ state }) => states.push(state.value))
+    finish('OPTIMAL', [2, 0, 1])
+    await machine.done
+    expect(states.slice(-2)).toEqual(['improving', 'optimal'])
+    expect(machine.solution).toEqual({ values: { x: 2, y: 0 }, scores: [20] })
+  })
+
+  it('solving -> infeasible: a proof of no solution', async () => {
+    const { machine, finish } = await solving()
+    finish('INFEASIBLE')
+    await machine.done
+    expect(machine.state).toBe(SolveState.Infeasible)
+    expect(machine.solution).toBeUndefined()
+  })
+
+  it('solving -> timeout: the time limit with no solution', async () => {
+    const { machine, finish } = await solving({ timeLimitMs: 1 })
+    finish('UNKNOWN')
+    await machine.done
+    expect(machine.state).toBe(SolveState.Timeout)
+    expect(machine.solution).toBeUndefined()
+  })
+
+  it('improving -> timeout: the time limit, and the last solution stays (FR-7)', async () => {
+    const { machine, solution, finish } = await solving({ timeLimitMs: 1 })
+    solution(3, 4)
+    finish('FEASIBLE', [3, 4, 1])
+    await machine.done
+    expect(machine.state).toBe(SolveState.Timeout)
+    expect(machine.solution!.scores).toEqual([34])
+  })
+
+  for (const [status, state] of [
+    ['OPTIMAL', SolveState.Optimal],
+    ['INFEASIBLE', SolveState.Infeasible],
+    ['UNKNOWN', SolveState.Timeout],
+  ] as const) {
+    it(`${state.value} -> idle: an edit of the spec, and then a new solve`, async () => {
+      const { machine, calls, finish } = await solving()
+      finish(status, status === 'OPTIMAL' ? [0, 0, 1] : [])
+      await machine.done
+      expect(machine.state).toBe(state)
+      machine.edit()
+      expect(machine.state).toBe(SolveState.Idle)
+      machine.solve(spec())
+      expect(machine.solutions).toEqual([])
+      await expect.poll(() => calls.length).toBe(2)
+    })
+  }
+})
+
+describe('the score', () => {
+  it('is 0 and not -0 for a maximize stage', async () => {
+    const terms = [{ var: 'x', coeff: -1 }]
+    const { machine, solution } = await solving(
+      {},
+      spec({ objectives: [{ name: 'high', sense: 'maximize', terms }] }),
+    )
+    solution(0, 0)
+    expect(Object.is(machine.solution!.scores[0], 0)).toBe(true)
+  })
+
+  it('is an empty list for a spec with no stage', async () => {
+    const { machine, solution } = await solving({}, spec({ objectives: [] }))
+    solution(1, 2)
+    expect(machine.solution).toEqual({ values: { x: 1, y: 2 }, scores: [] })
+  })
+})
+
+describe('an error', () => {
+  const failed = async (machine: SolveMachine, message: string) => {
+    await expect(machine.done).rejects.toThrow(message)
+    expect(machine.state).toBe(SolveState.Idle)
+    expect(machine.error!.message).toContain(message)
+  }
+
+  it('of the solver goes to idle, and done rejects', async () => {
+    const { machine, crash } = await solving()
+    crash('the WASM file did not load')
+    await failed(machine, 'the WASM file did not load')
+  })
+
+  it('is a model that the solver refuses', async () => {
+    const { machine, finish } = await solving()
+    finish('MODEL_INVALID')
+    await failed(machine, 'fake refused the model')
+  })
+
+  it('is a spec that is not valid', async () => {
+    const machine = new SolveMachine(fakeSolver().solver)
+    machine.solve({ ...spec(), version: 2 } as unknown as Spec)
+    await failed(machine, '/version')
+  })
+
+  it('is a spec with more than one stage, until WI-13', async () => {
+    const [stage] = spec().objectives
+    const machine = new SolveMachine(fakeSolver().solver)
+    machine.solve(spec({ objectives: [stage!, { ...stage!, name: 'second' }] }))
+    await failed(machine, 'The solve machine runs one stage, and the spec has 2')
+  })
+
+  it('goes away with the next solve', async () => {
+    const { machine, calls, crash } = await solving()
+    crash('once')
+    await failed(machine, 'once')
+    machine.solve(spec())
+    expect(machine.error).toBeUndefined()
+    await expect.poll(() => calls.length).toBe(2)
+  })
+})
+
+describe('stop', () => {
+  it('aborts the solver, and a late solution changes nothing', async () => {
+    const { machine, calls, solution } = await solving()
+    machine.stop()
+    expect(calls[0]!.options.signal!.aborted).toBe(true)
+    solution(1, 1)
+    expect(machine.solutions).toEqual([])
+  })
+})

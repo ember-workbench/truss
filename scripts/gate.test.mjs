@@ -6,7 +6,7 @@ import { STEPS, stepsFrom } from './gate.mjs'
 test('the gate runs each check of CI, the privacy check first and the site build last', () => {
   assert.deepEqual(
     STEPS.map(([name]) => name),
-    ['privacy', 'format', 'build', 'lint', 'typecheck', 'unit', 'ruby', 'guide', 'site'],
+    ['privacy', 'format', 'build', 'lint', 'typecheck', 'unit', 'browser', 'ruby', 'guide', 'site'],
   )
 })
 
