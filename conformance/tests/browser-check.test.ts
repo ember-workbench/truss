@@ -1,6 +1,6 @@
 // The check of the browser run (PRD NFR-1): it reads the report of the page.
 import { describe, expect, it } from 'vitest'
-import { problemsOf, TARGET_MS, type Report, type Row } from '../browser/check.ts'
+import { problemsOf, REAL_TARGET_MS, TARGET_MS, type Report, type Row } from '../browser/check.ts'
 
 const row = (change: Partial<Row> = {}): Row => ({
   fixture: 'knapsack',
@@ -30,9 +30,13 @@ describe('problemsOf', () => {
     ])
   })
 
-  it('has no target for the fixture of real size, until the owner sets it', () => {
-    const rows = [row(), row({ fixture: 'catering-week', small: false, medianMs: 9000 })]
-    expect(problemsOf(report({ rows }))).toEqual([])
+  it('has a target of 5 seconds for the fixture of real size', () => {
+    const week = (medianMs: number) =>
+      problemsOf(report({ rows: [row({ fixture: 'catering-week', small: false, medianMs })] }))
+    expect(week(REAL_TARGET_MS)).toEqual([])
+    expect(week(5001)).toEqual([
+      'catering-week on or-tools-wasm: the median is 5001 ms, and the target is 5000 ms',
+    ])
   })
 
   it('names a wrong result', () => {

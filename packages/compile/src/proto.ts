@@ -6,6 +6,8 @@ export interface CpModelProto {
   variables: { name: string; domain: bigint[] }[]
   constraints: ConstraintProto[]
   objective?: LinearProto & { offset: number; scalingFactor: number }
+  /** A plan from which the solver starts its search. It can be wrong or not complete. */
+  solutionHint?: { vars: number[]; values: bigint[] }
   /** Literals that are true in an explain solve. */
   assumptions: number[]
 }
@@ -93,7 +95,8 @@ const linear = (writer: Writer, { vars, coeffs }: LinearProto) =>
   writer.ints(1, vars).ints(2, coeffs)
 
 /** The bytes of a CpModelProto. The numbers are the field numbers of cp_model.proto. */
-export function encode({ variables, constraints, objective, assumptions }: CpModelProto) {
+export function encode(proto: CpModelProto) {
+  const { variables, constraints, objective, solutionHint, assumptions } = proto
   const model = new Writer()
   for (const { name, domain } of variables)
     model.message(2, variable => variable.string(1, name).ints(2, domain))
@@ -116,5 +119,7 @@ export function encode({ variables, constraints, objective, assumptions }: CpMod
         .double(3, objective.scalingFactor)
         .ints(4, objective.coeffs),
     )
+  if (solutionHint)
+    model.message(6, writer => writer.ints(1, solutionHint.vars).ints(2, solutionHint.values))
   return model.ints(7, assumptions).finish()
 }

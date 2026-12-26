@@ -27,6 +27,8 @@ for (const solver of [orToolsWasm(), cpsatJs()]) {
       expect(result.status).toBe('OPTIMAL')
       expect(result.values.length).toBeGreaterThanOrEqual(specOf('knapsack').variables.length)
       expect(result.values.every(Number.isInteger)).toBe(true)
+      expect(result.timeMs).toBeGreaterThan(0)
+      expect(result.timeMs).toBeLessThan(10_000)
     }, 30_000)
 
     it('gives the literals of the conflict set in an explain solve', async () => {
@@ -86,6 +88,12 @@ describe('solve', () => {
     await machine.done
     expect(machine.state).toBe(SolveState.Optimal)
     expect(machine.solution!.scores).toEqual([51])
+  }, 30_000)
+
+  it('runs all the stages in the time limit', async () => {
+    const machine = solve(week, { timeLimitMs: 100 })
+    await machine.done
+    expect(machine.state).toBe(SolveState.Timeout)
   }, 30_000)
 
   it('uses the solver of the options, with its form of allDifferent', async () => {

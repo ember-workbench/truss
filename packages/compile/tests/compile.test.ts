@@ -23,6 +23,7 @@ const official = (proto: CpModelProto) =>
         : { case: 'allDiff' as const, value: allDiff! },
     })),
     objective: proto.objective,
+    solutionHint: proto.solutionHint,
     assumptions: proto.assumptions,
   })
 
@@ -172,6 +173,17 @@ describe('compile', () => {
     expect(high![0]).toBe(5n)
     expect(proto.objective).toEqual({ vars: [1], coeffs: [2n], offset: 0, scalingFactor: 1 })
     expect(() => compile(spec, { scores: [1, 2, 3, 4] })).toThrow('4 scores for 3 stages')
+  })
+
+  it('gives the last plan as the hint of the model (FR-10)', () => {
+    expect(compile(small()).proto.solutionHint).toBeUndefined()
+    const { proto } = compile(small(), { hint: { y: 4, x: -3 } })
+    expect(proto.solutionHint).toEqual({ vars: [1, 0], values: [4n, -3n] })
+    const decoded = fromBinary(CpModelProtoSchema, encode(proto))
+    expect(equals(CpModelProtoSchema, decoded, official(proto))).toBe(true)
+    expect(() => compile(small(), { hint: { z: 1 } })).toThrow(
+      'the hint names z, which is not a variable',
+    )
   })
 
   it('adds the coefficients of a variable that a sum has two times', () => {

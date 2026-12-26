@@ -1,7 +1,7 @@
 import { Machine, State, transition } from '@switchyard-ts/core'
 import { compile, encode } from '@truss-ts/compile'
 import type { Spec } from '@truss-ts/spec'
-import type { Solver, SolverResult } from './solver'
+import type { Solver } from './solver'
 
 /** The states of a solve (PRD FR-7). */
 export class SolveState extends State {
@@ -25,7 +25,7 @@ export interface Solution {
 }
 
 export interface MachineOptions {
-  /** The solver stops after this time. The time to load the solver does not count. */
+  /** The time limit of all the stages. The time to load the solver does not count. */
   timeLimitMs?: number
   /** The default is 1. More threads need the COOP and COEP headers in a browser (PRD NFR-1). */
   threads?: number
@@ -33,14 +33,18 @@ export interface MachineOptions {
 
 /**
  * One solve at a time. `solve` starts it, `edit` goes back to idle, and `stop` ends the machine. The
- * solver sends the other events. A machine runs one stage: PRD WI-13 adds the next stages.
+ * solver sends the other events. The machine solves each stage of the spec in order. Each stage locks
+ * the scores of the stages before it, and gets the last plan as its hint (PRD FR-10).
  */
 export class SolveMachine extends Machine<SolveState> {
   readonly #solver: Solver
   #abort = new AbortController()
   #done: Promise<void> = Promise.resolve()
 
-  /** Each solution of the last solve. Each one is better than the one before it. */
+  /**
+   * Each solution of the last solve. Each one is better than the one before it: the first stage with
+   * a different score decides.
+   */
   solutions: Solution[] = []
   /** The error that ended the last solve. */
   error: Error | undefined
@@ -76,7 +80,7 @@ export class SolveMachine extends Machine<SolveState> {
     this.solutions = [...this.solutions, solution]
   }
 
-  /** The solver proved that the last solution is the best one. */
+  /** The solver proved that the last solution is the best one in each stage. */
   @transition({ from: SolveState.Improving, to: SolveState.Optimal })
   prove(): void {}
 
@@ -107,15 +111,11 @@ export class SolveMachine extends Machine<SolveState> {
     // The machine is in the transition to `solving` until the next microtask.
     await Promise.resolve()
     try {
-      const result = await this.#solver.solve(this.#modelOf(spec), {
-        threads: options.threads ?? 1,
-        timeLimitMs: options.timeLimitMs,
-        signal,
-        onSolution: values => {
-          if (!signal.aborted) this.improve(solutionOf(spec, values))
-        },
-      })
-      if (!signal.aborted) this.#finish(spec, result)
+      const state = await this.#runStages(spec, options, signal)
+      if (signal.aborted) return
+      if (state === SolveState.Optimal) this.prove()
+      else if (state === SolveState.Infeasible) this.refute()
+      else this.expire()
     } catch (cause) {
       if (signal.aborted) return
       const error = cause instanceof Error ? cause : new Error(String(cause))
@@ -124,24 +124,44 @@ export class SolveMachine extends Machine<SolveState> {
     }
   }
 
-  #modelOf(spec: Spec): Uint8Array {
-    const { proto } = compile(spec, { allDifferent: this.#solver.allDifferent })
-    const stages = spec.objectives.length
-    // The first stage alone is not the best plan of the spec, so it must not look like one.
-    if (stages > 1) throw new Error(`The solve machine runs one stage, and the spec has ${stages}`)
-    return encode(proto)
-  }
-
-  #finish(spec: Spec, { status, values }: SolverResult): void {
-    if (status === 'MODEL_INVALID') throw new Error(`${this.#solver.name} refused the model`)
-    if (status === 'INFEASIBLE') return this.refute()
-    // A solver can prove its first solution before it streams one.
-    if (status !== 'UNKNOWN') {
-      const last = solutionOf(spec, values)
-      if (!isSame(this.solution, last)) this.improve(last)
+  /** Solves each stage in order, and gives the last state of the machine. */
+  async #runStages(spec: Spec, options: MachineOptions, signal: AbortSignal): Promise<SolveState> {
+    const { name, allDifferent } = this.#solver
+    const add = (values: number[]) => {
+      const next = solutionOf(spec, values)
+      if (!signal.aborted && isBetter(spec, next, this.solution)) this.improve(next)
     }
-    if (status === 'OPTIMAL') this.prove()
-    else this.expire()
+    let timeLimitMs = options.timeLimitMs
+    let stage = 0
+    do {
+      const { proto } = compile(spec, {
+        allDifferent,
+        scores: this.solution?.scores.slice(0, stage),
+        hint: this.solution?.values,
+      })
+      const { status, values, timeMs } = await this.#solver.solve(encode(proto), {
+        threads: options.threads ?? 1,
+        timeLimitMs,
+        signal,
+        onSolution: add,
+      })
+      if (signal.aborted) return SolveState.Idle
+      if (status === 'MODEL_INVALID') throw new Error(`${name} refused the model`)
+      if (status === 'INFEASIBLE') {
+        // The last plan keeps each lock, so a later stage always has a plan.
+        if (this.solution) throw new Error(`${name} found a solution, and then no solution`)
+        return SolveState.Infeasible
+      }
+      // A solver can prove its first solution before it streams one.
+      if (status !== 'UNKNOWN') add(values)
+      if (status !== 'OPTIMAL') return SolveState.Timeout
+      stage++
+      if (timeLimitMs !== undefined) timeLimitMs -= timeMs
+      // 0 is no limit for some solvers, so a stage with no time does not start.
+      if (stage < spec.objectives.length && timeLimitMs !== undefined && timeLimitMs <= 0)
+        return SolveState.Timeout
+    } while (stage < spec.objectives.length)
+    return SolveState.Optimal
   }
 }
 
@@ -158,5 +178,11 @@ function solutionOf(spec: Spec, values: number[]): Solution {
   }
 }
 
-const isSame = (a: Solution | undefined, b: Solution) =>
-  a !== undefined && Object.entries(b.values).every(([name, value]) => a.values[name] === value)
+/** The first stage with a different score decides. A plan with the same scores is not better. */
+function isBetter({ objectives }: Spec, next: Solution, last: Solution | undefined): boolean {
+  if (last === undefined) return true
+  const stage = next.scores.findIndex((score, i) => score !== last.scores[i])
+  if (stage === -1) return false
+  const less = next.scores[stage]! < last.scores[stage]!
+  return objectives[stage]!.sense === 'minimize' ? less : !less
+}

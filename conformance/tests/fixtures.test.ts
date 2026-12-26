@@ -68,6 +68,16 @@ describe('the fixtures', () => {
     expect(real[0]!.fixture.spec.variables.length).toBeGreaterThan(400)
   })
 
+  it('has a fixture where stage 2 alone breaks the score of stage 1 (PRD FR-10)', () => {
+    const { spec, expect: expected } = fixtures.find(
+      ({ file }) => file === 'stage-lock.json',
+    )!.fixture
+    const [cost, quality] = spec.objectives
+    const keys = spec.groups.map(({ key }) => key)
+    expect(solve({ ...spec, objectives: [quality!, cost!] }, keys)).toEqual([36, 800])
+    expect(expected).toEqual({ status: 'OPTIMAL', scores: [400, 20] })
+  })
+
   it('has allDifferent in a soft group and in a hard group', () => {
     const kinds = new Set(
       fixtures.flatMap(({ fixture }) =>
