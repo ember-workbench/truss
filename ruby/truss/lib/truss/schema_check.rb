@@ -44,7 +44,10 @@ module Truss
       errors = errors_at(pointer, value_messages(schema, value))
       errors.concat(check_list(schema, value, pointer)) if value.is_a?(Array)
       errors.concat(check_object(schema, value, pointer)) if value.is_a?(Hash)
-      parts(schema, value, pointer).each { |part| errors.concat(check(part, value, pointer)) }
+      schema.fetch("allOf", []).each { |part| errors.concat(check(part, value, pointer)) }
+      # Not in the block of `allOf`: one more block for each level of a predicate needs more of the
+      # small stack of a Thread.
+      errors.concat(check(schema["then"], value, pointer)) if then?(schema, value, pointer)
       errors
     end
 
@@ -55,12 +58,9 @@ module Truss
       resolve(@root.fetch("$defs").fetch(schema["$ref"].delete_prefix("#/$defs/")))
     end
 
-    # The schemas that the value must also pass: each one of `allOf`, and `then` when it passes `if`.
-    def parts(schema, value, pointer)
-      all = schema.fetch("allOf", [])
-      return all unless schema["if"] && schema["then"]
-
-      check(schema["if"], value, pointer).empty? ? [*all, schema["then"]] : all
+    # True when the value must also pass `then`.
+    def then?(schema, value, pointer)
+      schema["if"] && schema["then"] && check(schema["if"], value, pointer).empty?
     end
 
     # One error at the pointer for each message.

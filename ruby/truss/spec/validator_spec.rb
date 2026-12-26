@@ -54,6 +54,20 @@ RSpec.describe "Truss.validate" do
     expect(Truss.validate(spec).map(&:to_s)).to eq(['/pipelines/0/steps/1/key is not unique: "s"'])
   end
 
+  # A host app often runs in a Thread, and the stack of a Thread is small. JSON.parse stops at 100
+  # levels, but JSON.load and Ruby code do not.
+  it "accepts a deep predicate in a Thread" do
+    wrap = { 450 => ->(ast) { { "kind" => "not", "item" => ast } }, 240 => ->(ast) { { "kind" => "and", "items" => [ast] } } }
+    errors = wrap.map do |levels, step|
+      ast = levels.times.reduce({ "kind" => "lit", "value" => true }) { |inner, _| step.(inner) }
+      rule = { "key" => "r", "events" => ["e"], "recordType" => "t", "scopes" => [], "inputs" => [],
+               "predicate" => { "ast" => ast }, "actions" => [{ "name" => "n" }], "oncePerRecord" => true }
+      spec = Shared.valid.first["spec"].merge("rules" => [rule])
+      Thread.new { Truss.validate(spec) }.value
+    end
+    expect(errors).to eq([[], []])
+  end
+
   # JavaScript sorts text by its UTF-16 code units: U+1F600 comes before U+FFFD.
   it "gives the unknown properties in the order of the TypeScript validator" do
     spec = Shared.valid.first["spec"].merge("\u{FFFD}" => 1, "\u{1F600}" => 1, "b" => 1, "a" => 1)
