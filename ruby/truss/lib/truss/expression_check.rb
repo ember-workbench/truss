@@ -47,26 +47,36 @@ module Truss
       when "arith"
         %w[left right].each { |side| expect(expr[side], "#{at}/#{side}", "number") }
         "number"
-      when "in"
-        type = type_of(expr["item"], "#{at}/item")
-        expr["list"].each_with_index { |item, i| expect(item, "#{at}/list/#{i}", type) }
-        "boolean"
-      when "cond"
-        expect(expr["test"], "#{at}/test", "boolean")
-        type = type_of(expr["then"], "#{at}/then")
-        expect(expr["else"], "#{at}/else", type)
-        type
-      when "cmp"
-        check_comparison(expr, at)
-        "boolean"
+      when "in" then membership_type(expr, at)
+      when "cond" then condition_type(expr, at)
+      when "cmp" then comparison_type(expr, at)
       end
     end
 
-    def check_comparison(expr, at)
-      if %w[== !=].include?(expr["op"])
-        return expect(expr["right"], "#{at}/right", type_of(expr["left"], "#{at}/left"))
-      end
+    def membership_type(expr, at)
+      type = type_of(expr["item"], "#{at}/item")
+      expr["list"].each_with_index { |item, i| expect(item, "#{at}/list/#{i}", type) }
+      "boolean"
+    end
 
+    def condition_type(expr, at)
+      expect(expr["test"], "#{at}/test", "boolean")
+      type = type_of(expr["then"], "#{at}/then")
+      expect(expr["else"], "#{at}/else", type)
+      type
+    end
+
+    def comparison_type(expr, at)
+      if %w[== !=].include?(expr["op"])
+        expect(expr["right"], "#{at}/right", type_of(expr["left"], "#{at}/left"))
+      else
+        check_order(expr, at)
+      end
+      "boolean"
+    end
+
+    # Only numbers have an order.
+    def check_order(expr, at)
       types = %w[left right].to_h { |side| [side, type_of(expr[side], "#{at}/#{side}")] }
       if types.value?("string")
         fail_at(at, 'compares the order of strings, which is out of spec v1. Use ==, != or "in"')
