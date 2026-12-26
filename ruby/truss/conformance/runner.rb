@@ -44,13 +44,14 @@ module Conformance
 
     def check(file)
       name = File.basename(file, ".json")
-      problem = problem_of(JSON.parse(File.read(file)))
+      problem = problem_of(file)
       @out.puts(problem ? "FAIL  #{name}: #{problem}" : "pass  #{name}")
       problem.nil?
     end
 
     # The first difference as a sentence, or nil.
-    def problem_of(fixture)
+    def problem_of(file)
+      fixture = JSON.parse(File.read(file))
       expected = fixture["expect"]
       result = Truss.solve(fixture["spec"])
       status = result.status.to_s.upcase

@@ -56,6 +56,17 @@ RSpec.describe Conformance::Runner do
     expect(text).to include("pass  no-objective")
   end
 
+  it "names a file that is not JSON, and runs the other fixtures" do
+    Dir.mktmpdir do |dir|
+      File.write(File.join(dir, "broken.json"), "{")
+      File.write(File.join(dir, "no-objective.json"), JSON.generate(Shared.fixture("no-objective")))
+      out = StringIO.new
+      expect(described_class.new(dir: dir, out: out).run).to be(false)
+      expect(out.string).to include("FAIL  broken: ruby raises JSON::ParserError")
+      expect(out.string).to include("ruby: 1 pass, 1 fail")
+    end
+  end
+
   it "fails when there is no fixture" do
     ok, text = run([])
     expect(ok).to be(false)
