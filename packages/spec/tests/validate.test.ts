@@ -86,6 +86,14 @@ describe('a spec that is not from JSON', () => {
     ])
   })
 
+  it('skips a hole of a list', () => {
+    const variables: unknown[] = []
+    variables[1] = { name: 'x', min: 2, max: 1 }
+    expect(errorsOf({ variables })).toEqual([
+      { pointer: '/variables/1', message: 'has a "min" that is more than its "max"' },
+    ])
+  })
+
   it('refuses a literal that is NaN', () => {
     const ast = { kind: 'lit', value: NaN }
     const change = [{ set: '/rules/0/predicate/ast', value: ast }]
