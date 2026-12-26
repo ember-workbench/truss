@@ -81,6 +81,34 @@ describe('toSpec', () => {
     expect(() => model.toSpec()).toThrow('/groups/0/constraints/0/linear/terms/0/coeff')
   })
 
+  it('writes the label of a boolean variable', () => {
+    const model = createModel()
+    model.bool('bar', { label: 'The bar is open' })
+    expect(model.toSpec().variables).toEqual([
+      { name: 'bar', min: 0, max: 1, label: 'The bar is open' },
+    ])
+  })
+
+  it('writes the language of a group, and 0 as the priority of a hard group', () => {
+    const model = createModel()
+    const x = model.int('x', 0, 3)
+    model.hard('a', [x.atMost(2)], { language: 'cel', label: 'A' })
+    model.soft('b', 4, [x.atMost(1)], { language: 'jdm' })
+    const [a, b] = model.toSpec().groups
+    expect(a).toMatchObject({ key: 'a', label: 'A', priority: 0, hard: true, language: 'cel' })
+    expect(b).toMatchObject({ key: 'b', priority: 4, hard: false, language: 'jdm' })
+    expect(Object.keys(a!)).toEqual(['key', 'label', 'priority', 'hard', 'language', 'constraints'])
+  })
+
+  it('adds no group when one of its rules is wrong', () => {
+    const model = createModel()
+    const x = model.int('x', 0, 3)
+    expect(() => model.hard('g', [x.atMost(2), x.minus(x).atMost(1)])).toThrow(
+      'A rule of the group "g" has no variable',
+    )
+    expect(model.toSpec().groups).toEqual([])
+  })
+
   it('accepts a label that is undefined, for a variable as for a group', () => {
     const model = createModel()
     const x = model.int('x', 0, 3, { label: undefined })
