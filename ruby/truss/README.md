@@ -1,8 +1,9 @@
 # Truss for Ruby
 
 The Ruby runtime of [Truss](https://github.com/ember-workbench/truss). It validates a JSON spec and
-compiles it into a model of the [`or-tools`](https://github.com/ankane/or-tools-ruby) gem. The gem
-is not on RubyGems yet.
+compiles it into a model of the [`or-tools`](https://github.com/ankane/or-tools-ruby) gem.
+
+The name of the gem is `truss-solver`, and its module is `Truss`. The gem is not on RubyGems yet.
 
 ```ruby
 require "truss"

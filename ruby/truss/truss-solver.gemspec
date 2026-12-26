@@ -3,7 +3,7 @@
 require_relative "lib/truss/version"
 
 Gem::Specification.new do |gem|
-  gem.name = "truss"
+  gem.name = "truss-solver"
   gem.version = Truss::VERSION
   gem.summary = "The Ruby runtime of Truss: validates a JSON spec and compiles it for OR-Tools CP-SAT."
   gem.authors = ["Joe Gaudet"]
