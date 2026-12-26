@@ -11,6 +11,7 @@ import { resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 export const STEPS = [
+  ['privacy', 'pnpm privacy:check'],
   ['format', 'pnpm format:check'],
   ['build', 'pnpm build'],
   ['lint', 'pnpm lint'],
@@ -31,6 +32,13 @@ export function stepsFrom(from) {
   return STEPS.slice(index)
 }
 
+/** The environment of a step. Only the privacy step gets the list of private names. */
+export function envFor(step, env) {
+  if (step === 'privacy') return env
+  const { TRUSS_PRIVATE_NAMES: _, TRUSS_PRIVATE_NAMES_FILE: __, ...rest } = env
+  return rest
+}
+
 /** ESLint and the Ember builds need Node 24 (AGENTS.md). */
 export const NODE_MAJOR = 24
 
@@ -48,7 +56,11 @@ function main() {
   for (const [name, command] of steps) {
     console.log(`\n== gate: ${name} (${command})`)
     const started = Date.now()
-    const { status } = spawnSync(command, { shell: true, stdio: 'inherit' })
+    const { status } = spawnSync(command, {
+      shell: true,
+      stdio: 'inherit',
+      env: envFor(name, process.env),
+    })
     results.push({ name, ok: status === 0, seconds: Math.round((Date.now() - started) / 1000) })
     if (status !== 0) break
   }

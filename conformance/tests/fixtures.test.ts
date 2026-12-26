@@ -53,11 +53,20 @@ describe('the fixtures', () => {
         expect(validateSpec(fixture.spec)).toEqual([])
       })
 
-      it('expects the result that the list of all plans gives', () => {
-        expect(resultOf(fixture)).toEqual(fixture.expect)
-      }, 30_000)
+      // A fixture of real size has too many plans for a list. Its other proof is in
+      // examples/catering/spec, which checks the recorded plan with no solver.
+      if (fixture.size !== 'real')
+        it('expects the result that the list of all plans gives', () => {
+          expect(resultOf(fixture)).toEqual(fixture.expect)
+        }, 30_000)
     })
   }
+
+  it('has one fixture of real size (PRD NFR-1)', () => {
+    const real = fixtures.filter(({ fixture }) => fixture.size === 'real')
+    expect(real.map(({ fixture }) => fixture.name)).toEqual(['catering-week'])
+    expect(real[0]!.fixture.spec.variables.length).toBeGreaterThan(400)
+  })
 
   it('has allDifferent in a soft group and in a hard group', () => {
     const kinds = new Set(

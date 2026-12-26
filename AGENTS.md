@@ -34,7 +34,7 @@ volta run --node 24.11.1 pnpm install
 volta run --node 24.11.1 pnpm gate
 ```
 
-`pnpm gate` runs each check that CI runs, in the same order: format, build, lint, typecheck,
+`pnpm gate` runs each check that CI runs, in the same order: privacy, format, build, lint, typecheck,
 unit tests (Vitest and `node --test scripts/*.test.mjs`), Ruby (RSpec and the conformance runner),
 guide tests (`docs-app`, headless Chrome) and the site build (`pnpm site:gate`, as `pages.yml`
 builds it). CI runs `pnpm gate` and nothing else. To start at one step, use
@@ -47,6 +47,12 @@ later and the gems. Install the gems one time:
 ```bash
 cd ruby/truss && bundle install
 ```
+
+The `privacy` step stops a name of the private reference app (PRD NFR-5). The list of names is not
+in the repo: CI reads it from the secret `TRUSS_PRIVATE_NAMES`, and a local run reads the file in
+`TRUSS_PRIVATE_NAMES_FILE`. With no list, the step checks nothing and says so.
+
+`examples/catering/` is the catering example, with fake data only.
 
 Do not run `pnpm format` on the whole repo. `.prettierignore` keeps `docs/` (the one-pager, the
 mock-ups and the design files) out of Prettier.

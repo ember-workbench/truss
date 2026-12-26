@@ -1,0 +1,68 @@
+{
+  "scores": [9756, 5, 5555],
+  "plan": {
+    "mon-lunch": {
+      "server": ["olga", "rosa", "xena"],
+      "cook": ["iris"]
+    },
+    "mon-gala": {
+      "server": ["gia", "hugo", "rosa", "sam", "dora"],
+      "cook": ["iris", "yuri"],
+      "bartender": ["ben", "wren"]
+    },
+    "tue-breakfast": {
+      "server": ["kira", "noah"],
+      "cook": ["mia"]
+    },
+    "tue-dinner": {
+      "server": ["hugo", "jack", "rosa", "sam"],
+      "cook": ["uma", "yuri"],
+      "bartender": ["noah"]
+    },
+    "wed-lunch": {
+      "server": ["ben", "pete"],
+      "cook": ["mia"]
+    },
+    "wed-reception": {
+      "server": ["gia", "jack", "xena", "dora"],
+      "cook": ["ada", "uma"],
+      "bartender": ["kira"]
+    },
+    "thu-breakfast": {
+      "server": ["jack", "kira", "pete"],
+      "cook": ["yuri"]
+    },
+    "thu-gala": {
+      "server": ["gia", "jack", "olga", "pete", "xena", "dora"],
+      "cook": ["ada", "mia", "yuri"],
+      "bartender": ["hugo", "wren"]
+    },
+    "fri-lunch": {
+      "server": ["ben", "noah", "sam"],
+      "cook": ["iris", "uma"]
+    },
+    "fri-party": {
+      "server": ["ben", "gia", "hugo", "xena", "dora"],
+      "cook": ["ada", "iris"],
+      "bartender": ["kira", "wren"]
+    },
+    "sat-brunch": {
+      "server": ["jack", "noah", "olga", "rosa"],
+      "cook": ["mia", "yuri"]
+    },
+    "sat-wedding": {
+      "server": ["ben", "gia", "hugo", "pete", "sam", "xena", "dora"],
+      "cook": ["iris", "uma", "cody"],
+      "bartender": ["kira", "wren"]
+    },
+    "sun-brunch": {
+      "server": ["noah", "olga", "rosa"],
+      "cook": ["ada", "mia"]
+    },
+    "sun-dinner": {
+      "server": ["olga", "pete", "sam"],
+      "cook": ["uma"],
+      "bartender": ["wren"]
+    }
+  }
+}

@@ -7,6 +7,7 @@ The format is in `fixture.schema.json`:
 
 - `name`: the name of the file, with no extension.
 - `description`: what the fixture shows.
+- `size`: optional. `real` is a fixture of real size.
 - `spec`: a spec v1 (`packages/spec/src/spec-v1.schema.json`).
 - `expect`: the expected result.
   - `status`: `OPTIMAL` or `INFEASIBLE`.
@@ -21,7 +22,8 @@ The format is in `fixture.schema.json`:
 `pnpm vitest run conformance` runs two tests:
 
 - `tests/fixtures.test.ts` checks the format and the spec of each fixture. It also finds the
-  expected result again with no solver: it reads each plan. Thus a fixture must be small.
+  expected result again with no solver: it reads each plan. Thus a fixture must be small. A fixture
+  with the size `real` has no such check: `examples/catering/` has the proof of `catering-week`.
 - `tests/ports.test.ts` solves each fixture on `or-tools-wasm` with the native and the pairwise
   form of `allDifferent`, and on `cpsat-js` with the pairwise form (PRD DEC-3). It uses the
   compiler of spike FW-2 until `packages/compile` (WI-11) exists.

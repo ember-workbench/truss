@@ -7,6 +7,8 @@ import { checkSchema, type Schema, type SpecError } from '../../packages/spec/sr
 export interface Fixture {
   name: string
   description: string
+  /** A fixture of real size has too many plans for a list. The other fixtures are small. */
+  size?: 'real'
   spec: Spec
   expect: { status: 'OPTIMAL'; scores: number[] } | { status: 'INFEASIBLE'; conflicts: string[][] }
 }

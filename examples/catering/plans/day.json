@@ -1,0 +1,17 @@
+{
+  "scores": [756, 2, 417],
+  "plan": {
+    "lunch": {
+      "server": ["cleo", "gia"],
+      "cook": ["ada"]
+    },
+    "party": {
+      "server": ["cleo", "gia"],
+      "cook": ["eve"],
+      "bartender": ["ben"]
+    },
+    "breakfast": {
+      "server": ["finn"]
+    }
+  }
+}
