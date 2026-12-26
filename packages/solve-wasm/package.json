@@ -1,6 +1,6 @@
 {
   "name": "@truss-ts/solve-wasm",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Solves a Truss spec in the browser or on Node: a Switchyard machine on the WASM build of OR-Tools CP-SAT.",
   "license": "MIT",
   "author": "Joe Gaudet <joe@joegaudet.com>",
