@@ -43,6 +43,7 @@ it, and starts its search from the last plan.
   first stage with a different score decides.
 - `timeLimitMs` is the limit of all the stages. When the time ends in stage 2, the last plan stays,
   and the state is `timeout`.
+- The machine reads the spec at the start of each stage. Do not change the spec during a solve.
 
 ## Threads
 
