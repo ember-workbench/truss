@@ -9,9 +9,17 @@
     "system": "Truss control plane (Joinery + Benchdog dashboard)",
     "components": "https://ember-workbench.dev/ember-joinery/",
     "chrome": "docs/_design/chrome.html",
-    "tokens": [
-      "docs/_design/dashboard-used.css",
-      "docs/_design/truss.css"
-    ]
+    "tokens": ["docs/_design/dashboard-used.css", "docs/_design/truss.css"]
+  },
+  "quality": {
+    "gate": {
+      "min": 95,
+      "margin": 1,
+      "packages": {
+        "packages/spec": 95,
+        "spikes/fw-2": 89,
+        "spikes/fw-3": 68
+      }
+    }
   }
 }
