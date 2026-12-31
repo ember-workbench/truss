@@ -1,7 +1,46 @@
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
+import { spawnSync } from 'node:child_process'
+import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { delimiter, join } from 'node:path'
 import { test } from 'node:test'
 import { STEPS, stepsFrom } from './gate.mjs'
+
+const GATE = join(import.meta.dirname, 'gate.mjs')
+
+/**
+ * Runs the gate script with `args`. A program with the name pnpm takes the place of each step. It
+ * writes the name of the step to a log, and `names` when it has the list of private names. The step
+ * `fails` fails.
+ */
+function runGate(args, fails = '', env = {}) {
+  const dir = mkdtempSync(join(tmpdir(), 'gate-'))
+  const log = join(dir, 'log')
+  writeFileSync(log, '')
+  writeFileSync(
+    join(dir, 'pnpm'),
+    `#!/bin/sh\necho "$1 \${TRUSS_PRIVATE_NAMES:+names}" >>"${log}"\n[ "$1" != "${fails}" ]\n`,
+    { mode: 0o755 },
+  )
+  const { status, stdout } = spawnSync(process.execPath, [GATE, ...args], {
+    env: {
+      ...process.env,
+      TRUSS_PRIVATE_NAMES: '',
+      ...env,
+      PATH: `${dir}${delimiter}${process.env.PATH}`,
+    },
+    encoding: 'utf8',
+  })
+  return {
+    status,
+    stdout,
+    ran: readFileSync(log, 'utf8')
+      .trim()
+      .split('\n')
+      .map(line => line.trim()),
+  }
+}
+const COMMANDS = STEPS.map(([, command]) => command.replace('pnpm ', ''))
 
 test('the gate runs each check of CI, the privacy check first and the site build last', () => {
   assert.deepEqual(
@@ -54,4 +93,29 @@ test('stepsFrom starts at a step, and refuses a step that does not exist', () =>
     ['guide', 'site'],
   )
   assert.throws(() => stepsFrom('nope'), /no step nope/)
+})
+
+test('the gate passes when each step passes', () => {
+  const { status, stdout, ran } = runGate([])
+  assert.equal(status, 0)
+  assert.deepEqual(ran, COMMANDS)
+  assert.match(stdout, /gate: all steps pass/)
+})
+
+test('the gate fails at the first step that fails, and runs no step after it', () => {
+  const { status, stdout, ran } = runGate([], 'lint')
+  assert.equal(status, 1)
+  assert.deepEqual(ran, COMMANDS.slice(0, COMMANDS.indexOf('lint') + 1))
+  assert.match(stdout, /^FAIL {2}lint /m)
+  assert.doesNotMatch(stdout, /all steps pass/)
+})
+
+test('the gate starts at the step of --from', () => {
+  assert.deepEqual(runGate(['--from', 'guide']).ran, COMMANDS.slice(-2))
+})
+
+test('only the privacy step of the gate gets the list of private names', () => {
+  const { status, ran } = runGate([], '', { TRUSS_PRIVATE_NAMES: 'Blue Kettle' })
+  assert.equal(status, 0)
+  assert.deepEqual(ran, ['privacy:check names', ...COMMANDS.slice(1)])
 })
