@@ -85,7 +85,8 @@ test('with no list, the check passes and says that it checked nothing', () => {
   assert.match(out, /no list of private names, so nothing was checked/)
 })
 
-test('only the privacy step of the gate gets the list', () => {
+// gate.test.mjs runs the gate and checks what each step gets.
+test('envFor removes the list for each step but privacy', () => {
   const env = { PATH: 'p', TRUSS_PRIVATE_NAMES: 'secret', TRUSS_PRIVATE_NAMES_FILE: 'f' }
   assert.deepEqual(envFor('privacy', env), env)
   assert.deepEqual(envFor('unit', env), { PATH: 'p' })
