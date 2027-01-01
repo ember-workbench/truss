@@ -45,7 +45,20 @@ const COMMANDS = STEPS.map(([, command]) => command.replace('pnpm ', ''))
 test('the gate runs each check of CI, the privacy check first and the site build last', () => {
   assert.deepEqual(
     STEPS.map(([name]) => name),
-    ['privacy', 'format', 'build', 'lint', 'typecheck', 'unit', 'browser', 'ruby', 'guide', 'site'],
+    [
+      'privacy',
+      'format',
+      'build',
+      'lint',
+      'lint-ruby',
+      'lint-python',
+      'typecheck',
+      'unit',
+      'browser',
+      'ruby',
+      'guide',
+      'site',
+    ],
   )
 })
 

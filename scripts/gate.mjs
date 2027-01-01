@@ -15,6 +15,10 @@ export const STEPS = [
   ['format', 'pnpm format:check'],
   ['build', 'pnpm build'],
   ['lint', 'pnpm lint'],
+  // RuboCop is a gem of ruby/truss: `cd ruby/truss && bundle install`, one time.
+  ['lint-ruby', 'pnpm lint:ruby'],
+  // Ruff on the source of the mock-ups. pipx gets the pinned version.
+  ['lint-python', 'pnpm lint:python'],
   ['typecheck', 'pnpm typecheck'],
   ['unit', 'pnpm test'],
   ['browser', 'pnpm test:browser'],
