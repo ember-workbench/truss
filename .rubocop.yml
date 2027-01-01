@@ -1,0 +1,73 @@
+# The RuboCop rules of the gem, the catering example and the spike FW-1. `pnpm lint:ruby` names this
+# file: RuboCop does not look above the folder of a Gemfile.
+plugins:
+  - rubocop-rspec
+
+AllCops:
+  # The lowest Ruby of the gem (`required_ruby_version`).
+  TargetRubyVersion: 3.2
+  NewCops: enable
+  SuggestExtensions: false
+  Exclude:
+    - '**/vendor/**/*'
+    - '**/node_modules/**/*'
+
+Style/StringLiterals:
+  EnforcedStyle: double_quotes
+Style/StringLiteralsInInterpolation:
+  EnforcedStyle: double_quotes
+
+Layout/LineLength:
+  Max: 130
+
+# The same limits as the other Workbench gems. A spike is a record of an experiment, not product
+# code, and the gate does not run it.
+Metrics:
+  Exclude:
+    - 'spikes/**/*'
+Metrics/BlockLength:
+  Exclude:
+    - '**/spec/**/*'
+    - '**/*.gemspec'
+    - 'spikes/**/*'
+Metrics/AbcSize:
+  Max: 35
+Metrics/MethodLength:
+  Max: 16
+Metrics/CyclomaticComplexity:
+  Max: 10
+Metrics/PerceivedComplexity:
+  Max: 10
+Metrics/ModuleLength:
+  Max: 150
+Metrics/ClassLength:
+  Max: 150
+Metrics/ParameterLists:
+  Max: 6
+
+# A spec checks several values of one result in one example.
+RSpec/MultipleExpectations:
+  Max: 8
+RSpec/ExampleLength:
+  Max: 25
+
+# Bundler.require loads the gem by its name.
+Naming/FileName:
+  Exclude:
+    - ruby/truss/lib/truss-solver.rb
+
+# A spec describes a function of the module (`Truss.solve`), the gem or a spike, and not a class. The
+# functions of one file of lib/ are in one spec file, which has the name of that file.
+RSpec/DescribeClass:
+  Enabled: false
+RSpec/MultipleDescribes:
+  Enabled: false
+RSpec/SpecFilePathFormat:
+  Enabled: false
+
+# These methods do a check, and then say if it passed.
+Naming/PredicateMethod:
+  AllowedMethods:
+    - call
+    - check
+    - check_pins

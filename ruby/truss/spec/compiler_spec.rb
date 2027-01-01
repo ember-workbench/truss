@@ -84,7 +84,7 @@ RSpec.describe "Truss.compile" do
       else value
       end
     end
-    scores = Truss.solve(floats.(fixture["spec"])).scores
+    scores = Truss.solve(floats.call(fixture["spec"])).scores
     expect(scores).to eq(fixture["expect"]["scores"])
     expect(scores.map(&:class).uniq).to eq([Integer])
   end
@@ -97,7 +97,7 @@ RSpec.describe "Truss.compile" do
   it "accepts a whole number that has the form 6.0" do
     spec = Shared.fixture("two-groups-conflict")["spec"]
     spec["groups"][0]["constraints"][0]["linear"]["rhs"] = 9.0
-    expect(Truss.solve(spec).scores).to eq([8 * 120 + 150])
+    expect(Truss.solve(spec).scores).to eq([(8 * 120) + 150])
   end
 end
 
@@ -105,17 +105,17 @@ RSpec.describe "Truss.solve" do
   # A small spec: `a` and `b` are from 0 to `max`. Each objective is a name, a sense and coefficients.
   def small(objectives, max: 3, rhs: 4)
     terms = ->(coeffs) { coeffs.map { |name, coeff| { "var" => name, "coeff" => coeff } } }
-    constraint = { "linear" => { "terms" => terms.([["a", 1], ["b", 1]]), "op" => "<=", "rhs" => rhs } }
+    constraint = { "linear" => { "terms" => terms.call([["a", 1], ["b", 1]]), "op" => "<=", "rhs" => rhs } }
     {
       "version" => 1,
       "variables" => %w[a b].map { |name| { "name" => name, "min" => 0, "max" => max } },
       "groups" => [{ "key" => "g", "priority" => 1, "hard" => true, "constraints" => [constraint] }],
-      "objectives" => objectives.map { |name, sense, coeffs| { "name" => name, "sense" => sense, "terms" => terms.(coeffs) } }
+      "objectives" => objectives.map { |name, sense, coeffs| { "name" => name, "sense" => sense, "terms" => terms.call(coeffs) } }
     }
   end
 
   Shared.fixtures.each do |fixture|
-    it "gives the expected result: #{fixture['name']}" do
+    it "gives the expected result: #{fixture["name"]}" do
       expected = fixture["expect"]
       result = Truss.solve(fixture["spec"])
       expect(result.status).to eq(expected["status"].downcase.to_sym)

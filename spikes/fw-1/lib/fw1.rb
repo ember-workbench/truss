@@ -1,10 +1,10 @@
 # frozen_string_literal: true
 
+require "or-tools"
+
 # Spike FW-1 (PRD WI-1): compiles a spike fixture (spikes/fixtures/README.md) with the
 # or-tools gem, and solves it on one worker. Each group gets one Boolean literal. The literal
 # is the enforcement literal of each constraint of the group, and an assumption.
-require "or-tools"
-
 module FW1
   BIG = 2**62
 
@@ -52,7 +52,7 @@ module FW1
           expr = expression(compiled, linear["terms"])
           rhs = linear["rhs"]
           lower, upper = { "<=" => [-BIG, rhs], ">=" => [rhs, BIG], "==" => [rhs, rhs] }
-            .fetch(linear["op"])
+                         .fetch(linear["op"])
           model.add_linear_constraint(expr, lower, upper)
         else
           model.add_all_different(item["allDifferent"].map { |name| vars.fetch(name) })
@@ -115,7 +115,8 @@ module FW1
   # Solves with no assumptions and each group literal fixed to false.
   def solve_with_groups_off(fixture)
     compiled = compile(fixture, assumptions: false, objective: false)
-    compiled.groups.each_value { |literal| compiled.model.add(literal == 0) }
+    # `==` of a literal makes a constraint, so it is not a comparison with a number.
+    compiled.groups.each_value { |literal| compiled.model.add(literal == 0) } # rubocop:disable Style/NumericPredicate
     solver.solve(compiled.model)
   end
 
@@ -124,7 +125,7 @@ module FW1
     compiled = compile(fixture, objective: false)
     cp = solver
     status = cp.solve(compiled.model)
-    raise "#{fixture['name']}: expected infeasible, got #{status}" unless status == :infeasible
+    raise "#{fixture["name"]}: expected infeasible, got #{status}" unless status == :infeasible
 
     by_index = compiled.groups.to_h { |name, literal| [literal.index, name] }
     cp.sufficient_assumptions_for_infeasibility.map { |index| by_index.fetch(index) }.sort
@@ -135,7 +136,7 @@ module FW1
     compiled = compile(fixture, objective: false)
     cp = solver(fix_variables_to_their_hinted_value: true)
     status = cp.solve(compiled.model)
-    raise "#{fixture['name']}: the hint is not feasible (#{status})" unless %i[optimal feasible].include?(status)
+    raise "#{fixture["name"]}: the hint is not feasible (#{status})" unless %i[optimal feasible].include?(status)
 
     fixture["hint"].keys.to_h { |name| [name, cp.value(compiled.vars.fetch(name))] }
   end

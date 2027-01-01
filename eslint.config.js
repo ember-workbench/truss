@@ -1,6 +1,7 @@
 import js from '@eslint/js'
 import tseslint from 'typescript-eslint'
 import ember from 'eslint-plugin-ember/recommended'
+import emberTemplates from 'eslint-plugin-ember/configs/template-lint-migration'
 import prettier from 'eslint-config-prettier'
 import globals from 'globals'
 
@@ -72,6 +73,11 @@ export default tseslint.config(
   },
   // The Ember packages: `.gts` needs the Ember parser. These rules do not use type information.
   ...[ember.configs.base, ember.configs.gts].map(config => ({ ...config, files: emberFiles })),
+  // The template rules of ember-template-lint, as rules of eslint-plugin-ember.
+  ...emberTemplates.map(config => ({
+    ...config,
+    files: emberFiles.map(glob => `${glob}/*.gts`),
+  })),
   {
     files: emberFiles.map(glob => `${glob}/*.{ts,gts}`),
     languageOptions: {

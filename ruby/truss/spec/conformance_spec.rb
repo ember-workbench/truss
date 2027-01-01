@@ -9,7 +9,7 @@ RSpec.describe Conformance::Runner do
   # Runs the runner on the fixtures `list`, and gives its result and its output.
   def run(list, **options)
     Dir.mktmpdir do |dir|
-      list.each { |fixture| File.write(File.join(dir, "#{fixture['name']}.json"), JSON.generate(fixture)) }
+      list.each { |fixture| File.write(File.join(dir, "#{fixture["name"]}.json"), JSON.generate(fixture)) }
       out = StringIO.new
       [described_class.new(dir: dir, out: out, **options).run, out.string]
     end
@@ -23,7 +23,7 @@ RSpec.describe Conformance::Runner do
   it "passes on all the fixtures of the repo, and lists each one" do
     ok, text = run(Shared.fixtures)
     expect(ok).to be(true)
-    Shared.fixtures.each { |fixture| expect(text).to include("pass  #{fixture['name']}") }
+    Shared.fixtures.each { |fixture| expect(text).to include("pass  #{fixture["name"]}") }
     expect(text).to include("ruby: #{Shared.fixtures.size} pass, 0 fail")
   end
 
@@ -44,7 +44,8 @@ RSpec.describe Conformance::Runner do
   it "fails on a conflict set that the fixture does not have" do
     ok, text = run([with_expect("two-groups-conflict", "conflicts" => [["staff-limit"]])])
     expect(ok).to be(false)
-    expect(text).to include('ruby gives the conflict set ["min-servers", "staff-limit"], and the fixture expects one of [["staff-limit"]]')
+    expect(text).to include('ruby gives the conflict set ["min-servers", "staff-limit"], ' \
+                            'and the fixture expects one of [["staff-limit"]]')
   end
 
   it "names the fixture when the solve raises an error, and runs the other fixtures" do

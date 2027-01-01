@@ -13,6 +13,8 @@
     "typecheck": "tsc --build && tsc -p tsconfig.tools.json && pnpm -r --if-present run typecheck",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
+    "lint:ruby": "cd ruby/truss && bundle check && bundle exec rubocop --config ../../.rubocop.yml . ../../examples ../../spikes",
+    "lint:python": "pipx run ruff==0.16.9 check .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test": "vitest run && node --test scripts/*.test.mjs packages/cli/tests/*.test.mjs",

@@ -27,7 +27,7 @@ module Shared
   end
 
   def fixtures
-    Dir[File.join(ROOT, "conformance/fixtures/*.json")].sort.map { |path| JSON.parse(File.read(path)) }
+    Dir[File.join(ROOT, "conformance/fixtures/*.json")].map { |path| JSON.parse(File.read(path)) }
   end
 
   def fixture(name)
@@ -43,14 +43,15 @@ module Shared
       end
       *path, last = pointer.split("/").drop(1).map { |part| part.gsub("~1", "/").gsub("~0", "~") }
       parent = path.reduce(root) { |node, key| node.is_a?(Array) ? node.fetch(key.to_i) : node.fetch(key) }
-      last = last.to_i if parent.is_a?(Array)
-      if edit.key?("set")
-        parent[last] = edit["value"]
-      else
-        parent.fetch(last)
-        parent.delete(last)
-      end
+      change_key(parent, parent.is_a?(Array) ? last.to_i : last, edit)
     end
     root
+  end
+
+  def change_key(parent, key, edit)
+    return parent[key] = edit["value"] if edit.key?("set")
+
+    parent.fetch(key)
+    parent.delete(key)
   end
 end

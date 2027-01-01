@@ -2,14 +2,14 @@
 
 RSpec.describe "Truss.validate" do
   Shared.valid.each do |example|
-    it "accepts: #{example['name']}" do
+    it "accepts: #{example["name"]}" do
       expect(Truss.validate(example["spec"])).to eq([])
     end
   end
 
   # The same pointers and messages, in the same order, as the TypeScript validator (PRD FR-1).
   Shared.invalid.each do |example|
-    it "refuses: #{example['name']}" do
+    it "refuses: #{example["name"]}" do
       errors = Truss.validate(example["spec"]).map { |error| error.to_h.transform_keys(&:to_s) }
       expect(errors).to eq(example["errors"])
     end
@@ -59,7 +59,7 @@ RSpec.describe "Truss.validate" do
   it "accepts a deep predicate in a Thread" do
     wrap = { 450 => ->(ast) { { "kind" => "not", "item" => ast } }, 240 => ->(ast) { { "kind" => "and", "items" => [ast] } } }
     errors = wrap.map do |levels, step|
-      ast = levels.times.reduce({ "kind" => "lit", "value" => true }) { |inner, _| step.(inner) }
+      ast = levels.times.reduce({ "kind" => "lit", "value" => true }) { |inner, _| step.call(inner) }
       rule = { "key" => "r", "events" => ["e"], "recordType" => "t", "scopes" => [], "inputs" => [],
                "predicate" => { "ast" => ast }, "actions" => [{ "name" => "n" }], "oncePerRecord" => true }
       spec = Shared.valid.first["spec"].merge("rules" => [rule])
@@ -160,7 +160,7 @@ RSpec.describe Truss::SchemaCheck do
     refused = { "enum" => ["a", 1], "x-refused" => { "b" => "is out of v1" } }
     expect(["a", 1, "b", "c"].map { |value| messages(refused, value) })
       .to eq([[], [], ["the spec is out of v1"], ['the spec must be one of: "a", 1']])
-    expect(["a", "a\n", "b\na"].map { |value| messages({ "pattern" => "^a$" }, value) })
+    expect(%W[a a\n b\na].map { |value| messages({ "pattern" => "^a$" }, value) })
       .to eq([[], ["the spec does not have the correct form"], ["the spec does not have the correct form"]])
   end
 
@@ -172,7 +172,8 @@ RSpec.describe Truss::SchemaCheck do
       "if" => { "minimum" => 3 },
       "then" => { "maximum" => 0 }
     }
-    expect(messages(schema, 3)).to eq(["9 or more", "1 or less", "2 or less", "0 or less"].map { |text| "the spec must be #{text}" })
+    expect(messages(schema, 3))
+      .to eq(["9 or more", "1 or less", "2 or less", "0 or less"].map { |text| "the spec must be #{text}" })
     expect(messages(schema, 2)).to eq(["9 or more", "1 or less"].map { |text| "the spec must be #{text}" })
     expect([{ "if" => {} }, { "then" => { "maximum" => 0 } }].map { |alone| messages(alone, 3) }).to eq([[], []])
   end

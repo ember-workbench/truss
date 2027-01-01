@@ -36,16 +36,16 @@ volta run --node 24.11.1 pnpm install
 volta run --node 24.11.1 pnpm gate
 ```
 
-`pnpm gate` runs each check that CI runs, in the same order: privacy, format, build, lint, typecheck,
-unit tests (Vitest and `node --test scripts/*.test.mjs`), browser (the conformance fixtures in headless
-Chrome, with the time target of NFR-1), Ruby (RSpec and the conformance runner),
-guide tests (`docs-app`, headless Chrome) and the site build (`pnpm site:gate`, as `pages.yml`
-builds it). CI runs `pnpm gate` and nothing else. To start at one step, use
-`pnpm gate --from <step>`.
+`pnpm gate` runs each check that CI runs, in the same order: privacy, format, build, lint (ESLint,
+RuboCop, and Ruff with pipx), typecheck, unit tests (Vitest and `node --test scripts/*.test.mjs`),
+browser (the conformance fixtures in headless Chrome, with the time target of NFR-1), Ruby (RSpec
+and the conformance runner), guide tests (`docs-app`, headless Chrome) and the site build (`pnpm
+site:gate`, as `pages.yml` builds it). CI runs `pnpm gate` and nothing else. To start at one step,
+use `pnpm gate --from <step>`.
 
 `ruby/truss/` is the Ruby runtime: the validator, the compiler and the solver on the `or-tools` gem
-(PRD WI-7), and the conformance runner (PRD WI-8). The `ruby` step of the gate needs Ruby 3.2 or
-later and the gems. Install the gems one time:
+(PRD WI-7), and the conformance runner (PRD WI-8). The `lint-ruby` and `ruby` steps of the gate need
+Ruby 3.2 or later and the gems. Install the gems one time:
 
 ```bash
 cd ruby/truss && bundle install

@@ -21,9 +21,9 @@ module Conformance
 
     # Prints one line for each fixture, and gives true when there is no difference.
     def run
-      @out.puts "#{RUNTIME}: #{@versions.map { |name, version| "#{name} #{version}" }.join(', ')}"
+      @out.puts "#{RUNTIME}: #{@versions.map { |name, version| "#{name} #{version}" }.join(", ")}"
       pins_ok = check_pins
-      files = Dir[File.join(@dir, "*.json")].sort
+      files = Dir[File.join(@dir, "*.json")]
       if files.empty?
         @out.puts "FAIL  no fixture in #{@dir}"
         return false
@@ -60,7 +60,7 @@ module Conformance
       if status == "OPTIMAL"
         differs("scores", result.scores, expected["scores"]) unless result.scores == expected["scores"]
       elsif !expected["conflicts"].include?(result.conflict)
-        differs("conflict set", result.conflict, "one of #{expected['conflicts']}")
+        differs("conflict set", result.conflict, "one of #{expected["conflicts"]}")
       end
     rescue StandardError => e
       "#{RUNTIME} raises #{e.class}: #{e.message}"
