@@ -1,21 +1,6 @@
 // Runs a fixture on one solver. The Vitest suite and the page of the browser run use it.
-import { compile, encode } from '@truss-ts/compile'
 import { solve, type Solver } from '@truss-ts/solve-wasm'
-import type { Spec } from '@truss-ts/spec'
 import type { Fixture } from './fixtures.ts'
-
-/** The groups of the conflict set, in alphabetical order. */
-async function explain(solver: Solver, spec: Spec) {
-  const { proto, groupLiterals } = compile(spec, {
-    allDifferent: solver.allDifferent,
-    explain: true,
-  })
-  const { assumptions } = await solver.solve(encode(proto), { threads: 1 })
-  return [...groupLiterals]
-    .filter(([, literal]) => assumptions.includes(literal))
-    .map(([key]) => key)
-    .sort()
-}
 
 /** The first difference from the expected result as a sentence, or undefined. */
 export async function problemOf(
@@ -33,10 +18,20 @@ export async function problemOf(
     return isSame(scores, expect.scores)
       ? undefined
       : `the scores are ${JSON.stringify(scores)}, and the fixture expects ${JSON.stringify(expect.scores)}`
-  const conflict = await explain(solver, spec)
-  return expect.conflicts.some(expected => isSame(conflict, expected))
+  const conflict = await machine.explain()
+  if (!expect.conflicts.some(expected => isSame(conflict, expected)))
+    return `the conflict set is ${JSON.stringify(conflict)}, and the fixture expects one of ${JSON.stringify(expect.conflicts)}`
+  await machine.relax()
+  const relaxed = {
+    steps: machine.relaxed,
+    status: machine.state.value.toUpperCase(),
+    scores: machine.solution?.scores ?? [],
+  }
+  return expect.relax.some(({ steps, status, scores }) =>
+    isSame(relaxed, { steps, status, scores }),
+  )
     ? undefined
-    : `the conflict set is ${JSON.stringify(conflict)}, and the fixture expects one of ${JSON.stringify(expect.conflicts)}`
+    : `Relax gives ${JSON.stringify(relaxed)}, and the fixture expects one of ${JSON.stringify(expect.relax)}`
 }
 
-const isSame = (a: unknown[], b: unknown[]) => JSON.stringify(a) === JSON.stringify(b)
+const isSame = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)

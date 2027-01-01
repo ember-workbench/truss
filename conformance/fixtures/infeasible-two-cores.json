@@ -128,6 +128,10 @@
     "conflicts": [
       ["early", "late"],
       ["big-party", "room-fits", "small-room"]
+    ],
+    "relax": [
+      { "steps": ["early", "small-room"], "status": "OPTIMAL", "scores": [] },
+      { "steps": ["small-room", "early"], "status": "OPTIMAL", "scores": [] }
     ]
   }
 }

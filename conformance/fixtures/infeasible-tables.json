@@ -110,6 +110,7 @@
   },
   "expect": {
     "status": "INFEASIBLE",
-    "conflicts": [["a-b-front", "c-front", "distinct"]]
+    "conflicts": [["a-b-front", "c-front", "distinct"]],
+    "relax": [{ "steps": ["distinct"], "status": "OPTIMAL", "scores": [] }]
   }
 }

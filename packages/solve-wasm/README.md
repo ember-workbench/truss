@@ -45,6 +45,39 @@ it, and starts its search from the last plan.
   and the state is `timeout`.
 - The machine reads the spec at the start of each stage. Do not change the spec during a solve.
 
+## Explain and relax
+
+After an infeasible solve, the machine can name the groups that conflict, and turn off groups by
+priority:
+
+```ts
+await machine.done
+if (machine.state === SolveState.Infeasible) {
+  await machine.explain() // ['min-servers', 'staff-limit']
+  await machine.relax()
+  machine.relaxed // ['staff-limit']
+  machine.solution // The plan with no staff limit
+}
+```
+
+- `explain()` solves again on one thread, with no objective. It gives the soft groups that conflict,
+  in alphabetical order, and `conflict` keeps them. The state stays `infeasible`.
+- An empty conflict set says that only hard groups conflict.
+- `relax()` turns off the group of the conflict set with the lowest priority, and solves again. It
+  continues until a plan exists, or until only hard groups conflict. It never turns off a hard group.
+  When two groups have the same priority, the first one in the spec goes first.
+- `relaxed` has the groups that are off, in order. The spec does not change, and the next `solve`
+  turns the groups on again.
+- `relax()` calls `explain()` when it is necessary. During a relax, the machine goes through
+  `infeasible` and `solving` for each group, and `done` waits for the end.
+- The explain solve, and each solve of a relax, gets all of `timeLimitMs` again. When an explain
+  solve has no result in this time, `explain()` and `relax()` reject, and the state stays
+  `infeasible`.
+- `edit()` and `stop()` end an explain solve. Then `explain()` gives `undefined`.
+
+Set `timeLimitMs`. On a large model, an explain solve can be much slower than the solve that found no
+solution, and with no limit it can run for a very long time.
+
 ## Threads
 
 The solve uses one thread by default, in a worker, so it does not block the page. It needs no COOP
