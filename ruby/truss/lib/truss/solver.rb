@@ -7,8 +7,9 @@ module Truss
     # `status` is the status of the last solve: :optimal, :feasible, :infeasible or :unknown.
     # `scores` has the score of each stage that has a plan. `values` is the last plan by variable
     # name, or nil. `conflict` has the soft groups of the conflict set in alphabetical order. It is
-    # nil when the spec is not infeasible, and empty when only hard groups conflict.
-    Result = Struct.new(:status, :scores, :values, :conflict, keyword_init: true)
+    # nil when the spec is not infeasible, and empty when only hard groups conflict. The name
+    # `values` is the public API, so it hides Struct#values.
+    Result = Struct.new(:status, :scores, :values, :conflict, keyword_init: true) # rubocop:disable Lint/StructNewOverride
 
     def initialize(spec)
       @spec = spec

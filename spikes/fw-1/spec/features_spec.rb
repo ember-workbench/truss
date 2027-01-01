@@ -16,7 +16,7 @@ RSpec.describe "FW-1: the or-tools gem" do
 
   FIXTURES.each do |fixture|
     describe fixture["name"] do
-      expected = fixture["expect"]
+      let(:expected) { fixture["expect"] }
 
       it "gives the expected status and stage scores" do
         run = FW1.solve(fixture)
@@ -25,8 +25,7 @@ RSpec.describe "FW-1: the or-tools gem" do
       end
 
       it "enforcement literal: with each group literal false, the model is feasible" do
-        status = FW1.solve_with_groups_off(fixture)
-        expect(%i[optimal feasible]).to include(status)
+        expect(FW1.solve_with_groups_off(fixture)).to eq(:optimal).or eq(:feasible)
       end
 
       it "enforcement literal: each group literal is the enforcement literal of its constraints" do
@@ -36,7 +35,7 @@ RSpec.describe "FW-1: the or-tools gem" do
         expect(compiled.proto_text.scan("enforcement_literal:").size).to be >= grouped
       end
 
-      if expected["status"] == "INFEASIBLE"
+      if fixture["expect"]["status"] == "INFEASIBLE"
         it "assumptions: sufficient_assumptions_for_infeasibility names an expected conflict set" do
           expect(expected["conflicts"]).to include(FW1.conflict_set(fixture))
         end

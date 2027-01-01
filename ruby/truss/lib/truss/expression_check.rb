@@ -37,7 +37,7 @@ module Truss
 
     # The type of an expression, or nil when an error hides it. The recursion of `in` and `cond` is
     # here and not in a helper, because each helper lowers the depth that the stack permits.
-    def type_of(expr, at)
+    def type_of(expr, at) # rubocop:disable Metrics/CyclomaticComplexity, Metrics/MethodLength
       case expr["kind"]
       when "lit" then literal_type(expr["value"])
       when "var" then input_type(expr["name"], at)

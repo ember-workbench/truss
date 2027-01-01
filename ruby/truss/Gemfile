@@ -1,5 +1,10 @@
+# frozen_string_literal: true
+
 source "https://rubygems.org"
 
 gemspec
 
 gem "rspec", "~> 3.13"
+# RuboCop lints each Ruby file of the repo from here (`pnpm lint:ruby`).
+gem "rubocop", "~> 1.71", require: false
+gem "rubocop-rspec", "~> 3.4", require: false

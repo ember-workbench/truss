@@ -27,8 +27,8 @@ module Truss
   end
 
   # Compiles one stage of a spec into a model of the or-tools gem. See Compiler.
-  def compile(spec, **options)
-    Compiler.new(validate!(spec)).compile(**options)
+  def compile(spec, **)
+    Compiler.new(validate!(spec)).compile(**)
   end
 
   # Solves each stage of a spec, and explains an infeasible spec. See Solver.

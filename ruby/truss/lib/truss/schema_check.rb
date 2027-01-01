@@ -5,7 +5,7 @@ module Truss
   # itself. `message` is the end of a sentence: `has no "priority"`.
   SpecError = Struct.new(:pointer, :message) do
     def to_s
-      "#{pointer.empty? ? 'the spec' : pointer} #{message}"
+      "#{pointer.empty? ? "the spec" : pointer} #{message}"
     end
   end
 
@@ -23,7 +23,7 @@ module Truss
 
     # The pointer of a property or of a list item.
     def self.child(pointer, key)
-      "#{pointer}/#{key.to_s.gsub('~', '~0').gsub('/', '~1')}"
+      "#{pointer}/#{key.to_s.gsub("~", "~0").gsub("/", "~1")}"
     end
 
     def initialize(root)
@@ -75,7 +75,7 @@ module Truss
     # The messages of the keywords that read one value: const, enum and the limits.
     def value_messages(schema, value)
       messages = []
-      messages << "must be #{JSON.generate(schema['const'])}" if schema.key?("const") && value != schema["const"]
+      messages << "must be #{JSON.generate(schema["const"])}" if schema.key?("const") && value != schema["const"]
       messages << enum_message(schema, value) if schema["enum"] && !schema["enum"].include?(value)
       case value
       when String then messages.concat(text_messages(schema, value))
@@ -86,7 +86,7 @@ module Truss
 
     def enum_message(schema, value)
       schema.fetch("x-refused", {})[value] ||
-        "must be one of: #{schema['enum'].map { |item| JSON.generate(item) }.join(', ')}"
+        "must be one of: #{schema["enum"].map { |item| JSON.generate(item) }.join(", ")}"
     end
 
     def text_messages(schema, value)
@@ -98,15 +98,15 @@ module Truss
 
     def number_messages(schema, value)
       messages = []
-      messages << "must be #{schema['minimum']} or more" if schema["minimum"] && value < schema["minimum"]
-      messages << "must be #{schema['maximum']} or less" if schema["maximum"] && value > schema["maximum"]
+      messages << "must be #{schema["minimum"]} or more" if schema["minimum"] && value < schema["minimum"]
+      messages << "must be #{schema["maximum"]} or less" if schema["maximum"] && value > schema["maximum"]
       messages
     end
 
     def check_list(schema, value, pointer)
       errors = []
       if value.size < schema.fetch("minItems", 0)
-        errors << SpecError.new(pointer, "must have #{schema['minItems']} or more items")
+        errors << SpecError.new(pointer, "must have #{schema["minItems"]} or more items")
       end
       value.each_with_index do |item, i|
         at = self.class.child(pointer, i)
@@ -139,11 +139,9 @@ module Truss
     def object_messages(schema, value)
       missing = schema.fetch("required", []).reject { |key| value.key?(key) }
       messages = missing.map { |key| "has no #{JSON.generate(key)}" }
-      if value.size < schema.fetch("minProperties", 0)
-        messages << "must have #{schema['minProperties']} or more properties"
-      end
+      messages << "must have #{schema["minProperties"]} or more properties" if value.size < schema.fetch("minProperties", 0)
       if schema["maxProperties"] && value.size > schema["maxProperties"]
-        messages << "must have #{schema['maxProperties']} or fewer properties"
+        messages << "must have #{schema["maxProperties"]} or fewer properties"
       end
       messages
     end
@@ -179,7 +177,7 @@ module Truss
 
     # `a, b or c`
     def either(names)
-      names.size == 1 ? names.first : "#{names[0..-2].join(', ')} or #{names.last}"
+      names.size == 1 ? names.first : "#{names[0..-2].join(", ")} or #{names.last}"
     end
   end
 end

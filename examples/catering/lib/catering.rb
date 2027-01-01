@@ -7,7 +7,7 @@ module Catering
 
   # One person in one role at one event. Its variable is 1 when the plan has it.
   Job = Struct.new(:event, :person, :role) do
-    def name = "#{event['key']}:#{person['key']}:#{role}"
+    def name = "#{event["key"]}:#{person["key"]}:#{role}"
     def hours = event["end"] - event["start"]
     def cost = hours * person["rate"]
     def rating = person["roles"][role] + person["wishes"].fetch(event["key"], 0)
@@ -42,7 +42,8 @@ module Catering
     chosen = jobs(data).select { |job| values[job.name] == 1 }
     data["events"].to_h do |event|
       here = chosen.select { |job| job.event.equal?(event) }
-      [event["key"], event["needs"].keys.to_h { |role| [role, here.select { |job| job.role == role }.map { |job| job.person["key"] }] }]
+      people = ->(role) { here.select { |job| job.role == role }.map { |job| job.person["key"] } }
+      [event["key"], event["needs"].keys.to_h { |role| [role, people.call(role)] }]
     end
   end
 
@@ -71,7 +72,7 @@ module Catering
     by_person(data, all).flat_map do |jobs|
       same = jobs.group_by(&:event).values
       overlaps = jobs.map(&:event).uniq.combination(2).select { |a, b| overlap?(a, b) }
-        .map { |pair| jobs.select { |job| pair.include?(job.event) } }
+                     .map { |pair| jobs.select { |job| pair.include?(job.event) } }
       (same + overlaps).select { |list| list.size > 1 }.map { |list| linear(ones(list), "<=", 1) }
     end
   end
@@ -89,7 +90,7 @@ module Catering
   def rest(data, all)
     by_person(data, all).flat_map do |jobs|
       jobs.map(&:event).uniq.combination(2).select { |a, b| short_rest?(a, b, data["restHours"]) }
-        .map { |pair| linear(ones(jobs.select { |job| pair.include?(job.event) }), "<=", 1) }
+          .map { |pair| linear(ones(jobs.select { |job| pair.include?(job.event) }), "<=", 1) }
     end
   end
 

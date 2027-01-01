@@ -46,7 +46,7 @@ module Truss
         [name, model.new_int_var(variable["min"].to_i, variable["max"].to_i, name)]
       end
       soft = @spec["groups"].reject { |group| group["hard"] }
-      literals = soft.to_h { |group| [group["key"], model.new_bool_var("group:#{group['key']}")] }
+      literals = soft.to_h { |group| [group["key"], model.new_bool_var("group:#{group["key"]}")] }
       Compiled.new(model: model, variables: variables, group_literals: literals)
     end
 
