@@ -1,0 +1,14 @@
+# The Python files of the repo: the source of the mock-ups (docs/_design/mockup-src).
+target-version = "py311"
+line-length = 100
+
+[lint]
+# The last four find an `except` that only has `pass`, a request with no timeout, a shell command,
+# and a blocking sleep in async code.
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF", "S110", "S113", "S602", "ASYNC251"]
+# The pages show a product and a negative number with the correct signs.
+allowed-confusables = ["×", "−"]
+
+[lint.per-file-ignores]
+# These files are HTML and CSS in Python strings: a line break changes the page.
+"docs/_design/mockup-src/truss_*.py" = ["E501"]
