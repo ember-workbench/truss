@@ -1,15 +1,16 @@
 name: ci
 
-# CI runs `pnpm gate` and nothing else, so the local gate and CI are the same.
+# CI runs `pnpm gate` and the Skillsaw health check.
 # The steps before it only install Node, pnpm, Ruby and the gems. The ubuntu runner has Chrome for
 # the guide tests.
 on:
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
   push:
     branches: [main]
 
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
   cancel-in-progress: true
 
 permissions:
@@ -17,6 +18,7 @@ permissions:
 
 jobs:
   gate:
+    if: github.event.pull_request.draft != true
     name: gate
     # Not ubuntu-latest: the or-tools gem 0.18.2 has no OR-Tools build for a later Ubuntu.
     runs-on: ubuntu-24.04
@@ -42,3 +44,18 @@ jobs:
           # The names of the private reference app, one on each line. The gate gives them to its
           # privacy step only, and that step never prints a name.
           TRUSS_PRIVATE_NAMES: ${{ secrets.TRUSS_PRIVATE_NAMES }}
+
+  health:
+    if: github.event.pull_request.draft != true
+    name: health
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - run: pipx install lizard==1.26.2
+      - run: npx -y @skillsaw/cli@0.26.0 quality gate

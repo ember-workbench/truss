@@ -24,7 +24,6 @@
     "test:guide": "pnpm --filter docs-app test",
     "clean": "rm -rf packages/*/dist packages/*/*.tsbuildinfo docs-app/dist",
     "changeset": "changeset",
-    "release": "pnpm build && node scripts/release-kit/publish.mjs",
     "guide:build": "pnpm --filter docs-app build",
     "site:css": "node scripts/site-css.mjs",
     "site:build": "pnpm site:css",
